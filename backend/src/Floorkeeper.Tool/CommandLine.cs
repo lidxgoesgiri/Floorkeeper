@@ -1,6 +1,8 @@
 using System.Globalization;
+using System.Text.Json;
 using Floorkeeper.Tool.Data;
 using Floorkeeper.Tool.Runs;
+using Floorkeeper.Tool.Verify;
 
 namespace Floorkeeper.Tool;
 
@@ -13,6 +15,7 @@ internal sealed class CommandLine
     private const string _usage = """
         Usage:
           data --config <backtest.json> [--table --to <yyyy-MM> [--symbols <A,B>]] [--record]
+          verify --expected <file> --actual <file>     two result.json, or two tables
         """;
 
     public HttpMessageHandler Http { get; init; } = new SocketsHttpHandler { AllowAutoRedirect = false };
@@ -34,6 +37,7 @@ internal sealed class CommandLine
             await (args.FirstOrDefault() switch
             {
                 "data" => DataAsync(new Options(args[1..], ["--table", "--record"], ["--config", "--to", "--symbols"])),
+                "verify" => VerifyAsync(new Options(args[1..], [], ["--expected", "--actual"])),
                 _ => throw new UsageException(_usage),
             });
             return 0;
@@ -45,7 +49,7 @@ internal sealed class CommandLine
         }
         catch (Exception error)
         {
-            await Errors.WriteLineAsync(error is UsageException or IOException ? error.Message : error.ToString());
+            await Errors.WriteLineAsync(error is UsageException or IOException or JsonException ? error.Message : error.ToString());
             return 1;
         }
     }
@@ -62,6 +66,35 @@ internal sealed class CommandLine
         {
             await builder.BuildAsync(part, record: options.Has("--record"));
         }
+    }
+
+    private async Task VerifyAsync(Options options)
+    {
+        string expected = options.Require("--expected");
+        string actual = options.Require("--actual");
+        if (Path.GetExtension(expected) != Path.GetExtension(actual))
+        {
+            throw new UsageException($"{expected} and {actual} are not the same kind of file.");
+        }
+
+        string? difference;
+        if (Path.GetExtension(expected) == ".csv")
+        {
+            difference = TableComparer.FirstDifference(await File.ReadAllLinesAsync(expected), await File.ReadAllLinesAsync(actual));
+        }
+        else
+        {
+            using JsonDocument wanted = JsonDocument.Parse(await File.ReadAllTextAsync(expected));
+            using JsonDocument found = JsonDocument.Parse(await File.ReadAllTextAsync(actual));
+            difference = ResultComparer.FirstDifference(wanted.RootElement, found.RootElement);
+        }
+
+        if (difference is not null)
+        {
+            throw new CheckFailedException($"{actual} differs from {expected}: {difference}");
+        }
+
+        await Out.WriteLineAsync("match");
     }
 
     /// <summary>One archive per coin, long enough for a year from every month up to <c>--to</c>.</summary>

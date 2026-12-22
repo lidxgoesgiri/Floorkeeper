@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Floorkeeper.Tool;
 
 namespace Floorkeeper.Tests.Repo;
 
@@ -18,7 +19,36 @@ public sealed class CliTests : IClassFixture<PluginFolder>
     {
         using SyntheticMarket market = new();
         await market.WriteAsync("2025-01-31T23:00:00Z", 100m, 100m, 100m);
-        string config = $"{market.Root}/backtest.json";
+
+        await RunAsync(market, market.Reports);
+
+        using JsonDocument result = JsonDocument.Parse(await File.ReadAllTextAsync($"{market.Reports}/cli-check/result.json"));
+        JsonElement charge = Assert.Single(result.RootElement.GetProperty("moduleCharges").EnumerateArray());
+        Assert.Equal("floorkeeper.monthlyCharge", charge.GetProperty("module").GetString());
+        Assert.Equal(1_738_368_000_000_000_000, charge.GetProperty("timestamp").GetInt64()); // 2025-02-01T00:00:00Z
+        Assert.Equal(-50m, charge.GetProperty("amount").GetDecimal());
+        Assert.Equal("USDT", charge.GetProperty("currency").GetString());
+        Assert.Equal("interest 2025-02", charge.GetProperty("reason").GetString());
+    }
+
+    [Fact]
+    public async Task Same_run_twice_matches()
+    {
+        using SyntheticMarket market = new();
+        await market.WriteAsync("2025-01-31T20:00:00Z", 100m, 100m, 90m, 80m, 85m, 95m, 70m);
+        using StringWriter output = new();
+
+        await Task.WhenAll(RunAsync(market, $"{market.Reports}/1"), RunAsync(market, $"{market.Reports}/2"));
+        int code = await new CommandLine { Out = output }.RunAsync(
+            ["verify", "--expected", $"{market.Reports}/1/cli-check/result.json", "--actual", $"{market.Reports}/2/cli-check/result.json"]);
+
+        Assert.Equal((0, "match"), (code, output.ToString().Trim()));
+    }
+
+    private async Task RunAsync(SyntheticMarket market, string reports)
+    {
+        string config = $"{reports}/backtest.json";
+        Directory.CreateDirectory(reports);
         await File.WriteAllTextAsync(config, $$"""
             {
               "engine": {
@@ -49,14 +79,6 @@ public sealed class CliTests : IClassFixture<PluginFolder>
             }
             """);
 
-        await DotnetCommand.RunAsync("bytex", "--plugins", _plugin.Path, "backtest", "--config", config, "--output", market.Reports);
-
-        using JsonDocument result = JsonDocument.Parse(await File.ReadAllTextAsync($"{market.Reports}/cli-check/result.json"));
-        JsonElement charge = Assert.Single(result.RootElement.GetProperty("moduleCharges").EnumerateArray());
-        Assert.Equal("floorkeeper.monthlyCharge", charge.GetProperty("module").GetString());
-        Assert.Equal(1_738_368_000_000_000_000, charge.GetProperty("timestamp").GetInt64()); // 2025-02-01T00:00:00Z
-        Assert.Equal(-50m, charge.GetProperty("amount").GetDecimal());
-        Assert.Equal("USDT", charge.GetProperty("currency").GetString());
-        Assert.Equal("interest 2025-02", charge.GetProperty("reason").GetString());
+        await DotnetCommand.RunAsync("bytex", "--plugins", _plugin.Path, "backtest", "--config", config, "--output", reports);
     }
 }
