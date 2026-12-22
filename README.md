@@ -6,7 +6,7 @@ You hold a coin and borrow dollars against it. If the coin falls far enough, the
 
 It is a strategy plugin for the open-source [BYTEX trading engine](https://github.com/BYTEX-TRADE/bytex). Everything runs as a backtest; nothing here trades real money.
 
-**Status:** in development. The plugin loads in the Engine and takes the monthly interest; the loan rule is not in place yet.
+**Status:** in development. The loan strategy runs in the Engine on made-up prices; runs on real market data come next.
 
 ## Layout
 
