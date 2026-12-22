@@ -17,6 +17,9 @@ internal static class CsvFile
         return wrong < 0 ? rows : throw new UsageException($"{path}: line {wrong + 2} must have {columns} columns.");
     }
 
-    public static void Write(string path, string header, IEnumerable<string> rows) =>
+    public static void Write(string path, string header, IEnumerable<string> rows)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
         File.WriteAllText(path, string.Concat(rows.Prepend(header).Select(row => row + "\n")));
+    }
 }

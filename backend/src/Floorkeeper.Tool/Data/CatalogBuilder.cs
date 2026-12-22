@@ -184,7 +184,11 @@ internal sealed class CatalogBuilder
             await JsonSerializer.SerializeAsync(marker, new { config = run.FilePath, files, createdBy = "floorkeeper data" });
             MarketArchive archive = new(building);
             await archive.WriteInstrumentsAsync(run.Feeds.Select(TermsOf).Distinct().Select(row => row.ToInstrument()));
-            await archive.WriteAsync(data);
+            // The Engine skips files outside the period of a run, so a year per file keeps it from reading six to use one.
+            foreach (IGrouping<int, IData> year in data.GroupBy(item => item.CreatedTime.ToDateTimeUtc().Year))
+            {
+                await archive.WriteAsync(year);
+            }
         }
 
         await DeleteOursAsync(run.Archive);
