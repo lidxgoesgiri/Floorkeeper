@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "isRoot": true,
+  "tools": {
+    "bytex.cli": {
+      "version": "1.0.1",
+      "commands": ["bytex"],
+      "rollForward": false
+    }
+  }
+}

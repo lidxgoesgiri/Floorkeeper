@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Floorkeeper.Strategies/Floorkeeper.Strategies.csproj" />
+  <Project Path="src/Floorkeeper.Tests/Floorkeeper.Tests.csproj" />
+</Solution>

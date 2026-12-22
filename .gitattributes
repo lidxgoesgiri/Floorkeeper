@@ -1,0 +1,2 @@
+# Checksums and result files are compared byte by byte, so every checkout keeps LF.
+* text=auto eol=lf
