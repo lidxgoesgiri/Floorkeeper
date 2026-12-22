@@ -24,25 +24,37 @@ internal sealed class SyntheticMarket : IDisposable
 
     public string Reports => $"{Root}/reports";
 
+    /// <summary>The BTC traded in every bar. The Engine lets a run take a tenth of it.</summary>
+    public decimal Volume { get; init; } = 1_000m;
+
+    /// <summary>The share of its value a new perpetual position has to post.</summary>
+    public decimal PerpMarginInit { get; init; } = 0.01m;
+
+    /// <summary>What a long perpetual position pays a short one, by time; negative when the short pays.</summary>
+    public IReadOnlyList<(string Time, decimal Rate)> Funding { get; init; } = [];
+
+    /// <summary>The close times of the bars the perpetual market does not have.</summary>
+    public IReadOnlyList<string> MissingPerpBars { get; init; } = [];
+
     /// <summary>Writes one flat bar per hour in both markets; the first bar closes at <paramref name="firstClose"/>.</summary>
     public async Task WriteAsync(string firstClose, params decimal[] closes)
     {
         MarketArchive archive = new(Archive);
         await archive.WriteInstrumentsAsync([Spot(), Perp()]);
         UnixNanos first = UnixNanos.Parse(firstClose);
-        foreach (string series in new[] { SpotBars, PerpBars })
-        {
-            await archive.WriteBarsAsync(closes.Select((close, hour) =>
-                Flat(series, close, new UnixNanos(first.Value + (hour * UnixNanos.NanosPerHour)))));
-        }
+        List<Bar> perpBars = [.. closes.Select((close, hour) => Flat(PerpBars, close, first.AddNanos(hour * UnixNanos.NanosPerHour)))];
+        await archive.WriteBarsAsync(perpBars.Select(bar => bar with { CandleSeries = CandleSeries.Parse(SpotBars) }));
+        await archive.WriteBarsAsync(perpBars.Where(bar => !MissingPerpBars.Select(UnixNanos.Parse).Contains(bar.EventTime)));
+        await archive.WriteFundingRatesAsync(Funding.Select(row =>
+            new FundingRateUpdate(Perp().Id, row.Rate, null, UnixNanos.Parse(row.Time), UnixNanos.Parse(row.Time))));
     }
 
     public void Dispose() => _root.Delete(recursive: true);
 
-    private static Bar Flat(string series, decimal close, UnixNanos closeTime)
+    private Bar Flat(string series, decimal close, UnixNanos closeTime)
     {
         Price price = new(close, 2);
-        return new Bar(CandleSeries.Parse(series), price, price, price, price, new Quantity(1_000m, 3), closeTime, closeTime);
+        return new Bar(CandleSeries.Parse(series), price, price, price, price, new Quantity(Volume, 3), closeTime, closeTime);
     }
 
     private static CurrencyPair Spot() => new(new InstrumentSpec
@@ -63,7 +75,7 @@ internal sealed class SyntheticMarket : IDisposable
         TakerFee = 0.001m,
     });
 
-    private static CryptoPerpetual Perp() => new(new InstrumentSpec
+    private CryptoPerpetual Perp() => new(new InstrumentSpec
     {
         Id = MarketKey.Parse("bx-market:v2/BINANCE/BTCUSDT-PERP"),
         RawSymbol = new Symbol("BTCUSDT"),
@@ -75,7 +87,7 @@ internal sealed class SyntheticMarket : IDisposable
         SizePrecision = 3,
         PriceIncrement = new Price(0.01m, 2),
         SizeIncrement = new Quantity(0.001m, 3),
-        MarginInit = 0.01m,
+        MarginInit = PerpMarginInit,
         MarginMaint = 0.01m,
         MakerFee = 0.0002m,
         TakerFee = 0.0005m,
