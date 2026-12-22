@@ -1,0 +1,34 @@
+namespace Floorkeeper.Tests.Entry;
+
+/// <summary>
+/// The committed run configs. In the Engine's repository the tests sit inside one entry; in our own they sit next to a
+/// folder with all of them.
+/// </summary>
+internal static class EntryFiles
+{
+    /// <summary>The folder all paths below are relative to.</summary>
+    public static string Root { get; } = FindRoot();
+
+    /// <summary>The path of every run config.</summary>
+    public static TheoryData<string> Paths() =>
+        [.. Directory.GetFiles(Root, "backtest.json", SearchOption.AllDirectories).Select(path => Path.GetRelativePath(Root, path).Replace('\\', '/')).Order(StringComparer.Ordinal)];
+
+    public static string Read(string path) => File.ReadAllText($"{Root}/{path}");
+
+    /// <summary>The text of every run config.</summary>
+    public static IReadOnlyList<string> Configs() => [.. Directory.GetFiles(Root, "backtest.json", SearchOption.AllDirectories).Select(File.ReadAllText)];
+
+    private static string FindRoot()
+    {
+        for (DirectoryInfo? folder = new(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
+        {
+            string entries = Path.Combine(folder.FullName, "entries");
+            if (File.Exists(Path.Combine(folder.FullName, "instruments.csv")) || Directory.Exists(entries))
+            {
+                return Directory.Exists(entries) ? entries : folder.FullName;
+            }
+        }
+
+        throw new DirectoryNotFoundException("There is no entry above the tests.");
+    }
+}
