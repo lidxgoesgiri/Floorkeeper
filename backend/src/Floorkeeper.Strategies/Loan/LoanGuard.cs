@@ -7,6 +7,7 @@ public sealed class LoanGuard : Strategy<LoanGuardConfig>
     public LoanGuard(LoanGuardConfig config)
         : base(config)
     {
+        config.Validate();
     }
 
     protected override void OnStart()
