@@ -55,6 +55,16 @@ dotnet run --project src/Floorkeeper.Tool -c Release -- verify --expected entrie
 | `loans-close-only` | `venue.barExecution=closeOnly`: only the last price of every hour counts |
 | `btc-worst-drop-40`, `btc-worst-drop-60` | `strategy.worstDrop` is 0.40 or 0.60 instead of 0.50; Bitcoin only |
 
+## Entries
+
+A folder in `entries/` is what one strategy contributes to `examples/community/` in the BYTEX repository: a README, the configs, the results and the tables. This puts it into a clone of that repository, together with the source and the tests, and runs there every command of its README:
+
+```sh
+scripts/export-entry.sh loan ../../bytex
+```
+
+It takes what is committed, needs about three minutes, and stops at the first command or test that fails.
+
 ## Prices
 
 `data` reads the config of a run, downloads the monthly files that run needs from `data.binance.vision`, and builds the archive the config points to. It needs no account and no key.

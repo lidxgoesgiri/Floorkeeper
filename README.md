@@ -6,7 +6,7 @@ You hold a coin and borrow dollars against it. If the coin falls far enough, the
 
 It is a strategy plugin for the open-source [BYTEX trading engine](https://github.com/BYTEX-TRADE/bytex). Everything runs as a backtest; nothing here trades real money.
 
-**Status:** in development. The loan strategy, its example runs and the table of 687 loans are done; the folder for the Engine's own repository comes next.
+**Status:** in development. The loan strategy is complete: its rules, assumptions and limits are in [its README](backend/entries/loan/README.md). A strategy that keeps a crypto treasury able to pay wages comes next.
 
 ## Three loans on real prices
 
