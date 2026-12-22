@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../Floorkeeper.Strategies/Floorkeeper.Strategies.csproj" />
+    <ProjectReference Include="../Floorkeeper.Tool/Floorkeeper.Tool.csproj" />
   </ItemGroup>
 
   <ItemGroup Condition="Exists('$(BytexSource)Bytex.Core/Bytex.Core.csproj')">
