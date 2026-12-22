@@ -15,6 +15,7 @@ internal sealed class CommandLine
     private const string _usage = """
         Usage:
           data --config <backtest.json> [--table --to <yyyy-MM> [--symbols <A,B>]] [--record]
+          table --config <backtest.json> --to <yyyy-MM> --out <file.csv> [--symbols <A,B>] [--set <name=value,...>] [--parallel <runs>]
           verify --expected <file> --actual <file>     two result.json, or two tables
         """;
 
@@ -37,6 +38,7 @@ internal sealed class CommandLine
             await (args.FirstOrDefault() switch
             {
                 "data" => DataAsync(new Options(args[1..], ["--table", "--record"], ["--config", "--to", "--symbols"])),
+                "table" => TableAsync(new Options(args[1..], [], ["--config", "--to", "--out", "--symbols", "--set", "--parallel"])),
                 "verify" => VerifyAsync(new Options(args[1..], [], ["--expected", "--actual"])),
                 _ => throw new UsageException(_usage),
             });
@@ -65,6 +67,41 @@ internal sealed class CommandLine
         foreach (RunFile part in isTable ? TableArchives(run, instruments, options) : [run])
         {
             await builder.BuildAsync(part, record: options.Has("--record"));
+        }
+    }
+
+    private async Task TableAsync(Options options)
+    {
+        RunFile run = RunFile.Read(options.Require("--config"));
+        run = (options.Find("--set")?.Split(',') ?? []).Aggregate(run, (changed, change) => changed.With(change));
+        string output = options.Require("--out");
+        if (!int.TryParse(options.Find("--parallel") ?? "2", NumberStyles.None, CultureInfo.InvariantCulture, out int parallel) || parallel == 0)
+        {
+            throw new UsageException("--parallel needs a whole number above 0.");
+        }
+
+        RunFile[] coins = [.. TableArchives(run, InstrumentSheet.Read(run.EntryFolder), options)];
+        if (Array.Find(coins, coin => !Directory.Exists(coin.Archive)) is { } missing)
+        {
+            throw new UsageException($"There is no archive {missing.Archive}. The data command makes it, with --table and the same --config, --to and --symbols.");
+        }
+
+        List<string> rows = [];
+        foreach (RunFile coin in coins)
+        {
+            IReadOnlyList<string> done = await RunTable.RowsAsync(coin, run.Months.Count(), parallel);
+            await Out.WriteLineAsync($"{coin.Symbol}: {done.Count} runs");
+            rows.AddRange(done);
+        }
+
+        IReadOnlyList<string> summary = TableSummary.Rows(rows, run.StartingBalance);
+        CsvFile.Write(output, RunTable.Header, rows);
+        CsvFile.Write($"{Path.ChangeExtension(output, null)}-summary.csv", TableSummary.Header, summary);
+        await Out.WriteLineAsync(string.Join(Environment.NewLine, summary.Prepend(TableSummary.Header)));
+        int wrong = rows.Count(RunTable.IsWrong);
+        if (wrong > 0)
+        {
+            throw new CheckFailedException($"{wrong} of {rows.Count} runs failed or had an order refused. The columns refused and failure of {output} tell which.");
         }
     }
 
@@ -97,7 +134,7 @@ internal sealed class CommandLine
         await Out.WriteLineAsync("match");
     }
 
-    /// <summary>One archive per coin, long enough for a year from every month up to <c>--to</c>.</summary>
+    /// <summary>One archive per coin, long enough to start the run in every month up to <c>--to</c>.</summary>
     private static IEnumerable<RunFile> TableArchives(RunFile run, IReadOnlyList<InstrumentRow> instruments, Options options)
     {
         DateOnly to = ParseMonth(options.Require("--to"));
@@ -108,7 +145,9 @@ internal sealed class CommandLine
             DateOnly from = instruments.FirstOrDefault(row => row.Symbol == symbol)?.From
                 ?? throw new UsageException($"instruments.csv has no {symbol}.");
             int openings = ((to.Year - from.Year) * 12) + to.Month - from.Month + 1;
-            yield return run.ForMonths(symbol, from, openings + 11, $"{folder}/table-{symbol}");
+            yield return openings > 0
+                ? run.ForMonths(symbol, from, openings + run.Months.Count() - 1, $"{folder}/table-{symbol}")
+                : throw new UsageException($"The table of {symbol} starts in {from:yyyy-MM}.");
         }
     }
 

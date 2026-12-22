@@ -20,7 +20,9 @@ internal sealed class SyntheticMarket : IDisposable
     /// <summary>Forward slashes, so the path can go into a JSON file as it is.</summary>
     public string Root => _root.FullName.Replace('\\', '/');
 
-    public string Archive => $"{Root}/archive";
+    public string Archive => $"{Root}/{ArchiveName}";
+
+    public string ArchiveName { get; init; } = "archive";
 
     public string Reports => $"{Root}/reports";
 

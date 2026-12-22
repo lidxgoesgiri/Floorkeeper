@@ -13,7 +13,7 @@ dotnet test
 | Project | What it is |
 |---|---|
 | `src/Floorkeeper.Strategies` | the plugin the Engine loads: strategies and the `floorkeeper.monthlyCharge` venue module |
-| `src/Floorkeeper.Tool` | gets the prices a run needs from Binance's public archive, and compares results |
+| `src/Floorkeeper.Tool` | gets the prices a run needs from Binance's public archive, opens the run in every month, and compares results |
 | `src/Floorkeeper.Tests` | tests; those in `Repo/` start the released command line |
 
 ## Run a backtest
@@ -31,6 +31,29 @@ dotnet run --project src/Floorkeeper.Tool -c Release -- verify --expected entrie
 ```
 
 It prints `match`, or names the first order, fill, payment or balance that differs and exits with code 2. When and how long the run took is not compared.
+
+## Tables
+
+`table` starts the run of a config in every month up to `--to`, with the guard and without it. Bitcoin takes 246 files (7 MB) and about a minute:
+
+```sh
+dotnet run --project src/Floorkeeper.Tool -c Release -- data --config entries/loan/backtest.json --table --to 2025-12 --symbols BTCUSDT
+dotnet run --project src/Floorkeeper.Tool -c Release -- table --config entries/loan/backtest.json --to 2025-12 --symbols BTCUSDT --out reports/btc.csv
+dotnet run --project src/Floorkeeper.Tool -c Release -- verify --expected entries/loan/tables/loans.csv --actual reports/btc.csv
+```
+
+- Without `--symbols` it takes every coin in `instruments.csv`: 2,406 files, 58 MB.
+- `--parallel 6` works on six months at once; the default is 2.
+- `--set strategy.worstDrop=0.40` changes a setting of the strategy, `charge.<name>` one of the monthly charge, `venue.<name>` one of the venue. Several are separated by commas.
+- `reports/btc.csv` has a row per run and `reports/btc-summary.csv` the averages. `ending_balance`, `funding` and `charges` are in USDT. `short_cuts` and `coin_sales` count what the strategy decided, not what the venue sold in a liquidation.
+- `open_at_end` is `yes` for a position too large to sell within a tenth of the last hour's volume. The Engine does not close such a run; it is counted at the last price.
+- Exit code 2 means a run failed or had an order refused.
+
+| Committed table | What is different |
+|---|---|
+| `loans` | nothing: the settings of `entries/loan/backtest.json` |
+| `loans-close-only` | `venue.barExecution=closeOnly`: only the last price of every hour counts |
+| `btc-worst-drop-40`, `btc-worst-drop-60` | `strategy.worstDrop` is 0.40 or 0.60 instead of 0.50; Bitcoin only |
 
 ## Prices
 

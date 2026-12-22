@@ -309,7 +309,8 @@ public sealed class DataCommandTests : IDisposable
     [Fact]
     public async Task The_table_archive_covers_every_month_of_every_loan()
     {
-        // Loans opened from October 2025 to January 2026 end in December 2026 at the latest, so 15 months of 3 files.
+        // Loans of a year, opened from October 2025 to January 2026, end in December 2026 at the latest: 15 months of 3 files.
+        WriteRun("2025-10-01T01:00:00Z", "2026-10-01T00:00:00Z");
         Directory.CreateDirectory($"{Entry}/tables");
         await File.WriteAllTextAsync($"{Entry}/tables/checksums.csv", "path,sha256,rows\n");
 
@@ -323,6 +324,7 @@ public sealed class DataCommandTests : IDisposable
     [Fact]
     public async Task Recording_a_table_makes_its_folder_and_an_archive_per_coin()
     {
+        WriteRun("2025-10-01T01:00:00Z", "2026-10-01T00:00:00Z");
         foreach (string file in _binance.Paths.ToArray())
         {
             foreach (int month in Enumerable.Range(11, 11))

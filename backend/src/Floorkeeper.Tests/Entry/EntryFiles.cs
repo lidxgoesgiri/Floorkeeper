@@ -12,6 +12,9 @@ internal static class EntryFiles
     /// <summary>The path of every run config.</summary>
     public static TheoryData<string> Paths() => [.. Find("backtest.json")];
 
+    /// <summary>The path of every summary; the table it was made from has the same name without <c>-summary</c>.</summary>
+    public static TheoryData<string> Summaries() => [.. Find("*-summary.csv")];
+
     /// <summary>The text of every run config.</summary>
     public static IReadOnlyList<string> Configs() => [.. Find("backtest.json").Select(Read)];
 

@@ -30,9 +30,5 @@ internal sealed class Manifest
 
     public void Set(string path, string sha256, int rows) => _rows[path] = [path, sha256, rows.ToString(CultureInfo.InvariantCulture)];
 
-    public void Save()
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-        CsvFile.Write(FilePath, _header, _rows.Values.Select(row => string.Join(',', row)));
-    }
+    public void Save() => CsvFile.Write(FilePath, _header, _rows.Values.Select(row => string.Join(',', row)));
 }

@@ -6,7 +6,7 @@ You hold a coin and borrow dollars against it. If the coin falls far enough, the
 
 It is a strategy plugin for the open-source [BYTEX trading engine](https://github.com/BYTEX-TRADE/bytex). Everything runs as a backtest; nothing here trades real money.
 
-**Status:** in development. Three example loans run on real prices; a table with a loan opened in every month since 2020 comes next.
+**Status:** in development. The loan strategy, its example runs and the table of 687 loans are done; the folder for the Engine's own repository comes next.
 
 ## Three loans on real prices
 
@@ -19,6 +19,21 @@ Each loan runs for a year: 10,000 USDT of your own, 10,000 USDT borrowed, Binanc
 | Bitcoin, 1 December 2020 | 47,362 USDT left | 29,498 USDT left |
 
 The third row is what the protection costs: in a year in which the coin nearly triples, the short position loses money. Every number is the `endingBalance` in the `result.json` next to the config of that run, in [`backend/entries/loan`](backend/entries/loan).
+
+## A loan opened in every month
+
+Three examples can be picked to look good, so the same loan is also opened in every month from February 2020 to December 2025 for ten coins: 687 loans, each run without Floorkeeper and with it. Money left is what remains of your own 10,000 USDT after a year, as a share: 1.00 means nothing was gained or lost, below zero the coin no longer covers the loan.
+
+| Loans | Liquidated | Average money left | Median | A tenth ends at or below |
+|---|---|---|---|---|
+| Bitcoin (71) | 25 → 0 | 2.38 → 2.27 | 1.67 → 1.43 | 0.23 → 0.47 |
+| Bitcoin, Ether, BNB, Solana (275) | 129 → 4 | 5.65 → 5.49 | 0.59 → 1.01 | 0.21 → 0.33 |
+| XRP, Dogecoin, Cardano, Chainlink, Litecoin, Avalanche (412) | 257 → 77 | 4.72 → 4.25 | 0.24 → 0.82 | 0.04 → -0.16 |
+
+- 71 of the 81 loans that were liquidated with Floorkeeper went in a single hour, on 10 October 2025, when the six coins of the last row fell by 53% to 68% from the last check. That is more than the 50% the loans were set to survive.
+- The protection has a price: 58% of the Bitcoin loans end with less money than they would have without it.
+
+The numbers are in [`loans-summary.csv`](backend/entries/loan/tables/loans-summary.csv), and one row for each run in [`loans.csv`](backend/entries/loan/tables/loans.csv).
 
 ## Layout
 

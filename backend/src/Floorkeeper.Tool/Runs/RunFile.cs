@@ -19,19 +19,22 @@ internal sealed class RunFile
 
     private RunFile(string path, string json)
     {
-        BacktestRunConfig run = JsonSerializer.Deserialize<BacktestRunConfig>(json, BytexJson.Strict)
-            ?? throw new JsonException("The file is empty.");
         _json = json;
+        Config = JsonSerializer.Deserialize<BacktestRunConfig>(json, BytexJson.Strict)
+            ?? throw new JsonException("The file is empty.");
         FilePath = path;
-        Feeds = [.. run.Data.Select(ToFeed)];
+        Feeds = [.. Config.Data.Select(ToFeed)];
         Symbol = Only(Feeds.Select(feed => feed.Symbol), "coin");
-        Archive = Only(run.Data.Select(data => data.CatalogPath), "catalogPath");
-        Start = run.Start ?? throw new UsageException($"{path} needs a start.");
-        End = run.End ?? throw new UsageException($"{path} needs an end.");
+        Archive = Only(Config.Data.Select(data => data.CatalogPath), "catalogPath");
+        Start = Config.Start ?? throw new UsageException($"{path} needs a start.");
+        End = Config.End ?? throw new UsageException($"{path} needs an end.");
         EntryFolder = FindEntryFolder(path);
     }
 
     public string FilePath { get; }
+
+    /// <summary>The run as the Engine reads it.</summary>
+    public BacktestRunConfig Config { get; }
 
     /// <summary>In the order of the config, which is also the order the Engine handles bars of the same hour in.</summary>
     public IReadOnlyList<Feed> Feeds { get; }
@@ -45,6 +48,9 @@ internal sealed class RunFile
 
     /// <summary>When the last bar closes.</summary>
     public UnixNanos End { get; }
+
+    /// <summary>The money the account starts with.</summary>
+    public decimal StartingBalance => Money.Parse(Config.Venues[0].StartingBalances[0]).Amount;
 
     /// <summary>The folder with <c>instruments.csv</c>: the one the config is in, or one above it.</summary>
     public string EntryFolder { get; }
@@ -78,14 +84,53 @@ internal sealed class RunFile
     public RunFile ForMonths(string symbol, DateOnly first, int months, string archive)
     {
         JsonNode run = JsonNode.Parse(_json.Replace($"BINANCE/{Symbol}", $"BINANCE/{symbol}", StringComparison.Ordinal))!;
+        DateOnly next = first.AddMonths(months);
         run["start"] = first.ToString("yyyy-MM-dd'T01:00:00Z'", CultureInfo.InvariantCulture);
-        run["end"] = first.AddMonths(months).ToString("yyyy-MM-dd'T00:00:00Z'", CultureInfo.InvariantCulture);
+        run["end"] = next.ToString("yyyy-MM-dd'T00:00:00Z'", CultureInfo.InvariantCulture);
         foreach (JsonNode? data in run["data"]!.AsArray())
         {
             data!["catalogPath"] = archive;
+            if (data["dataKind"]!.GetValue<string>() == "funding")
+            {
+                // Funding at the very end is in the file of the next month. An archive of these months alone has no such file, and a
+                // run has to come out the same whichever archive it reads.
+                data["end"] = next.AddDays(-1).ToString("yyyy-MM-dd'T23:59:59Z'", CultureInfo.InvariantCulture);
+            }
         }
 
         return new RunFile(FilePath, run.ToJsonString());
+    }
+
+    /// <summary>
+    /// The same run with one setting of its strategy, its monthly charge or its venue changed, such as <c>strategy.worstDrop=0.40</c>.
+    /// Only a setting the config already has can be changed, so a slip of the pen is not taken for a result.
+    /// </summary>
+    public RunFile With(string change)
+    {
+        string[] sides = change.Split('=', 2);
+        string[] name = sides[0].Split('.', 2);
+        JsonNode run = JsonNode.Parse(_json)!;
+        JsonNode? settings = name[0] switch
+        {
+            "strategy" => run["strategies"]![0]!["payload"],
+            "charge" => run["venues"]![0]!["modules"]![0]!["parameters"],
+            "venue" => run["venues"]![0],
+            _ => null,
+        };
+        if (sides.Length < 2 || name.Length < 2 || settings?[name[1]] is not { } old)
+        {
+            throw new UsageException($"--set {change}: use strategy.<name>=<value>, charge.<name>=<value> or venue.<name>=<value>, with a name that is in the config.");
+        }
+
+        try
+        {
+            settings[name[1]] = old.GetValueKind() == JsonValueKind.String ? sides[1] : JsonNode.Parse(sides[1]);
+            return new RunFile(FilePath, run.ToJsonString());
+        }
+        catch (JsonException error)
+        {
+            throw new UsageException($"--set {change}: {error.Message}");
+        }
     }
 
     private static Feed ToFeed(BacktestDataConfig data)
