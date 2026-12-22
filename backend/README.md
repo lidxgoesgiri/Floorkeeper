@@ -13,7 +13,7 @@ dotnet test
 | Project | What it is |
 |---|---|
 | `src/Floorkeeper.Strategies` | the plugin the Engine loads: strategies and the `floorkeeper.monthlyCharge` venue module |
-| `src/Floorkeeper.Tool` | gets the prices a run needs from Binance's public archive |
+| `src/Floorkeeper.Tool` | gets the prices a run needs from Binance's public archive, and compares results |
 | `src/Floorkeeper.Tests` | tests; those in `Repo/` start the released command line |
 
 ## Run a backtest
@@ -24,7 +24,13 @@ dotnet build src/Floorkeeper.Strategies -c Release -o ./plugins/floorkeeper
 dotnet bytex --plugins ./plugins/floorkeeper backtest --config entries/loan/backtest.json --output ./reports
 ```
 
-The report is written to `reports/<run-id>/result.json`.
+The report is written to `reports/<run-id>/result.json`. To check it against the committed one:
+
+```sh
+dotnet run --project src/Floorkeeper.Tool -c Release -- verify --expected entries/loan/result.json --actual reports/floorkeeper-loan-btc/result.json
+```
+
+It prints `match`, or names the first order, fill, payment or balance that differs and exits with code 2. When and how long the run took is not compared.
 
 ## Prices
 

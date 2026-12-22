@@ -10,13 +10,18 @@ internal static class EntryFiles
     public static string Root { get; } = FindRoot();
 
     /// <summary>The path of every run config.</summary>
-    public static TheoryData<string> Paths() =>
-        [.. Directory.GetFiles(Root, "backtest.json", SearchOption.AllDirectories).Select(path => Path.GetRelativePath(Root, path).Replace('\\', '/')).Order(StringComparer.Ordinal)];
+    public static TheoryData<string> Paths() => [.. Find("backtest.json")];
+
+    /// <summary>The text of every run config.</summary>
+    public static IReadOnlyList<string> Configs() => [.. Find("backtest.json").Select(Read)];
+
+    /// <summary>A report as the Engine wrote it.</summary>
+    public static string AnyResult() => Read(Find("result.json").First());
 
     public static string Read(string path) => File.ReadAllText($"{Root}/{path}");
 
-    /// <summary>The text of every run config.</summary>
-    public static IReadOnlyList<string> Configs() => [.. Directory.GetFiles(Root, "backtest.json", SearchOption.AllDirectories).Select(File.ReadAllText)];
+    private static IEnumerable<string> Find(string name) =>
+        Directory.GetFiles(Root, name, SearchOption.AllDirectories).Select(path => Path.GetRelativePath(Root, path).Replace('\\', '/')).Order(StringComparer.Ordinal);
 
     private static string FindRoot()
     {
