@@ -35,10 +35,13 @@ internal sealed class SyntheticMarket : IDisposable
     /// <summary>What a long perpetual position pays a short one, by time; negative when the short pays.</summary>
     public IReadOnlyList<(string Time, decimal Rate)> Funding { get; init; } = [];
 
+    /// <summary>The bars in which the price fell below the close for a moment, by close time.</summary>
+    public IReadOnlyList<(string Time, decimal Low)> Dips { get; init; } = [];
+
     /// <summary>The close times of the bars the perpetual market does not have.</summary>
     public IReadOnlyList<string> MissingPerpBars { get; init; } = [];
 
-    /// <summary>Writes one flat bar per hour in both markets; the first bar closes at <paramref name="firstClose"/>.</summary>
+    /// <summary>Writes one bar per hour in both markets, flat but for the dips; the first bar closes at <paramref name="firstClose"/>.</summary>
     public async Task WriteAsync(string firstClose, params decimal[] closes)
     {
         MarketArchive archive = new(Archive);
@@ -56,7 +59,8 @@ internal sealed class SyntheticMarket : IDisposable
     private Bar Flat(string series, decimal close, UnixNanos closeTime)
     {
         Price price = new(close, 2);
-        return new Bar(CandleSeries.Parse(series), price, price, price, price, new Quantity(Volume, 3), closeTime, closeTime);
+        Price low = new(Dips.Where(dip => UnixNanos.Parse(dip.Time) == closeTime).Select(dip => dip.Low).Append(close).First(), 2);
+        return new Bar(CandleSeries.Parse(series), price, price, low, price, new Quantity(Volume, 3), closeTime, closeTime);
     }
 
     private static CurrencyPair Spot() => new(new InstrumentSpec

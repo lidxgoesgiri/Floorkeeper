@@ -25,7 +25,7 @@ public sealed partial class ReadmeTests
             else
             {
                 decimal value = field.ValueKind == JsonValueKind.Array ? field.GetArrayLength() : field.GetDecimal();
-                amounts.Add(value);
+                amounts.Add(Math.Abs(value)); // A sentence says how much is short, without the sign.
                 Assert.Equal((row[0], Number().Replace(row[1], shown => Like(shown.Value, value))), (row[0], row[1]));
             }
         }
@@ -38,17 +38,20 @@ public sealed partial class ReadmeTests
     [MemberData(nameof(EntryFiles.Readmes), MemberType = typeof(EntryFiles))]
     public void Every_group_is_a_row_of_the_summary(string path)
     {
-        string[][] summary = [.. EntryFiles.Read(path.Replace("README.md", "tables/loans-summary.csv", StringComparison.Ordinal)).Split('\n').Select(line => line.Split(','))];
-        string[][] table = Tables(EntryFiles.Read(path)).Single(table => table[0][0] == "Group");
+        string text = EntryFiles.Read(path);
+        string[][] table = Tables(text).Single(table => table[0][0] == "Group");
 
         foreach (string[] row in table.Skip(1))
         {
+            // A row that names no file of its own is about the first summary the page names.
+            string file = table[0][^1] == "File" ? row[^1] : SummaryFile().Match(text).Value;
+            string[][] summary = [.. EntryFiles.Read(path.Replace("README.md", file, StringComparison.Ordinal)).Split('\n').Select(line => line.Split(','))];
             string[] Line(string setting) => summary.Single(line => line[0] == row[0] && line[1] == setting);
-            for (int cell = 1; cell < row.Length; cell++)
+            foreach ((string name, string shown) in table[0].Zip(row).Skip(1).Where(cell => cell.First is not ("Treasury" or "File")))
             {
-                int column = Array.IndexOf(summary[0], table[0][cell].ToLowerInvariant().Replace(' ', '_'));
-                string expected = row[cell].Contains('→', StringComparison.Ordinal) ? $"{Line("none")[column]} → {Line("guard")[column]}" : Line("guard")[column];
-                Assert.Equal((row[0], table[0][cell], expected), (row[0], table[0][cell], row[cell]));
+                int column = Array.IndexOf(summary[0], name.ToLowerInvariant().Replace(' ', '_'));
+                string expected = shown.Contains('→', StringComparison.Ordinal) ? $"{Line("none")[column]} → {Line("guard")[column]}" : Line("guard")[column];
+                Assert.Equal((row[0], name, expected), (row[0], name, shown));
             }
         }
     }
@@ -74,4 +77,7 @@ public sealed partial class ReadmeTests
 
     [GeneratedRegex(@"\d{1,3}(,\d{3})+(\.\d+)?")]
     private static partial Regex Thousands();
+
+    [GeneratedRegex(@"tables/[\w-]+-summary\.csv")]
+    private static partial Regex SummaryFile();
 }
