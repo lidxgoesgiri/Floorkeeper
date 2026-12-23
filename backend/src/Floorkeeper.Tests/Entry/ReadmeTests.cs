@@ -39,15 +39,16 @@ public sealed partial class ReadmeTests
     public void Every_group_is_a_row_of_the_summary(string path)
     {
         string text = EntryFiles.Read(path);
-        string[][] table = Tables(text).Single(table => table[0][0] == "Group");
+        string[][][] tables = [.. Tables(text).Where(table => table[0][0] == "Group")];
 
-        foreach (string[] row in table.Skip(1))
+        Assert.NotEmpty(tables);
+        foreach ((string[] header, string[] row) in tables.SelectMany(table => table.Skip(1).Select(row => (table[0], row))))
         {
             // A row that names no file of its own is about the first summary the page names.
-            string file = table[0][^1] == "File" ? row[^1] : SummaryFile().Match(text).Value;
+            string file = header[^1] == "File" ? row[^1] : SummaryFile().Match(text).Value;
             string[][] summary = [.. EntryFiles.Read(path.Replace("README.md", file, StringComparison.Ordinal)).Split('\n').Select(line => line.Split(','))];
             string[] Line(string setting) => summary.Single(line => line[0] == row[0] && line[1] == setting);
-            foreach ((string name, string shown) in table[0].Zip(row).Skip(1).Where(cell => cell.First is not ("Treasury" or "File")))
+            foreach ((string name, string shown) in header.Zip(row).Skip(1).Where(cell => cell.First is not ("Treasury" or "Fall" or "File")))
             {
                 int column = Array.IndexOf(summary[0], name.ToLowerInvariant().Replace(' ', '_'));
                 string expected = shown.Contains('→', StringComparison.Ordinal) ? $"{Line("none")[column]} → {Line("guard")[column]}" : Line("guard")[column];

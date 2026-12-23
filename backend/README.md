@@ -57,6 +57,7 @@ dotnet run --project src/Floorkeeper.Tool -c Release -- verify --expected entrie
 | `payrolls-125` | nothing: the treasury is 1.25 times the wages of its year |
 | `payrolls-150` | `strategy.wage` and `charge.amount` are 8333.33, so it is 1.50 times the wages |
 | `payrolls-200` | `strategy.wage` and `charge.amount` are 6250, so it is 2.00 times the wages |
+| `eth-worst-drop-40`, `-60`, `-100` | `strategy.worstDrop` is 0.40, 0.60 or 1 instead of 0.50; Ether only. With 1 every wage is held in dollars from the first day |
 
 ## Entries
 
