@@ -48,10 +48,17 @@ public sealed partial class ReadmeTests
             string file = header[^1] == "File" ? row[^1] : SummaryFile().Match(text).Value;
             string[][] summary = [.. EntryFiles.Read(path.Replace("README.md", file, StringComparison.Ordinal)).Split('\n').Select(line => line.Split(','))];
             string[] Line(string setting) => summary.Single(line => line[0] == row[0] && line[1] == setting);
+            int Column(string name) => Array.IndexOf(summary[0], name.ToLowerInvariant().Replace(' ', '_'));
+
+            // A way to fail may be left out only when no run failed that way.
+            foreach (string name in new[] { "Liquidated", "Below zero" }.Except(header))
+            {
+                Assert.Equal((row[0], name, "0 → 0"), (row[0], name, $"{Line("none")[Column(name)]} → {Line("guard")[Column(name)]}"));
+            }
+
             foreach ((string name, string shown) in header.Zip(row).Skip(1).Where(cell => cell.First is not ("Treasury" or "Fall" or "File")))
             {
-                int column = Array.IndexOf(summary[0], name.ToLowerInvariant().Replace(' ', '_'));
-                string expected = shown.Contains('→', StringComparison.Ordinal) ? $"{Line("none")[column]} → {Line("guard")[column]}" : Line("guard")[column];
+                string expected = shown.Contains('→', StringComparison.Ordinal) ? $"{Line("none")[Column(name)]} → {Line("guard")[Column(name)]}" : Line("guard")[Column(name)];
                 Assert.Equal((row[0], name, expected), (row[0], name, shown));
             }
         }

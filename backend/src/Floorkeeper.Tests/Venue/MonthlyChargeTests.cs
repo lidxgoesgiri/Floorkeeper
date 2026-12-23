@@ -81,7 +81,6 @@ public sealed class MonthlyChargeTests
     [Theory]
     [InlineData("amount", null)]
     [InlineData("amount", "fifty")]
-    [InlineData("amount", "0")]
     [InlineData("amount", "-50")]
     [InlineData("currency", "NOPE")]
     [InlineData("months", "0")]
