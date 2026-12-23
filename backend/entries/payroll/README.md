@@ -119,7 +119,7 @@ A tenth of the treasuries end at or below the worst tenth. The last column is th
 
 Set for 40%, the treasuries opened in February and March 2020 ran out of money. Set for 100%, it is the simplest plan there is: hold every wage in dollars from the first day. That plan left more in the worst tenth and as much in the middle. The guard at 50% left more in 32 of the 71, and most of its higher average comes from treasuries opened in 2020, before ether rose. For those opened since 2023 the averages are 0.25 and 0.23.
 
-To repeat the Ether rows of the smallest treasury (82 files, 3 MB). For another fall, add `--set strategy.worstDrop=0.40` to the `table` command, for a larger treasury `--set strategy.wage=8333.33,charge.amount=8333.33` (or `6250` in both):
+These commands repeat the Ether rows of the smallest treasury (82 files, 3 MB). For another fall, add `--set strategy.worstDrop=0.40` to the `table` command; for a larger treasury, `--set strategy.wage=8333.33,charge.amount=8333.33` or `6250` in both places. Then compare with the table of that name.
 
 ```sh
 entry=examples/community/lidxgoesgiri-floorkeeper-payroll
