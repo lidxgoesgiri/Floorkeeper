@@ -147,6 +147,22 @@ public sealed class DataCommandTests : IDisposable
     }
 
     [Fact]
+    public async Task An_archive_another_program_has_open_stays_whole_and_is_replaced_later()
+    {
+        // Windows does not let go of a file that is open. Other systems do, and there the first run already replaces the archive.
+        await DataAsync();
+        string open = Directory.GetFiles(Archive, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal).Last(file => !file.EndsWith("floorkeeper.json", StringComparison.Ordinal));
+        using (File.OpenRead(open))
+        {
+            await DataAsync();
+            Assert.Equal(3, (await BarsAsync(SyntheticMarket.SpotBars)).Count);
+        }
+
+        Assert.Equal((0, ""), await DataAsync());
+        Assert.Equal(["archive"], Directory.GetDirectories(Entry, "archive*").Select(Path.GetFileName));
+    }
+
+    [Fact]
     public async Task A_leftover_build_is_cleaned_up_but_one_in_use_is_not()
     {
         await DataAsync();

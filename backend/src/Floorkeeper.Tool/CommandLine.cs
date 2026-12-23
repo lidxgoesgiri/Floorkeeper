@@ -139,14 +139,13 @@ internal sealed class CommandLine
     {
         DateOnly to = ParseMonth(options.Require("--to"));
         string[] symbols = options.Find("--symbols")?.Split(',') ?? [.. instruments.Select(row => row.Symbol).Distinct()];
-        string folder = Path.GetDirectoryName(run.Archive)!.Replace('\\', '/');
         foreach (string symbol in symbols)
         {
             DateOnly from = instruments.FirstOrDefault(row => row.Symbol == symbol)?.From
                 ?? throw new UsageException($"instruments.csv has no {symbol}.");
             int openings = ((to.Year - from.Year) * 12) + to.Month - from.Month + 1;
             yield return openings > 0
-                ? run.ForMonths(symbol, from, openings + run.Months.Count() - 1, $"{folder}/table-{symbol}")
+                ? run.ForMonths(symbol, from, openings + run.Months.Count() - 1, Path.Join(Path.GetDirectoryName(run.Archive), $"table-{symbol}").Replace('\\', '/'))
                 : throw new UsageException($"The table of {symbol} starts in {from:yyyy-MM}.");
         }
     }

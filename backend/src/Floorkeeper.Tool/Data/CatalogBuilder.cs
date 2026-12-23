@@ -221,7 +221,10 @@ internal sealed class CatalogBuilder
             throw new UsageException($"{folder} is in use by another run of this command.");
         }
 
-        await WhenReleasedAsync(() => Directory.Delete(folder, recursive: true));
+        // Moved first, because Windows moves all of a folder or nothing: a file somebody has open stops this before any other is gone.
+        string old = $"{folder}.{Guid.NewGuid():N}";
+        await WhenReleasedAsync(() => Directory.Move(folder, old));
+        await WhenReleasedAsync(() => Directory.Delete(old, recursive: true));
     }
 
     /// <summary>Windows does not move or delete a folder while a virus scanner still reads a file in it.</summary>

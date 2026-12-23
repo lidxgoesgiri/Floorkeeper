@@ -24,7 +24,7 @@ internal static class EntryFiles
     /// <summary>A report as the Engine wrote it.</summary>
     public static string AnyResult() => Read(Find("result.json").First());
 
-    public static string Read(string path) => File.ReadAllText($"{Root}/{path}");
+    public static string Read(string path) => File.ReadAllText($"{Root}/{path}").ReplaceLineEndings("\n");
 
     private static IEnumerable<string> Find(string name) =>
         Directory.GetFiles(Root, name, SearchOption.AllDirectories).Select(path => Path.GetRelativePath(Root, path).Replace('\\', '/')).Order(StringComparer.Ordinal);

@@ -2,7 +2,7 @@ namespace Floorkeeper.Tool.Verify;
 
 /// <summary>
 /// Compares a table with a committed one. Rows belong together by their first three columns: coin, month and setting.
-/// Coins that were not run are no difference, so one coin can be checked without the hours the whole table takes.
+/// Coins that were not run are no difference, so one coin can be checked without running the whole table.
 /// </summary>
 internal static class TableComparer
 {
