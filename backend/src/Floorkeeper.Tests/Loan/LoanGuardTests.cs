@@ -64,6 +64,21 @@ public sealed class LoanGuardTests
     }
 
     [Fact]
+    public async Task Without_a_loan_there_is_nothing_to_guard_and_no_interest()
+    {
+        using SyntheticMarket market = new();
+        await market.WriteAsync("2025-10-31T20:00:00Z", [.. Hours(5, 100_000m), .. Hours(8, 40_000m)]);
+
+        BacktestResult result = await RunAsync(Config(market)
+            .Replace("\"guard\": true", "\"guard\": true, \"openingLtv\": 0", StringComparison.Ordinal)
+            .Replace("\"amount\": \"50\"", "\"amount\": \"0\"", StringComparison.Ordinal));
+
+        Assert.Equal(["31 20:00 buy 0.1 coin", "01 08:00 sell 0.1 coin"], Orders(result));
+        Assert.Empty(result.ModuleCharges);
+        Assert.Equal(3_986m, Balance(result));
+    }
+
+    [Fact]
     public async Task A_missing_bar_moves_the_check_to_the_next_hour()
     {
         using SyntheticMarket market = new() { MissingPerpBars = ["2025-10-01T04:00:00Z"] };

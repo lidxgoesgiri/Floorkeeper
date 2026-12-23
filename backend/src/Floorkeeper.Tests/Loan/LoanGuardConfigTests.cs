@@ -13,7 +13,7 @@ public sealed class LoanGuardConfigTests
 
     public static TheoryData<string, LoanGuardConfig> OutOfRange() => new()
     {
-        { "openingLtv", _default with { OpeningLtv = 0m } },
+        { "openingLtv", _default with { OpeningLtv = -0.01m } },
         { "openingLtv", _default with { OpeningLtv = 0.51m } },
         { "worstDrop", _default with { WorstDrop = 0m } },
         { "worstDrop", _default with { WorstDrop = 1m } },
@@ -39,6 +39,7 @@ public sealed class LoanGuardConfigTests
     public void Settings_on_the_edge_of_their_range_are_accepted()
     {
         _ = new LoanGuard(_default with { OpeningLtv = 0.50m, SafetyLine = 1m });
+        _ = new LoanGuard(_default with { OpeningLtv = 0m });
         foreach (int hours in new[] { 1, 2, 3, 4, 6, 8, 12, 24 })
         {
             _ = new LoanGuard(_default with { CheckEveryHours = hours });

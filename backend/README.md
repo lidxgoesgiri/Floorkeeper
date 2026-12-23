@@ -54,6 +54,7 @@ dotnet run --project src/Floorkeeper.Tool -c Release -- verify --expected entrie
 | `loans` | nothing |
 | `loans-close-only` | `venue.barExecution=closeOnly`: only the last price of every hour counts |
 | `btc-worst-drop-40`, `btc-worst-drop-60` | `strategy.worstDrop` is 0.40 or 0.60 instead of 0.50; Bitcoin only |
+| `btc-no-loan` | `strategy.openingLtv` and `charge.amount` are 0: bitcoin without a loan |
 | `payrolls-125` | nothing: the treasury is 1.25 times the wages of its year |
 | `payrolls-150` | `strategy.wage` and `charge.amount` are 8333.33, so it is 1.50 times the wages |
 | `payrolls-200` | `strategy.wage` and `charge.amount` are 6250, so it is 2.00 times the wages |

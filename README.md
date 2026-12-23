@@ -23,14 +23,16 @@ The third row is what the protection costs: in a year in which the coin nearly t
 
 Three examples can be picked to look good, so the same loan is also opened in every month from February 2020 to December 2025 for ten coins: 687 loans, each run without Floorkeeper and with it. Money left is what remains of your own 10,000 USDT after a year, as a share: 1.00 means nothing was gained or lost, below zero the coin no longer covers the loan.
 
-| Loans | Liquidated | Average money left | Median | A tenth ends at or below |
-|---|---|---|---|---|
-| Bitcoin (71) | 25 → 0 | 2.38 → 2.27 | 1.67 → 1.43 | 0.23 → 0.47 |
-| Bitcoin, Ether, BNB, Solana (275) | 129 → 4 | 5.65 → 5.49 | 0.59 → 1.01 | 0.21 → 0.33 |
-| XRP, Dogecoin, Cardano, Chainlink, Litecoin, Avalanche (412) | 257 → 77 | 4.72 → 4.25 | 0.24 → 0.82 | 0.04 → -0.16 |
+| Loans | Liquidated | Ended below zero | Average money left | Median | A tenth ends at or below |
+|---|---|---|---|---|---|
+| Bitcoin (71) | 25 → 0 | 0 → 0 | 2.38 → 2.27 | 1.67 → 1.43 | 0.23 → 0.47 |
+| Bitcoin, Ether, BNB, Solana (275) | 129 → 4 | 0 → 2 | 5.65 → 5.49 | 0.59 → 1.01 | 0.21 → 0.33 |
+| XRP, Dogecoin, Cardano, Chainlink, Litecoin, Avalanche (412) | 257 → 77 | 35 → 73 | 4.72 → 4.25 | 0.24 → 0.82 | 0.04 → -0.16 |
 
-- 71 of the 81 loans that were liquidated with Floorkeeper went in a single hour, on 10 October 2025, when the six coins of the last row fell by 53% to 68% from the last check. That is more than the 50% the loans were set to survive.
+- 71 of the 81 loans that were liquidated with Floorkeeper went in a single hour, on 10 October 2025, when the six coins of the last row fell by 53% to 68% from the last check. That is more than the 50% the loans were set to survive. All 71 ended below zero, and 60 of them with less than the same loan left without Floorkeeper.
 - The protection has a price: 58% of the Bitcoin loans end with less money than they would have without it.
+- The same 10,000 USDT in bitcoin without any loan left 1.82 on average, with a median of 1.48, and a tenth ended at or below 0.54.
+- The two groups of coins were formed after that October. By the test that chose the 50%, the deepest fall until the end of 2022, XRP, Cardano, Litecoin and Avalanche belong to the first group too.
 
 The numbers are in [`loans-summary.csv`](backend/entries/loan/tables/loans-summary.csv), and one row for each run in [`loans.csv`](backend/entries/loan/tables/loans.csv).
 

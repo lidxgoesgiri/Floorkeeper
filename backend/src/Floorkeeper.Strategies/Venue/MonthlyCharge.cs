@@ -26,9 +26,9 @@ public sealed class MonthlyCharge : ISimulationModule
             throw Invalid(unknown, $"is not a setting of this module; it has {string.Join(", ", _settings)}");
         }
 
-        if (!decimal.TryParse(Read("amount"), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal amount) || amount <= 0m)
+        if (!decimal.TryParse(Read("amount"), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal amount))
         {
-            throw Invalid("amount", "must be a number above zero");
+            throw Invalid("amount", "must be a number, zero or more");
         }
 
         if (!Currency.IsRegistered(Read("currency")))

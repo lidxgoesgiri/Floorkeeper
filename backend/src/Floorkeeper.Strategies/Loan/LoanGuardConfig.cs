@@ -14,7 +14,7 @@ public sealed record LoanGuardConfig : StrategyConfig
     /// <summary>False opens the same loan and then does nothing, which is what the rule is compared with.</summary>
     public bool Guard { get; init; } = true;
 
-    /// <summary>The loan as a share of the coin's value on the first day.</summary>
+    /// <summary>The loan as a share of the coin's value on the first day; 0 is coin without a loan.</summary>
     public decimal OpeningLtv { get; init; } = 0.50m;
 
     /// <summary>The biggest fall between two checks the loan must survive. This is the one risk setting.</summary>
@@ -36,7 +36,7 @@ public sealed record LoanGuardConfig : StrategyConfig
 
     internal void Validate()
     {
-        Require(OpeningLtv is > 0m and <= 0.50m, "openingLtv", "above 0 and at most 0.50");
+        Require(OpeningLtv is >= 0m and <= 0.50m, "openingLtv", "0 to 0.50");
         Require(WorstDrop is > 0m and < 1m, "worstDrop", "between 0 and 1");
         Require(SafetyLine >= 1m, "safetyLine", "1 or more");
         Require(CheckEveryHours is 1 or 2 or 3 or 4 or 6 or 8 or 12 or 24, "checkEveryHours", "a whole number of hours that divides a day");
