@@ -13,17 +13,18 @@ public static class PayrollPlan
 {
     public static PayrollOrder Decide(in PayrollView view, PayrollGuardConfig rules, decimal step)
     {
+        // A sale can fill below its price, so the wages due tomorrow are raised with a little on top.
         decimal? cushion = null;
-        decimal needed = view.DueWithin24Hours;
+        decimal needed = view.DueWithin24Hours * rules.SafetyLine;
         if (rules.Guard)
         {
             cushion = ((view.Coin * view.Close * (1m - rules.FeeReserve)) + view.Cash) / view.WagesLeft;
-            needed = Math.Max(FloorRule.HedgeShare(cushion.Value, rules.WorstDrop, rules.SafetyLine) * view.WagesLeft, view.DueWithin24Hours);
+            needed = Math.Max(FloorRule.HedgeShare(cushion.Value, rules.WorstDrop, rules.SafetyLine) * view.WagesLeft, needed);
         }
 
-        // Wages due tomorrow are raised to the last cent; before that, small gaps are left alone.
+        // Small gaps are left alone, but not the day before a payday, and not below zero: that is a debt the venue can call in.
         decimal gap = needed - view.Cash;
-        decimal ignored = rules.Guard && view.DueWithin24Hours == 0m ? rules.SellBand * view.WagesLeft : 0m;
+        decimal ignored = rules.Guard && view.DueWithin24Hours == 0m && view.Cash >= 0m ? rules.SellBand * view.WagesLeft : 0m;
         decimal order = 0m;
         if (gap > ignored)
         {

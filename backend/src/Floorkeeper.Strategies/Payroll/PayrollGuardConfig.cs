@@ -23,7 +23,7 @@ public sealed record PayrollGuardConfig : StrategyConfig
     /// <summary>The biggest fall between two checks the wages must survive. This is the one risk setting.</summary>
     public decimal WorstDrop { get; init; } = 0.50m;
 
-    /// <summary>What must be left after that fall, as a multiple of the wages still to pay.</summary>
+    /// <summary>What must be left after that fall, as a multiple of the wages still to pay. Wages due tomorrow are raised by it too.</summary>
     public decimal SafetyLine { get; init; } = 1.02m;
 
     public int CheckEveryHours { get; init; } = 24;
