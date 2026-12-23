@@ -14,6 +14,7 @@ public sealed class FloorRuleTests
     [InlineData(1.25, 0.3, 0.75)]
     [InlineData(1.50, 0.3, 0.166667)]
     [InlineData(1.60, 0.3, 0)]
+    [InlineData(5.00, 1.0, 1.1)]
     public void Hedge_share_matches_the_worked_examples(decimal cushion, decimal worstDrop, decimal expected) =>
         Assert.Equal(expected, FloorRule.HedgeShare(cushion, worstDrop, safetyLine: 1.10m), precision: 6);
 
@@ -24,7 +25,7 @@ public sealed class FloorRuleTests
         Random random = new(20261223);
         for (int i = 0; i < 10_000; i++)
         {
-            decimal worstDrop = Between(random, 0.05m, 0.95m);
+            decimal worstDrop = Between(random, 0.05m, 1m);
             decimal safetyLine = Between(random, 1.00m, 1.30m);
             decimal cushion = Between(random, safetyLine, 5m);
             decimal fall = Between(random, 0m, worstDrop);

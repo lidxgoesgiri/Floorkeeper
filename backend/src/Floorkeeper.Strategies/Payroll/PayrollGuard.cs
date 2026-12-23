@@ -62,7 +62,7 @@ public sealed class PayrollGuard : FloorStrategy<PayrollGuardConfig>
             Close: bar.Close.Value,
             Cash: Balance() + profit - (coin * bar.Close.Value),
             WagesLeft: (Config.Months - paid) * Config.Wage,
-            DueWithin24Hours: MonthCalendar.Due(firstBar, paid + 1) <= bar.EventTime.Add(TimeSpan.FromHours(24)) ? Config.Wage : 0m);
+            DueWithin48Hours: MonthCalendar.Due(firstBar, paid + 1) <= bar.EventTime.Add(TimeSpan.FromHours(48)) ? Config.Wage : 0m);
 
         PayrollOrder decided = PayrollPlan.Decide(view, Config, _coin.SizeIncrement.Value);
         Report(bar.EventTime, view, decided);

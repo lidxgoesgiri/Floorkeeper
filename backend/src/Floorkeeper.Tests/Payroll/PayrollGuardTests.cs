@@ -19,8 +19,8 @@ public sealed class PayrollGuardTests
 
         BacktestResult result = await RunAsync(Config(market));
 
-        Assert.Equal(["30 22:00 buy 0.2475", "30 23:00 sell 0.15681", "01 00:00 sell 0.06634", "30 00:00 sell 0.01211", "02 01:00 sell 0.01224"], Orders(result));
-        AssertEveryWageIsInCashADayAhead(result);
+        Assert.Equal(["30 22:00 buy 0.2475", "30 23:00 sell 0.15681", "01 00:00 sell 0.06634", "29 00:00 sell 0.01211", "02 01:00 sell 0.01224"], Orders(result));
+        AssertCashBeforeEveryPayday(result, hours: 24, atLeast: 10_200m);
         Assert.Equal(873.53105m, Balance(result));
     }
 
@@ -32,7 +32,7 @@ public sealed class PayrollGuardTests
 
         BacktestResult result = await RunAsync(Config(market, guard: false));
 
-        Assert.Equal(["30 22:00 buy 0.2475", "31 00:00 sell 0.09995", "30 00:00 sell 0.14755"], Orders(result));
+        Assert.Equal(["30 22:00 buy 0.2475", "30 23:00 sell 0.09995", "29 00:00 sell 0.14755"], Orders(result));
         Assert.Equal(2, result.ModuleCharges.Count);
         Assert.Equal(-1_682.61025m, Balance(result));
         Assert.Equal(UnixNanos.Parse("2025-12-01T00:00:00Z"), Assert.Single(result.EquityCurves).Value.First(point => point.Equity < 0m).Timestamp);
@@ -47,13 +47,13 @@ public sealed class PayrollGuardTests
 
         BacktestResult result = await RunAsync(Config(market));
 
-        Assert.Equal(["30 01:00 buy 0.2475", "30 02:00 sell 0.15681", "31 00:00 sell 0.07362", "30 00:00 sell 0.00482", "01 00:00 sell 0.01225"], Orders(result));
-        AssertEveryWageIsInCashADayAhead(result);
+        Assert.Equal(["30 01:00 buy 0.2475", "30 02:00 sell 0.15681", "31 00:00 sell 0.07362", "29 00:00 sell 0.00482", "01 00:00 sell 0.01225"], Orders(result));
+        AssertCashBeforeEveryPayday(result, hours: 24, atLeast: 10_200m);
         Assert.Equal(873.53105m, Balance(result));
     }
 
     [Fact]
-    public async Task A_rise_buys_coin_back_and_the_wages_are_still_raised_a_day_ahead()
+    public async Task A_rise_buys_coin_back_and_the_wages_are_still_raised_two_days_ahead()
     {
         // The run goes on for a day after the last payday, and nothing is traded in it.
         using SyntheticMarket market = new();
@@ -62,24 +62,26 @@ public sealed class PayrollGuardTests
         BacktestResult result = await RunAsync(Config(market));
 
         Assert.Equal(
-            ["28 22:00 buy 0.2475", "28 23:00 sell 0.15681", "29 00:00 buy 0.05432", "31 00:00 sell 0.03168", "30 00:00 sell 0.04005", "02 01:00 sell 0.07328"],
+            ["28 22:00 buy 0.2475", "28 23:00 sell 0.15681", "29 00:00 buy 0.05432", "30 00:00 sell 0.03168", "29 00:00 sell 0.04005", "02 01:00 sell 0.07328"],
             Orders(result));
-        AssertEveryWageIsInCashADayAhead(result);
+        AssertCashBeforeEveryPayday(result, hours: 24, atLeast: 10_200m);
         Assert.Equal(18_513.2365m, Balance(result));
     }
 
     [Fact]
-    public async Task A_price_near_zero_for_a_moment_does_not_end_the_treasury()
+    public async Task Sales_that_fill_low_leave_every_wage_covered_and_no_debt_for_a_price_near_zero()
     {
-        // The sale before the first payday fills half a percent below its close. Had that left the cash below zero, the account
-        // would owe money, and the Engine would call it in at the next low. LINK fell to 0.0001 for a moment on 12 March 2020.
-        using SyntheticMarket market = new() { Dips = [("2025-10-31T00:00:00Z", 247_500m), ("2025-11-10T05:00:00Z", 0.01m)] };
+        // The wage is raised two days ahead and fills 5% below the close. The check of the next day makes up for it, 5% too low again.
+        // Had the payday left the cash below zero, the account would owe money, and the Engine would call it in at the next low.
+        // LINK fell to 0.0001 for a moment on 12 March 2020.
+        using SyntheticMarket market = new() { Dips = [("2025-10-30T00:00:00Z", 225_000m), ("2025-10-31T00:00:00Z", 225_000m), ("2025-11-10T05:00:00Z", 0.01m)] };
         await market.WriteAsync("2025-10-28T22:00:00Z", [.. Hours(2, 100_000m), .. Hours(818, 250_000m)]);
 
         BacktestResult result = await RunAsync(Config(market));
 
+        AssertCashBeforeEveryPayday(result, hours: 1, atLeast: 10_000m);
         Assert.Empty(result.Liquidations);
-        Assert.Equal(18_473.6761m, Balance(result));
+        Assert.Equal(18_098.276875m, Balance(result));
     }
 
     [Fact]
@@ -157,17 +159,17 @@ public sealed class PayrollGuardTests
     }
 
     /// <summary>Adds up the trades, so the check does not rest on the numbers the strategy saw.</summary>
-    private static void AssertEveryWageIsInCashADayAhead(BacktestResult result)
+    private static void AssertCashBeforeEveryPayday(BacktestResult result, int hours, decimal atLeast)
     {
         Assert.Equal(2, result.ModuleCharges.Count);
         Assert.All(result.ModuleCharges, payday =>
         {
-            UnixNanos dayBefore = payday.Timestamp.Subtract(TimeSpan.FromHours(24));
+            UnixNanos before = payday.Timestamp.Subtract(TimeSpan.FromHours(hours));
             decimal traded = result.Fills
-                .Where(fill => fill.EventTime <= dayBefore)
+                .Where(fill => fill.EventTime <= before)
                 .Sum(fill => ((fill.Side == OrderSide.Buy ? -1m : 1m) * fill.LastQty.Value * fill.LastPx.Value) - fill.Commission.Amount);
             decimal paid = result.ModuleCharges.Where(charge => charge.Timestamp < payday.Timestamp).Sum(charge => charge.Amount);
-            Assert.InRange(25_000m + traded + paid, 10_200m, decimal.MaxValue);
+            Assert.InRange(25_000m + traded + paid, atLeast, decimal.MaxValue);
         });
     }
 

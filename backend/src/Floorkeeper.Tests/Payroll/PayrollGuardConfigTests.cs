@@ -14,7 +14,7 @@ public sealed class PayrollGuardConfigTests
         { "openingShare", _default with { OpeningShare = 0m } },
         { "openingShare", _default with { OpeningShare = 1m } },
         { "worstDrop", _default with { WorstDrop = 0m } },
-        { "worstDrop", _default with { WorstDrop = 1m } },
+        { "worstDrop", _default with { WorstDrop = 1.01m } },
         { "safetyLine", _default with { SafetyLine = 0.99m } },
         { "checkEveryHours", _default with { CheckEveryHours = 0 } },
         { "checkEveryHours", _default with { CheckEveryHours = 5 } },
@@ -37,7 +37,7 @@ public sealed class PayrollGuardConfigTests
     [Fact]
     public void Settings_on_the_edge_of_their_range_are_accepted()
     {
-        _ = new PayrollGuard(_default with { Months = 1, SafetyLine = 1m, FeeReserve = 0m });
+        _ = new PayrollGuard(_default with { Months = 1, WorstDrop = 1m, SafetyLine = 1m, FeeReserve = 0m });
         foreach (int hours in new[] { 1, 2, 3, 4, 6, 8, 12, 24 })
         {
             _ = new PayrollGuard(_default with { CheckEveryHours = hours });
