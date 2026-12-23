@@ -42,22 +42,25 @@ dotnet run --project src/Floorkeeper.Tool -c Release -- table --config entries/l
 dotnet run --project src/Floorkeeper.Tool -c Release -- verify --expected entries/loan/tables/loans.csv --actual reports/btc.csv
 ```
 
-- Without `--symbols` it takes every coin in `instruments.csv`: 2,406 files, 58 MB.
+- Without `--symbols` it takes every coin in `instruments.csv`: 2,406 files (58 MB) for the loan, 805 files (30 MB) for the payroll.
 - `--parallel 6` works on six months at once; the default is 2.
 - `--set strategy.worstDrop=0.40` changes a setting of the strategy, `charge.<name>` one of the monthly charge, `venue.<name>` one of the venue. Several are separated by commas.
 - `reports/btc.csv` has a row per run and `reports/btc-summary.csv` the averages. `ending_balance`, `funding` and `charges` are in USDT. `short_cuts` and `coin_sales` count what the strategy decided, not what the venue sold in a liquidation.
 - `open_at_end` is `yes` for a position too large to sell within a tenth of the last hour's volume. The Engine does not close such a run; it is counted at the last price.
 - Exit code 2 means a run failed or had an order refused.
 
-| Committed table | What is different |
+| Committed table | What is different from the `backtest.json` of the entry |
 |---|---|
-| `loans` | nothing: the settings of `entries/loan/backtest.json` |
+| `loans` | nothing |
 | `loans-close-only` | `venue.barExecution=closeOnly`: only the last price of every hour counts |
 | `btc-worst-drop-40`, `btc-worst-drop-60` | `strategy.worstDrop` is 0.40 or 0.60 instead of 0.50; Bitcoin only |
+| `payrolls-125` | nothing: the treasury is 1.25 times the wages of its year |
+| `payrolls-150` | `strategy.wage` and `charge.amount` are 8333.33, so it is 1.50 times the wages |
+| `payrolls-200` | `strategy.wage` and `charge.amount` are 6250, so it is 2.00 times the wages |
 
 ## Entries
 
-A folder in `entries/` is what one strategy contributes to `examples/community/` in the BYTEX repository: a README, the configs, the results and the tables. This puts it into a clone of that repository, together with the source and the tests, and runs there every command of its README:
+A folder in `entries/`, `loan` or `payroll`, is what one strategy contributes to `examples/community/` in the BYTEX repository: a README, the configs, the results and the tables. This puts it into a clone of that repository, together with the source and the tests, and runs there every command of its README:
 
 ```sh
 scripts/export-entry.sh loan ../../bytex
