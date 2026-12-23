@@ -248,6 +248,18 @@ public sealed class TableCommandTests : IAsyncLifetime
         Assert.False(Directory.Exists(_market.Archive));
     }
 
+    [Fact]
+    public async Task A_catalogPath_without_a_folder_is_not_looked_up_in_the_root_of_the_drive()
+    {
+        string config = await File.ReadAllTextAsync($"{_market.Root}/backtest.json");
+        await File.WriteAllTextAsync($"{_market.Root}/backtest.json", config.Replace($"{_market.Root}/BTCUSDT", "BTCUSDT", StringComparison.Ordinal));
+
+        (int code, string errors) = await TableAsync("--to", "2025-10");
+
+        Assert.Equal(1, code);
+        Assert.StartsWith("There is no archive table-BTCUSDT.", errors, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("--parallel", "--to", "2025-10", "--parallel", "0")]
     [InlineData("--parallel", "--to", "2025-10", "--parallel", "two")]

@@ -125,7 +125,7 @@ public sealed class LoanGuard : FloorStrategy<LoanGuardConfig>
     {
         if (orders.HeldForMargin is { } needed)
         {
-            Log.LogInformation("no margin for a bigger short: {Free:F2} free, {Needed:F2} needed; selling coin instead", view.FreeMargin, needed);
+            Log.LogInformation("no margin for a bigger short: {Free:F2} free, {Needed:F2} needed", view.FreeMargin, needed);
         }
 
         bool acts = orders.SellPerp + orders.BuyPerp + orders.SellCoin > 0m;
