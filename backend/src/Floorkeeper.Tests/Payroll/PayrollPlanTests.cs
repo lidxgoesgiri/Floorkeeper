@@ -7,13 +7,14 @@ namespace Floorkeeper.Tests.Payroll;
 public sealed class PayrollPlanTests
 {
     // One check per line, with the default settings and a coin that trades in steps of 0.0001.
-    //   given: guard (1 is on), coin, price, cash, wages left, wages due within 24 hours
+    //   given: guard (1 is on), coin, price, cash, wages left, the wage due within two days
     //   then:  cushion, cash needed, order (above zero buys coin, below zero sells it)
     private const string _checks = """
         first check                 | 1 35.7965 4171.33 1281.278283  120000 0     | 1.252514 94498.345401 -22.3919
         sell more                   | 1 13.4046 3829.72 94271.435303 120000 0     | 1.212539 99295.371714 -1.3145
-        a day before payday         | 1 12.0901 3805.09 99275.676645 120000 10000 | 1.209897 99612.412583 -0.0887
+        close to a payday           | 1 12.0901 3805.09 99275.676645 120000 10000 | 1.209897 99612.412583 -0.0887
         buy back                    | 1 5.6420  1862.60 16455.241174 20000  0     | 1.347151 13856.987204 1.3921
+        no buying before a payday   | 1 5.6420  1862.60 16455.241174 20000  10000 | 1.347151 13856.987204 0
         last payday                 | 1 8.6674  2677.98 -0.803974    10000  10000 | 2.316390 10200        -3.8168
         enough cash                 | 1 13.4046 4348.03 94271.435303 120000 0     | 1.270321 92361.528965 0
         just inside the sell band   | 1 13.4046 4120.00 94271.435303 120000 0     | 1.244899 95412.066601 0
@@ -39,7 +40,7 @@ public sealed class PayrollPlanTests
         string[] parts = row.Split('|');
         decimal[] given = Numbers(parts[1]);
         decimal[] then = Numbers(parts[2].Replace(" - ", " 0 ", StringComparison.Ordinal));
-        PayrollView view = new(Coin: given[1], Close: given[2], Cash: given[3], WagesLeft: given[4], DueWithin24Hours: given[5]);
+        PayrollView view = new(Coin: given[1], Close: given[2], Cash: given[3], WagesLeft: given[4], DueWithin48Hours: given[5]);
         PayrollGuardConfig rules = new() { Bars = CandleSeries.Parse(SyntheticMarket.SpotBars), Wage = 10_000m, Months = 12, Guard = given[0] == 1m };
 
         PayrollOrder decided = PayrollPlan.Decide(view, rules, step: 0.0001m);

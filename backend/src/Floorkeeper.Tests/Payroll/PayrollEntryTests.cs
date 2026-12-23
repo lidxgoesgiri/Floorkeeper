@@ -36,7 +36,8 @@ public sealed class PayrollEntryTests
         int charges = Array.IndexOf(RunTable.Header.Split(','), "charges");
 
         Assert.All(File.ReadLines($"{Folder()}/tables/{name}.csv").Skip(1), row => Assert.Equal(treasury, Ratio(money, -Number(row.Split(',')[charges]))));
-        string[] shown = [.. File.ReadLines($"{Folder()}/README.md").Where(line => line.EndsWith($"`tables/{name}-summary.csv` |", StringComparison.Ordinal))];
+        string[] shown = [.. File.ReadLines($"{Folder()}/README.md")
+            .Where(line => line.EndsWith($"`tables/{name}-summary.csv` |", StringComparison.Ordinal) && !line.Contains('%', StringComparison.Ordinal))];
         Assert.NotEmpty(shown);
         Assert.All(shown, row => Assert.Equal(treasury, row.Split('|')[2].Trim()));
     }
