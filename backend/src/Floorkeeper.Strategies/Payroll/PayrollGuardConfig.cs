@@ -36,4 +36,25 @@ public sealed record PayrollGuardConfig : StrategyConfig
 
     /// <summary>The share of an order set aside for its fee and a worse price.</summary>
     public decimal FeeReserve { get; init; } = 0.002m;
+
+    internal void Validate()
+    {
+        Require(Wage > 0m, "wage", "above 0");
+        Require(Months >= 1, "months", "1 or more");
+        Require(OpeningShare is > 0m and < 1m, "openingShare", "between 0 and 1");
+        Require(WorstDrop is > 0m and < 1m, "worstDrop", "between 0 and 1");
+        Require(SafetyLine >= 1m, "safetyLine", "1 or more");
+        Require(CheckEveryHours is 1 or 2 or 3 or 4 or 6 or 8 or 12 or 24, "checkEveryHours", "a whole number of hours that divides a day");
+        Require(SellBand > 0m, "sellBand", "above 0");
+        Require(RebuyBand > 0m, "rebuyBand", "above 0");
+        Require(FeeReserve is >= 0m and < 0.05m, "feeReserve", "0 or more and below 0.05");
+    }
+
+    private static void Require(bool holds, string setting, string rule)
+    {
+        if (!holds)
+        {
+            throw new ArgumentException($"PayrollGuard: '{setting}' must be {rule}.");
+        }
+    }
 }
