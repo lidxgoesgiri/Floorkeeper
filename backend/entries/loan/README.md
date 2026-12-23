@@ -123,7 +123,7 @@ A tenth of the loans end at or below the worst tenth. The last column is the sha
 
 Next to the guarded loan, bitcoin without a loan left a little more in the middle and in the worst tenth, and less on average. The guard keeps a loan open; it does not make borrowing safer than not borrowing.
 
-To repeat the Bitcoin rows (246 files, 7 MB). For another fall, add `--set strategy.worstDrop=0.40` to the `table` command, for no loan `--set strategy.openingLtv=0,charge.amount=0`:
+These commands repeat the Bitcoin rows (246 files, 7 MB). For another fall, add `--set strategy.worstDrop=0.40` to the `table` command; for no loan, `--set strategy.openingLtv=0,charge.amount=0`. Then compare with the table of that name.
 
 ```sh
 entry=examples/community/lidxgoesgiri-floorkeeper-loan
