@@ -78,7 +78,7 @@ public sealed class TableCommandTests : IAsyncLifetime
             await File.ReadAllTextAsync(Out));
         Assert.Equal(
             """
-            group,setting,loans,liquidated,below_zero,mean,median,worst_tenth,better_off_percent
+            group,setting,runs,liquidated,below_zero,mean,median,worst_tenth,better_off_percent
             BTC,guard,2,0,0,0.69,0.69,0.38,50.0
             BTC,none,2,1,1,0.39,0.39,-0.20,50.0
             BTC since 2023,guard,2,0,0,0.69,0.69,0.38,50.0

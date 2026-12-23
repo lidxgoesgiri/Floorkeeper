@@ -7,7 +7,7 @@ public sealed class TableSummaryTests
     [Fact]
     public void Shares_ranks_and_groups_are_worked_out_from_the_rows()
     {
-        // Eleven BTC loans end with 100, 200 ... 1100 of 1000 with the guard and with 500 without it, but for a first one that is lost.
+        // Eleven BTC runs end with 100, 200 ... 1100 of 1000 with the guard and with 500 without it, but for a first one that is lost.
         IEnumerable<string> btc = Enumerable.Range(1, 11).SelectMany(i => new[]
         {
             Row("BTC", Month(i), "guard", $"{i}00"),
@@ -45,7 +45,7 @@ public sealed class TableSummaryTests
     }
 
     [Fact]
-    public void The_worst_tenth_of_ten_loans_is_the_worst_one()
+    public void The_worst_tenth_of_ten_runs_is_the_worst_one()
     {
         IEnumerable<string> rows = Enumerable.Range(1, 10).SelectMany(i => new[] { Row("BTC", $"2022-{i:00}", "guard", $"{i}00"), Row("BTC", $"2022-{i:00}", "none", "500") });
 
@@ -61,7 +61,7 @@ public sealed class TableSummaryTests
     }
 
     [Fact]
-    public void A_loan_counts_only_when_both_runs_finished()
+    public void A_month_counts_only_when_both_runs_finished()
     {
         string[] rows = [Row("BTC", "2022-01", "guard", "1000"), "BTC,2022-01,none,,,,,,,,,,,,data", Row("BTC", "2022-02", "guard", "800"), Row("BTC", "2022-02", "none", "900")];
 

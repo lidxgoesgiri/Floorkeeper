@@ -99,7 +99,7 @@ If both markets then fall by 50%, the coin and the gain on the short are togethe
 
 Three examples can be picked to look good. So the loan of `backtest.json` is also opened in every month from February 2020 to December 2025, for ten coins, without the guard and with it. Money left is a share of your own 10,000 USDT: at 1.00 you have it all back, below zero the coin no longer covers the loan.
 
-| Group | Loans | Liquidated | Mean | Median | Worst tenth | Better off percent |
+| Group | Runs | Liquidated | Mean | Median | Worst tenth | Better off percent |
 |---|---|---|---|---|---|---|
 | BTC | 71 | 25 → 0 | 2.38 → 2.27 | 1.67 → 1.43 | 0.23 → 0.47 | 42.3 |
 | BTC ETH BNB SOL | 275 | 129 → 4 | 5.65 → 5.49 | 0.59 → 1.01 | 0.21 → 0.33 | 46.5 |
