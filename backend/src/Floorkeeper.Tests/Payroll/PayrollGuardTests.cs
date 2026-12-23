@@ -1,0 +1,165 @@
+using System.Globalization;
+using Bytex.Backtest;
+using Bytex.Core.Model;
+using Bytex.Core.Model.Primitives;
+
+namespace Floorkeeper.Tests.Payroll;
+
+/// <summary>
+/// The treasury in the Engine, on made-up prices: 25,000 for two paydays of 10,000, on 1 November and 1 December. The expected
+/// orders and balances were worked out from the rule, apart from this code.
+/// </summary>
+public sealed class PayrollGuardTests
+{
+    [Fact]
+    public async Task A_fall_of_45_percent_between_two_checks_leaves_every_wage_paid()
+    {
+        using SyntheticMarket market = new();
+        await FallOnTheSecondDayAsync(market);
+
+        BacktestResult result = await RunAsync(Config(market));
+
+        Assert.Equal(["30 22:00 buy 0.2475", "30 23:00 sell 0.15681", "01 00:00 sell 0.06634", "30 00:00 sell 0.00847", "02 01:00 sell 0.01588"], Orders(result));
+        AssertEveryWageIsInCashADayAhead(result);
+        Assert.Equal(873.53105m, Balance(result));
+    }
+
+    [Fact]
+    public async Task Without_the_guard_the_same_fall_leaves_a_wage_unpaid()
+    {
+        using SyntheticMarket market = new();
+        await FallOnTheSecondDayAsync(market);
+
+        BacktestResult result = await RunAsync(Config(market, guard: false));
+
+        Assert.Equal(["30 22:00 buy 0.2475", "31 00:00 sell 0.09795", "30 00:00 sell 0.14955"], Orders(result));
+        Assert.Equal(2, result.ModuleCharges.Count);
+        Assert.Equal(-1_772.52025m, Balance(result));
+        Assert.Equal(UnixNanos.Parse("2025-12-01T00:00:00Z"), Assert.Single(result.EquityCurves).Value.First(point => point.Equity < 0m).Timestamp);
+    }
+
+    [Fact]
+    public async Task A_fall_on_the_first_day_finds_the_wages_already_safe()
+    {
+        // Bought at 01:00 and checked at 02:00, before the fall of 05:00. A first check at midnight would come too late.
+        using SyntheticMarket market = new();
+        await market.WriteAsync("2025-10-30T01:00:00Z", [.. Hours(4, 100_000m), .. Hours(764, 55_000m)]);
+
+        BacktestResult result = await RunAsync(Config(market));
+
+        Assert.Equal(["30 01:00 buy 0.2475", "30 02:00 sell 0.15681", "31 00:00 sell 0.07362", "30 00:00 sell 0.00118", "01 00:00 sell 0.01589"], Orders(result));
+        AssertEveryWageIsInCashADayAhead(result);
+        Assert.Equal(873.53105m, Balance(result));
+    }
+
+    [Fact]
+    public async Task A_rise_buys_coin_back_and_the_wages_are_still_raised_a_day_ahead()
+    {
+        // The run goes on for a day after the last payday, and nothing is traded in it.
+        using SyntheticMarket market = new();
+        await market.WriteAsync("2025-10-28T22:00:00Z", [.. Hours(2, 100_000m), .. Hours(818, 250_000m)]);
+
+        BacktestResult result = await RunAsync(Config(market));
+
+        Assert.Equal(
+            ["28 22:00 buy 0.2475", "28 23:00 sell 0.15681", "29 00:00 buy 0.05432", "31 00:00 sell 0.03088", "30 00:00 sell 0.04005", "02 01:00 sell 0.07408"],
+            Orders(result));
+        AssertEveryWageIsInCashADayAhead(result);
+        Assert.Equal(18_513.2365m, Balance(result));
+    }
+
+    [Fact]
+    public async Task No_check_while_an_order_is_still_filling()
+    {
+        // 0.01 BTC fits in a bar, so the opening order ends in the 25th, past midnight. The first check comes with that bar.
+        using SyntheticMarket market = new() { Volume = 0.1m };
+        await market.WriteAsync("2025-10-28T22:00:00Z", Hours(30, 99_990m));
+
+        BacktestResult result = await RunAsync(Config(market, closeAtEnd: false));
+
+        Assert.Equal(["28 22:00 buy 0.24752", "29 22:00 sell 0.15682"], Orders(result));
+    }
+
+    [Fact]
+    public async Task A_perpetual_market_stops_the_run()
+    {
+        using SyntheticMarket market = new();
+        await market.WriteAsync("2025-10-28T22:00:00Z", Hours(3, 100_000m));
+        using EngineRun engine = new();
+
+        BacktestResult result = await engine.RunAsync(Config(market).Replace(SyntheticMarket.SpotBars, SyntheticMarket.PerpBars, StringComparison.Ordinal));
+
+        Assert.Equal(["PayrollGuard-001"], result.FaultedStrategies);
+        Assert.Contains(engine.Errors, error => error.Contains("'bars'", StringComparison.Ordinal));
+    }
+
+    /// <summary>The price falls at 01:00 on 31 October, an hour after a check. The bars go on to 2 December, 01:00.</summary>
+    private static Task FallOnTheSecondDayAsync(SyntheticMarket market) =>
+        market.WriteAsync("2025-10-30T22:00:00Z", [.. Hours(3, 100_000m), .. Hours(769, 55_000m)]);
+
+    private static decimal[] Hours(int count, decimal price) => [.. Enumerable.Repeat(price, count)];
+
+    private static string Config(SyntheticMarket market, bool guard = true, bool closeAtEnd = true) => $$"""
+        {
+          "engine": {
+            "runId": "payroll-test",
+            "tradingRuntime": { "moduleHostId": "BACKTESTER-001", "environment": "backtest", "loadState": false, "saveState": false }
+          },
+          "venues": [
+            {
+              "venue": "BINANCE", "omsType": "netting", "accountType": "margin",
+              "startingBalances": ["25000 USDT"], "defaultLeverage": 100, "barExecution": "ohlcPath", "barVolumeShare": 0.10,
+              "modules": [
+                {
+                  "name": "floorkeeper.monthlyCharge",
+                  "parameters": { "amount": "10000", "currency": "USDT", "months": "2", "onlyWhileOpen": "false", "label": "wage" }
+                }
+              ]
+            }
+          ],
+          "data": [
+            { "catalogPath": "{{market.Archive}}", "dataKind": "bars", "candleSeries": "{{SyntheticMarket.SpotBars}}" }
+          ],
+          "strategies": [
+            {
+              "providerId": "bytex.importable", "name": "Floorkeeper.Strategies.Payroll.PayrollGuard",
+              "payload": {
+                "strategyId": "PayrollGuard-001", "guard": {{(guard ? "true" : "false")}},
+                "bars": "{{SyntheticMarket.SpotBars}}", "wage": 10000, "months": 2
+              }
+            }
+          ],
+          "closePositionsAtEnd": {{(closeAtEnd ? "true" : "false")}}
+        }
+        """;
+
+    private static async Task<BacktestResult> RunAsync(string config)
+    {
+        using EngineRun engine = new();
+        BacktestResult result = await engine.RunAsync(config);
+        Assert.Empty(engine.Errors);
+        Assert.Empty(result.FaultedStrategies);
+        return result;
+    }
+
+    /// <summary>Adds up the trades, so the check does not rest on the numbers the strategy saw.</summary>
+    private static void AssertEveryWageIsInCashADayAhead(BacktestResult result)
+    {
+        Assert.Equal(2, result.ModuleCharges.Count);
+        Assert.All(result.ModuleCharges, payday =>
+        {
+            UnixNanos dayBefore = payday.Timestamp.Subtract(TimeSpan.FromHours(24));
+            decimal traded = result.Fills
+                .Where(fill => fill.EventTime <= dayBefore)
+                .Sum(fill => ((fill.Side == OrderSide.Buy ? -1m : 1m) * fill.LastQty.Value * fill.LastPx.Value) - fill.Commission.Amount);
+            decimal paid = result.ModuleCharges.Where(charge => charge.Timestamp < payday.Timestamp).Sum(charge => charge.Amount);
+            Assert.InRange(25_000m + traded + paid, 10_000m, decimal.MaxValue);
+        });
+    }
+
+    private static List<string> Orders(BacktestResult result) => [.. result.Orders.Select(order => string.Create(
+        CultureInfo.InvariantCulture,
+        $"{order.CreatedTime.ToDateTimeOffset():dd HH:mm} {(order.Side == OrderSide.Buy ? "buy" : "sell")} {order.Quantity.Value:G29}"))];
+
+    private static decimal Balance(BacktestResult result) => Assert.Single(result.Currencies).EndingBalance;
+}
