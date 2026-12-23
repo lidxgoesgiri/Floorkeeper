@@ -24,7 +24,7 @@ public static class PayrollPlan
 
         // Small gaps are left alone, but not the day before a payday, and not below zero: that is a debt the venue can call in.
         decimal gap = needed - view.Cash;
-        decimal ignored = rules.Guard && view.DueWithin24Hours == 0m && view.Cash >= 0m ? rules.SellBand * view.WagesLeft : 0m;
+        decimal ignored = view.DueWithin24Hours == 0m && view.Cash >= 0m ? rules.SellBand * view.WagesLeft : 0m;
         decimal order = 0m;
         if (gap > ignored)
         {
