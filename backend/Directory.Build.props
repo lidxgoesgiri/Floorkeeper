@@ -16,4 +16,12 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 
+  <!-- Floorkeeper.Site feeds the page of this repository only. It is wired up here, so the projects of an entry do not mention it. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Floorkeeper.Tool'">
+    <InternalsVisibleTo Include="Floorkeeper.Site" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Floorkeeper.Tests'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)src/Floorkeeper.Site/Floorkeeper.Site.csproj" />
+  </ItemGroup>
+
 </Project>
