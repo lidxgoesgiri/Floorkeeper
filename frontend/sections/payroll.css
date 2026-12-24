@@ -1,0 +1,49 @@
+.payroll { padding: clamp(56px, 5.4vw, 104px) 0 calc(clamp(48px, 6vw, 80px) + clamp(12px, 2svh, 24px)); }
+.payroll-head { display: grid; gap: 20px; padding: 0 var(--gutter) 28px; }
+.payroll-head p { max-width: 42em; }
+
+.treasury { display: flex; flex-direction: column; height: 640px; margin-top: clamp(12px, 2svh, 24px); padding-top: 20px; overflow-x: clip; }
+.treasury .plot { flex: 1; margin: 0 40px; }
+.treasury .tall, .treasury .brief { display: none; }
+.under { fill: none; stroke: var(--bg); stroke-width: 7; stroke-linejoin: round; }
+.bare { stroke-width: 2; stroke-dasharray: 7 5; stroke-linecap: butt; }
+.treasury .out p { translate: calc(-100% - 16px) 10px; }
+.treasury .missing { translate: calc(-100% - 14px) 10px; }
+.treasury .left { translate: calc(-100% - 14px) -16px; }
+.treasury .bar { width: var(--hair); height: calc(100% + 12px); margin: -12px 0 0 calc(var(--hair) / -2); background: var(--ink); }
+.treasury .head { width: 13.5px; height: 13.5px; }
+.treasury .hollow { width: 12px; height: 12px; border: 2px solid var(--ink); background: var(--bg); }
+.treasury :is(.out, .missing, .left) { transition: opacity 280ms var(--ease); }
+.payroll[data-empty='false'] .out, .payroll[data-end='false'] :is(.missing, .left) { opacity: 0; }
+
+.wages { height: 92px; margin: 0 40px; padding-top: 11px; }
+.wages p { position: relative; height: 38px; }
+.wages .note { position: absolute; top: 9px; left: 0; }
+.wages i { position: absolute; top: 11px; width: 16px; height: 16px; margin-left: -8px; opacity: 0.4; transform: scale(0.3); transition: transform 280ms var(--ease), opacity 160ms linear; }
+.wages i:last-child { margin-left: -16px; } /* the last payday is the last day */
+.wages i.on { opacity: 1; transform: none; }
+.wages .paid { background: var(--ink); }
+.wages .unpaid { border: 1.5px solid var(--ink); }
+.wages .unpaid::before, .wages .unpaid::after { content: ''; position: absolute; inset: -1px; width: 14px; height: 2.5px; margin: auto; background: var(--oxide); rotate: 45deg; }
+.wages .unpaid::after { rotate: -45deg; }
+
+.payroll .read { min-height: calc(3em + 14px); padding-top: 14px; }
+.payroll .key i { width: 24px; }
+.payroll .key .kept { height: 3px; margin-bottom: 7px; background: var(--ink); }
+.payroll .key .bare { height: 0; margin-bottom: 7px; border-top: 2px dashed var(--ink); }
+.payroll .key .floor { height: 13px; margin-bottom: 2px; background: var(--ink); }
+
+@media (max-width: 860px) {
+  .treasury { height: 500px; }
+  .treasury .plot, .wages { margin: 0 16px; }
+  .treasury .wide, .treasury .full { display: none; }
+  .treasury .tall, .treasury .brief { display: revert; }
+  .treasury .left { translate: calc(-100% - 14px) calc(-9.500cqh - 16px); }
+  .wages { height: 112px; padding-top: 19px; }
+  .wages p { height: 48px; }
+  .wages .note { top: 0; }
+  .wages i { top: 28px; }
+}
+@media (max-width: 380px) {
+  .payroll .read { min-height: calc(6em + 14px); }
+}

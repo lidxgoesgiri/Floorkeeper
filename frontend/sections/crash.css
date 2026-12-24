@@ -1,0 +1,86 @@
+.crash { display: grid; grid-template: auto auto 1fr / minmax(340px, 5fr) 10fr; align-items: start; padding-top: clamp(48px, 5vw, 96px); background: var(--plaster); }
+.crash h2 { grid-column: 1 / -1; padding: 0 var(--gutter) clamp(20px, 2.4vw, 44px); }
+.crash .lead { max-width: 30em; padding: 0 32px clamp(14px, 2.2vh, 22px) var(--gutter); }
+.crash .controls { display: grid; gap: clamp(14px, 2.2vh, 22px); padding: 0 32px 40px var(--gutter); }
+
+.sheet { position: relative; grid-area: 2 / 2 / span 2; container: sheet / inline-size; height: calc(100svh - 12vw); min-height: 600px; overflow: hidden; background: var(--concrete); user-select: none; }
+.sheet .plot { position: absolute; inset: 24px 40px 44px 72px; }
+.sheet .tall { display: none; }
+.sheet[data-kept='sold'] .pillar { fill: var(--oxide); }
+.sheet .old { position: absolute; left: 0; height: 24px; margin-top: -1px; border: solid var(--ink); border-width: 2px 0; background: var(--plaster); }
+.sheet .gone { transform-origin: 40% 50%; }
+.sheet[data-bare='sold'] .gone { transform: translateY(260px) rotate(3.5deg); opacity: 0; transition: transform 700ms var(--drop), opacity 260ms linear 440ms; }
+.sheet[data-bare='sold'] .torn { opacity: 1; }
+.torn { width: 10px; height: 22px; margin-left: -10px; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 2; opacity: 0; }
+
+.ruler { position: absolute; top: 100%; left: 0; right: 0; height: 44px; }
+.ruler::before { content: ''; position: absolute; inset: -1px -100px 0; border-top: 2px solid var(--ink); background: var(--concrete); }
+.ruler svg { position: absolute; width: 100%; height: 16px; overflow: visible; }
+.ruler path { fill: none; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.ruler span { position: absolute; top: 21px; translate: -50%; white-space: nowrap; }
+.sheet .share { position: absolute; left: 0; translate: calc(-100% - 12px) -50%; }
+
+.ghost { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 7; opacity: 0.55; }
+.sheet .hint { font-size: 1.1875rem; translate: -50% -50%; }
+.sheet .hint[data-side='right'] { translate: 0 -50%; }
+.sheet .lost { font-size: 1rem; line-height: 1; translate: 18px -23px; }
+.sheet .lost[data-side='left'] { translate: calc(-100% - 16px) -23px; }
+
+.pen { position: absolute; top: 0; left: 0; width: 72px; height: 72px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: grab; touch-action: none; translate: -50% -50%; }
+.pen:active { cursor: grabbing; }
+.pen::before, .pen::after { content: ''; position: absolute; inset: 0; margin: auto; border-radius: 50%; }
+.pen::before { width: 26px; height: 26px; border: 4px solid var(--plaster); background: var(--ink); }
+.pen::after { width: 35.5px; height: 35.5px; border: 1.5px solid var(--ink); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 4px; background: transparent; font-weight: 600; cursor: pointer; transition: transform 160ms var(--ease), background 160ms var(--ease); }
+.chip:hover { background: rgb(20 24 26 / 0.08); }
+.chip:active { transform: translateY(2px); }
+.chip[aria-pressed='true'] { background: var(--ink); color: var(--plaster); }
+
+.setting { display: grid; gap: 6px; }
+.setting label { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
+.setting output { font: 400 3.5rem/0.9 var(--tall); }
+.setting input { --fill: 60%; width: 100%; height: 44px; margin: 0; background: none; appearance: none; cursor: ew-resize; }
+.setting input::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(var(--ink), var(--ink)) no-repeat 0 / var(--fill) 100%, var(--stone); }
+.setting input::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -11px; border: 4px solid var(--plaster); border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); }
+.setting input::-moz-range-track { height: 4px; background: var(--stone); }
+.setting input::-moz-range-progress { height: 4px; background: var(--ink); }
+.setting input::-moz-range-thumb { width: 18px; height: 18px; border: 4px solid var(--plaster); border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); }
+
+.verdict { display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid var(--ink); }
+.verdict > div { margin-top: 14px; padding: 2px 12px 0 14px; border-left: 4px solid var(--exit); }
+.verdict > div[data-state='sold'] { border-left-color: var(--oxide); }
+.verdict dt { font-size: 0.9375rem; line-height: 1.25; }
+.verdict dd { font: 400 clamp(2.375rem, 4.3vw, 5.25rem)/1 var(--tall); }
+.verdict small { display: block; margin-top: 4px; font: 400 0.9375rem/1.35 var(--text); }
+
+@container sheet (max-width: 779px) {
+  /* No room beside the pen, so the hint stands at the top */
+  .sheet .hint { left: calc(50% - 15px); top: 12.1%; transform: none !important; }
+  .sheet .hint[data-side='right'] { translate: -50% -50%; }
+}
+@container sheet (max-width: 639px) {
+  .sheet .room span { display: none; }
+}
+@container sheet (max-width: 559px) {
+  .sheet .plot { inset: 24px 28px 44px 54px; }
+  .sheet .wide, .ruler .odd { display: none; }
+  .sheet .tall { display: revert; }
+  .sheet .old { height: 16px; }
+  .sheet .torn { height: 14px; }
+  .sheet .lost { line-height: 17px; translate: 18px -42px; }
+  .sheet .lost[data-side='left'] { translate: calc(-100% - 16px) -42px; }
+  .sheet .lost span { display: block; }
+}
+@media (max-width: 900px) {
+  .crash { display: block; padding: 64px 0 68px; }
+  .crash h2 { padding-bottom: 14px; }
+  .crash .lead { padding: 0 var(--gutter) 20px; }
+  .crash .controls { gap: 20px; padding: 0 var(--gutter); }
+  .sheet { height: 440px; min-height: 0; margin-bottom: 20px; }
+  .verdict dd { font-size: 3.125rem; }
+}
+@media (max-width: 380px) {
+  .verdict dd { font-size: 2.625rem; }
+}

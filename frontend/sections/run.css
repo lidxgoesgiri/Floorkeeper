@@ -1,0 +1,27 @@
+.run { display: grid; grid-template-columns: 4fr 8fr; gap: 40px clamp(40px, 5vw, 80px); padding: clamp(72px, 9vw, 128px) var(--gutter); background: var(--ink); color: var(--plaster); }
+.run h2 { grid-column: 1 / -1; }
+.run :focus-visible { outline-color: var(--plaster); }
+.run-head { position: sticky; top: 12svh; align-self: start; display: grid; gap: 20px; } /* the numbers stay in sight while the commands go by */
+.run-head dl { margin-top: 12px; border-top: 2px solid var(--plaster); }
+.run-head dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--seam); }
+.run-head dt { font-size: 1rem; }
+.run-head dd { font: 400 2rem/1 var(--tall); white-space: nowrap; text-align: right; }
+
+.commands { list-style: none; margin: 0; padding: 0; }
+.commands li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; padding: 18px 0; border-top: 1px solid var(--seam); }
+.commands li:first-child { border-top: 2px solid var(--plaster); }
+.commands h3 { font-size: 1.125rem; }
+.commands p { font-size: 1rem; color: var(--pale); }
+.commands pre { grid-column: 1 / -1; grid-row: 2; margin: 0; padding: 14px 16px; white-space: pre-wrap; overflow-wrap: anywhere; background: #21272a; font: 400 0.875rem/1.6 ui-monospace, Consolas, Menlo, monospace; }
+.commands code { font: inherit; }
+.copy { grid-column: 2; grid-row: 1; align-self: start; min-width: 92px; min-height: 44px; border: 1.5px solid var(--plaster); border-radius: 4px; background: none; font-weight: 600; cursor: pointer; transition: transform 160ms var(--ease), background 160ms var(--ease); }
+.copy:hover { background: #2c3336; }
+.copy:active { transform: translateY(2px); }
+
+@media (max-width: 900px) {
+  .run { grid-template-columns: minmax(0, 1fr); }
+  .run-head { position: static; }
+}
+@media (max-height: 760px) {
+  .run-head { position: static; }
+}
