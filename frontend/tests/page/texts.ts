@@ -37,18 +37,25 @@ function look(selector: string) {
 
 export const troubles = (page: Page, selector = 'body') => page.evaluate(look, selector);
 
-/** The same at every `step` of a range input: each trouble with the first value at which it shows. */
-export async function troublesOnTheWay(page: Page, selector: string, slider: string, step: number) {
+/** The same after every step of a story, which runs in the page: each trouble with the first step at which it shows. */
+export async function troublesOnTheWay(page: Page, selector: string, story: () => Iterable<string>): Promise<string[]> {
   await page.addStyleTag({ content: '* { transition: none !important }' });
   return page.evaluate(`(() => {
     const look = ${look};
-    const slider = document.querySelector(${JSON.stringify(slider)});
     const found = new Map();
-    for (let at = 0; at <= Number(slider.max); at += ${step}) {
-      slider.value = at;
-      slider.dispatchEvent(new Event('input', { bubbles: true }));
-      for (const trouble of look(${JSON.stringify(selector)})) if (!found.has(trouble)) found.set(trouble, at);
-    }
-    return [...found].map(([trouble, at]) => trouble + ', first at ' + at);
+    for (const step of (${story})()) for (const trouble of look(${JSON.stringify(selector)})) if (!found.has(trouble)) found.set(trouble, step);
+    return [...found].map(([trouble, step]) => trouble + ', first at ' + step);
   })()`);
 }
+
+/** Waits until a drawing stands still. */
+export const rest = (page: Page, selector: string) =>
+  page.evaluate(async (selector) => {
+    const node = document.querySelector(selector)!;
+    let seen = '';
+    for (let still = 0; still < 4; ) {
+      await new Promise(requestAnimationFrame);
+      still = node.outerHTML === seen ? still + 1 : 0;
+      seen = node.outerHTML;
+    }
+  }, selector);

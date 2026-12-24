@@ -1,8 +1,10 @@
 'use client';
 
-import { checkAt, FLOOR, PRICE_AT, y } from '@/drawing/check';
+import { checkAt, figuresAt, FLOOR, PRICE_AT, y } from '@/drawing/check';
 import { part } from '@/drawing/picture';
 import { at, percent } from '@/drawing/plot';
+import { useScene } from '@/lib/use-scene';
+import { check } from '@/scenes/check';
 import { Cross, Measure, Paths, standing, Title, Words } from './marks';
 import './check.css';
 
@@ -12,9 +14,21 @@ const end = {
   ...checkAt(4, { w: 840, h: 756, tall: false }),
 };
 
+const figures = figuresAt(4);
+
+/** A number that moves with the drawing. Whoever has it read out hears how it ends. */
+const Figure = ({ name }: { name: keyof typeof figures }) => (
+  <strong className="figure">
+    <span className="sr">{figures[name]}</span>
+    <span aria-hidden="true" data-read={name}>
+      {figures[name]}
+    </span>
+  </strong>
+);
+
 export function Check() {
   return (
-    <section className="check" id="check" aria-labelledby="check-h">
+    <section ref={useScene(check)} className="check" id="check" aria-labelledby="check-h">
       <header>
         <Title id="check-h">What happens at one check</Title>
         <p>The loan from the first screen, on its first day: coins worth 20,000 USDT, with 10,000 of that borrowed.</p>
@@ -32,12 +46,12 @@ export function Check() {
           </p>
         </li>
         <li>
-          <strong className="figure">10,000</strong>
+          <Figure name="supposed" />
           <h3>Suppose the worst.</h3>
           <p>The setting says 50%. If the coins halved before the next check, they would land at 10,000, under the floor. The lender would have sold them on the way down.</p>
         </li>
         <li>
-          <strong className="figure">7,500</strong>
+          <Figure name="short" />
           <h3>Short just enough.</h3>
           <p>
             A short earns when the price falls. The rule sells 7,500 USDT of the perpetual contract: the floor times 0.60, which is{' '}
@@ -45,7 +59,7 @@ export function Check() {
           </p>
         </li>
         <li>
-          <strong className="figure">7,812</strong>
+          <Figure name="floor" />
           <h3>Let it fall.</h3>
           <p>The coins halve. The short has earned 3,750, so you owe 6,250 and the floor is 7,812. The loan is open, and the rule measures again.</p>
         </li>
@@ -60,7 +74,9 @@ export function Check() {
           </Paths>
           <p className="mark ground halo" {...part('ground', end)}>
             <span className="big" {...part('floor', end)} />
-            <span className="note" {...part('owed', end)} />
+            <span className="note">
+              <span className="full">the floor, </span>for <span {...part('owed', end)} /> owed
+            </span>
           </p>
 
           <div className="supposed" {...part('supposed', end)}>
@@ -92,7 +108,9 @@ export function Check() {
             <i className="head" style={{ left: percent(PRICE_AT) }} />
             <p className="halo">
               <span className="big" {...part('worth', end)} />
-              <span className="note">USDT, your coins</span>
+              <span className="note">
+                <span className="full">USDT, </span>your coins
+              </span>
             </p>
           </div>
           <Measure name="room" picture={end} />

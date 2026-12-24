@@ -1,15 +1,15 @@
 'use client';
 
-import { CHECKS, crash, crashAt, loansOn, TOP, x, y } from '@/drawing/crash';
+import { CHECKS, crashAt, pricesOf, spokenAt, TOP, verdictsAt, x, y } from '@/drawing/crash';
 import { part } from '@/drawing/picture';
 import { percent } from '@/drawing/plot';
-import { number } from '@/lib/format';
-import type { Moment } from '@/lib/guard';
+import { useScene } from '@/lib/use-scene';
+import { crash } from '@/scenes/crash';
 import { Cross, Digits, Measure, Paths, Title } from './marks';
 import './crash.css';
 
 const DROP = 0.5;
-const night = crash('night');
+const night = pricesOf('night');
 const end = {
   ...crashAt(night, DROP, { w: 308, h: 372, tall: true }),
   ...crashAt(night, DROP, { w: 848, h: 659, tall: false }),
@@ -22,37 +22,25 @@ const crashes = [
   ['cliff', 'Straight down'],
 ] as const;
 
-function verdictOf(run: readonly Moment[]) {
-  const { money, sold } = run.at(-1)!;
-  return {
-    state: sold ? 'sold' : 'open',
-    money: number(Math.max(0, money)),
-    how: `of 10,000 USDT, ${sold ? 'sold' : 'open'}${money <= -1 ? `, ${number(-money)} still owed` : ''}`,
-  };
-}
-
-function Verdict({ name, run }: { name: string; run: readonly Moment[] }) {
-  const { state, money, how } = verdictOf(run);
-  return (
-    <div data-state={state}>
-      <dt>{name}</dt>
-      <dd>
-        <Digits text={money} />
-        <small>{how}</small>
-      </dd>
-    </div>
-  );
-}
+const verdicts = verdictsAt(night, DROP);
+const Verdict = ({ loan, name }: { loan: 'kept' | 'bare'; name: string }) => (
+  <div className={loan}>
+    <dt>{name}</dt>
+    <dd>
+      <Digits name={`${loan}-left`} text={verdicts[`${loan}-left`]} />
+      <small data-read={`${loan}-how`}>{verdicts[`${loan}-how`]}</small>
+    </dd>
+  </div>
+);
 
 export function Crash() {
-  const { kept, bare } = loansOn(night, DROP);
   return (
-    <section className="crash" id="draw" aria-labelledby="draw-h">
+    <section ref={useScene(crash)} className="crash" id="draw" aria-labelledby="draw-h" {...part('crash', end)}>
       <Title id="draw-h">Draw a crash. Try to break it.</Title>
       <p className="lead">
         Drag the pen and you decide what the price does next. Each mark on the ruler is one check, four hours after the last. The strategy’s own formula answers as you draw.
       </p>
-      <div className="sheet" {...part('sheet', end)}>
+      <div className="sheet">
         <div className="plot">
           <div aria-hidden="true">
             <i className="old" {...part('old', end)} />
@@ -93,10 +81,15 @@ export function Crash() {
               Sold without <span>Floorkeeper</span>
             </p>
           </div>
-          <button
+          <div
             className="pen live"
-            type="button"
+            role="slider"
+            tabIndex={0}
             aria-label="The pen. Left and right arrows move it by one check, up and down arrows change the price."
+            aria-valuemin={0}
+            aria-valuemax={TOP * 100}
+            aria-valuenow={Math.round(night.at(-1)! * 100)}
+            aria-valuetext={spokenAt(night)}
             {...part('pen', end)}
           />
         </div>
@@ -117,8 +110,8 @@ export function Crash() {
           <input id="drop" type="range" min={20} max={70} step={5} defaultValue={DROP * 100} />
         </div>
         <dl className="verdict" aria-live="polite">
-          <Verdict name="With Floorkeeper" run={kept} />
-          <Verdict name="Without" run={bare} />
+          <Verdict loan="kept" name="With Floorkeeper" />
+          <Verdict loan="bare" name="Without" />
         </dl>
         <p className="fine">
           Made-up prices, the real rule. Fees, funding and interest are left out, and the coin and the short move together. In the Engine they can move one after the other, which is
