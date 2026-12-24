@@ -110,8 +110,8 @@ export function Replay() {
             <div className="words">
               <h1>When the price falls, Floorkeeper lowers the floor under your loan.</h1>
               <p>
-                Borrow dollars against bitcoin, and the lender sells your coins once the price drops to a floor. Every four hours Floorkeeper adjusts a short, which gains as the price
-                falls and takes the floor down too.
+                If you borrow dollars against bitcoin, the lender sells your coins once the price drops to a floor. Floorkeeper holds a short, which gains as the price falls and takes
+                the floor down too. It checks the size every four hours.
               </p>
             </div>
           </div>
@@ -191,7 +191,7 @@ export function Replay() {
         </div>
         <div>
           <dt>Prices</dt>
-          <dd>Binance, every hour</dd>
+          <dd>Binance, every hour, in USDT</dd>
         </div>
         <div>
           <dt>Backtest</dt>
@@ -199,7 +199,7 @@ export function Replay() {
         </div>
         <div>
           <dt>Orders</dt>
-          <dd>{orders.length}, one mark each above the numbers</dd>
+          <dd>{orders.length}, marked above the numbers</dd>
         </div>
         <div>
           <dt>Yellow line</dt>

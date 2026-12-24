@@ -6,7 +6,7 @@ import { clamp } from '@/drawing/plot';
  */
 
 /** Scenes hold the screen only when this is true. Otherwise every scene shows its end. The stylesheets ask the same, word for word. */
-export const HELD = '(scripting: enabled) and (min-height: 540px) and (prefers-reduced-motion: no-preference)';
+export const HELD = 'screen and (scripting: enabled) and (min-height: 33.75em) and (prefers-reduced-motion: no-preference)';
 
 let query: MediaQueryList | undefined;
 export const held = () => (query ??= matchMedia(HELD)).matches;
@@ -16,8 +16,8 @@ interface Scene {
   read: () => number | null;
   /** Shows a place. `rest` tells that the scene stays there for now. */
   draw: (place: number, rest: boolean) => void;
-  /** The place that is shown, or null for the end that is shown out of sight. */
-  at: number | null;
+  /** The place that is shown, or null for the end that is shown out of sight. Nothing before the first look. */
+  at?: number | null;
 }
 
 const scenes = new Set<Scene>();
@@ -49,13 +49,22 @@ function tick(now: number) {
 }
 
 export function scene(read: Scene['read'], draw: Scene['draw'], signal: AbortSignal) {
-  const one: Scene = { read, draw, at: null };
+  const one: Scene = { read, draw };
   scenes.add(one);
   signal.addEventListener('abort', () => scenes.delete(one));
   const look = () => wake(); // one listener for each scene, so that each can leave without the others
   addEventListener('scroll', look, { passive: true, signal });
   addEventListener('resize', look, { signal });
   matchMedia(HELD).addEventListener('change', look, { signal });
+  matchMedia('print').addEventListener(
+    'change',
+    ({ matches }) => {
+      one.at = null;
+      if (matches) draw(1, true); // no frame comes before the paper
+      else wake();
+    },
+    { signal },
+  );
   wake();
 }
 

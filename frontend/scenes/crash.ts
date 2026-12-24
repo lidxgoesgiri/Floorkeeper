@@ -1,10 +1,10 @@
-import { crashAt, HOURS, loansOn, penned, pricesOf, SHAKE_MS, soldAt, spokenAt, TOP, verdictsAt, type Crash } from '@/drawing/crash';
+import { crashAt, HOURS, loansOn, penned, pricesOf, SHAKE_MS, soldAt, spokenAt, toldAt, TOP, verdictsAt, type Crash } from '@/drawing/crash';
 import { painter } from '@/drawing/picture';
 import { clamp, type View } from '@/drawing/plot';
 import { clock, enter } from '@/lib/scroll';
 import { drag } from './drag';
 import { plain } from './keys';
-import { reader } from './readings';
+import { reader, teller } from './readings';
 import { sized } from './size';
 
 /** How long a chosen crash needs to draw itself. */
@@ -12,11 +12,12 @@ const DRAW_MS = 1_500;
 
 export function crash(root: HTMLElement, signal: AbortSignal) {
   const find = <T extends Element = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
-  const [sheet, plot, pen, verdict] = [find('.sheet'), find('.plot'), find('.pen'), find('.verdict')];
+  const [sheet, plot, pen] = [find('.sheet'), find('.plot'), find('.pen')];
   const setting = find<HTMLInputElement>('#drop');
   const chips = root.querySelectorAll<HTMLButtonElement>('.chip');
   const paint = painter(root);
   const read = reader(root);
+  const say = teller(root, signal);
   const less = matchMedia('(prefers-reduced-motion: reduce)');
 
   let prices = pricesOf('night');
@@ -45,17 +46,15 @@ export function crash(root: HTMLElement, signal: AbortSignal) {
   function set() {
     const { value, min, max } = setting;
     setting.style.setProperty('--fill', `${((Number(value) - Number(min)) / (Number(max) - Number(min))) * 100}%`);
-    find('output').textContent = `${value}%`;
+    setting.setAttribute('aria-valuetext', `${value}%`);
+    read({ drop: `${value}%` });
     show();
   }
-  function draws(on: boolean) {
-    drawing = on;
-    verdict.ariaBusy = String(on); // nobody wants every number on the way read out
-  }
+  const tell = () => say(toldAt(prices, Number(setting.value) / 100));
   function take(name?: Crash) {
     cancelAnimationFrame(frames.draw);
     taken = true;
-    for (const chip of chips) chip.ariaPressed = String(chip.value === name);
+    for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.value === name));
   }
   function run(name: Crash) {
     take(name);
@@ -64,22 +63,31 @@ export function crash(root: HTMLElement, signal: AbortSignal) {
     const step = (time: number) => {
       const hours = less.matches ? whole.length : clamp(Math.ceil(((time - began) / DRAW_MS) * whole.length), 1, whole.length);
       prices = whole.slice(0, hours);
-      draws(hours < whole.length);
+      drawing = hours < whole.length;
       show();
       if (drawing) frames.draw = requestAnimationFrame(step);
+      else tell();
     };
     step(began);
   }
   function put(points: readonly (readonly [hour: number, price: number])[]) {
     take();
     held = true;
-    draws(false);
+    drawing = false;
     for (const [hour, price] of points) prices = penned(prices, clamp(Math.round(hour), 1, HOURS), clamp(price, 0.02, TOP - 0.02));
     show();
+    tell();
   }
 
   for (const chip of chips) chip.addEventListener('click', () => run(chip.value as Crash), { signal });
-  setting.addEventListener('input', set, { signal });
+  setting.addEventListener(
+    'input',
+    () => {
+      set();
+      tell();
+    },
+    { signal },
+  );
   drag(
     sheet,
     (event) => {
@@ -137,7 +145,7 @@ export function crash(root: HTMLElement, signal: AbortSignal) {
     (place) => {
       if (taken) return;
       prices = first.slice(0, Math.round(timeAt(place)) + 1);
-      draws(place < 1);
+      drawing = place < 1;
       show();
     },
     signal,

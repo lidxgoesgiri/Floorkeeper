@@ -105,11 +105,13 @@ export function Crash() {
         <div className="setting live">
           <label htmlFor="drop">
             <span>The one setting: the fall it must survive between two checks</span>
-            <output htmlFor="drop">{DROP * 100}%</output>
+            <output htmlFor="drop" data-read="drop" aria-live="off">
+              {`${DROP * 100}%`}
+            </output>
           </label>
-          <input id="drop" type="range" min={20} max={70} step={5} defaultValue={DROP * 100} />
+          <input id="drop" type="range" min={20} max={70} step={5} defaultValue={DROP * 100} aria-valuetext={`${DROP * 100}%`} />
         </div>
-        <dl className="verdict" aria-live="polite">
+        <dl className="verdict">
           <Verdict loan="kept" name="With Floorkeeper" />
           <Verdict loan="bare" name="Without" />
         </dl>
@@ -118,6 +120,7 @@ export function Crash() {
           how <a href="#costs">loans broke on 10 October 2025</a>.
         </p>
       </div>
+      <p className="sr" role="status" />
     </section>
   );
 }

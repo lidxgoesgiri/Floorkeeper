@@ -153,5 +153,11 @@ export function verdictsAt(prices: readonly number[], drop: number) {
   return { 'kept-left': left(kept), 'kept-how': how(kept), 'bare-left': left(bare), 'bare-how': how(bare) };
 }
 
+/** The same as a sentence. */
+export function toldAt(prices: readonly number[], drop: number) {
+  const now = verdictsAt(prices, drop);
+  return `With Floorkeeper: ${now['kept-left']} ${now['kept-how']}. Without: ${now['bare-left']} ${now['bare-how']}.`;
+}
+
 /** Where the pen is, for whoever does not see it. */
 export const spokenAt = (prices: readonly number[]) => `Hour ${prices.length - 1}, ${Math.round(prices.at(-1)! * 100)}% of the price at the start`;

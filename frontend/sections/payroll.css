@@ -36,7 +36,7 @@
 .payroll .key .bare { height: 0; margin-bottom: 7px; border-top: 2px dashed var(--ink); }
 .payroll .key .floor { height: 13px; margin-bottom: 2px; background: var(--ink); }
 
-@media (max-width: 860px) {
+@media (max-width: 53.75em) {
   .treasury { height: clamp(420px, 96svh - 190px, 500px); }
   .treasury .plot, .wages { margin: 0 16px; }
   .treasury .wide, .treasury .full { display: none; }
@@ -47,6 +47,9 @@
   .wages .note { top: 0; }
   .wages i { top: 28px; }
 }
-@media (max-width: 380px) {
+@media (max-width: 23.75em) {
   .payroll .read { min-height: calc(6em + 14px); }
+}
+@media print {
+  .payroll .pin { display: block; } /* a grid would leave the title alone on its sheet */
 }

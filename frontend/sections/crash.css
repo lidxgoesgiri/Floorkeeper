@@ -4,7 +4,7 @@
 .crash .controls { display: grid; gap: clamp(14px, 2.2vh, 22px); padding: 0 32px 40px var(--gutter); }
 
 .sheet { position: relative; grid-area: 2 / 2 / span 2; container: sheet / inline-size; height: calc(100svh - 12vw); min-height: 600px; overflow: hidden; background: var(--concrete); user-select: none; touch-action: pan-y pinch-zoom; cursor: crosshair; }
-.sheet .plot { position: absolute; inset: 24px 40px 44px 72px; }
+.sheet .plot { position: absolute; inset: 1.5rem 2.5rem 2.75rem 4.5rem; } /* drawing/crash.ts counts with these */
 .sheet .tall { display: none; }
 .crash[data-kept='sold'] .pillar { fill: var(--oxide); }
 .sheet .old { position: absolute; left: 0; height: 24px; margin-top: -1px; border: solid var(--ink); border-width: 2px 0; background: var(--plaster); }
@@ -13,7 +13,7 @@
 .crash[data-bare='sold'] .torn { opacity: 1; }
 .torn { width: 10px; height: 22px; margin-left: -10px; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 2; opacity: 0; }
 
-.ruler { position: absolute; top: 100%; left: 0; right: 0; height: 44px; }
+.ruler { position: absolute; top: 100%; left: 0; right: 0; height: 2.75rem; }
 .ruler::before { content: ''; position: absolute; inset: -1px -100px 0; border-top: 2px solid var(--ink); background: var(--concrete); }
 .ruler svg { position: absolute; width: 100%; height: 16px; overflow: visible; }
 .ruler path { fill: none; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
@@ -56,28 +56,31 @@
 .verdict dd { font: 400 clamp(2.375rem, 4.3vw, 5.25rem)/1 var(--tall); }
 .verdict small { display: block; margin-top: 4px; font: 400 0.9375rem/1.35 var(--text); }
 
-@container sheet (max-width: 779px) {
+@container sheet (max-width: 48.6875rem) {
   /* No room beside the pen, so the hint stands at the top */
   .sheet .hint { left: calc(50% - 15px); top: 12.1%; transform: none !important; }
   .sheet .hint[data-side='right'] { translate: -50% -50%; }
 }
-@container sheet (max-width: 639px) {
+@container sheet (max-width: 39.9375rem) {
   .sheet .room span { display: none; }
 }
-@container sheet (max-width: 559px) {
-  .sheet .plot { inset: 24px 28px 44px 54px; }
+@container sheet (max-width: 34.9375rem) {
+  .sheet .plot { inset: 1.5rem 1.75rem 2.75rem 3.375rem; }
   .sheet .wide, .ruler .odd { display: none; }
   .sheet .tall { display: revert; }
   .sheet .old { height: 16px; }
   .sheet .torn { height: 14px; }
-  .sheet .lost { line-height: 17px; translate: 18px -42px; }
-  .sheet .lost[data-side='left'] { translate: calc(-100% - 16px) -42px; }
+  .sheet .lost { line-height: 1.0625rem; translate: 18px -2.625rem; }
+  .sheet .lost[data-side='left'] { translate: calc(-100% - 16px) -2.625rem; }
   .sheet .lost span { display: block; }
 }
-@container sheet (max-width: 379px) {
+@container sheet (max-width: 23.6875rem) {
   .sheet .hint { font-size: 1rem; }
 }
-@media (max-width: 900px) {
+@container sheet (max-width: 17.5rem) {
+  .ruler span:not(:first-of-type, :last-of-type) { display: none; }
+}
+@media (max-width: 56.25em) {
   .crash { display: block; padding: 64px 0 68px; }
   .crash h2 { padding-bottom: 14px; }
   .crash .lead { padding: 0 var(--gutter) 20px; }
@@ -85,6 +88,6 @@
   .sheet { height: 440px; min-height: 0; margin-bottom: 20px; }
   .verdict dd { font-size: 3.125rem; }
 }
-@media (max-width: 380px) {
+@media (max-width: 23.75em) {
   .verdict dd { font-size: 2.625rem; }
 }

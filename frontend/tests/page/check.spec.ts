@@ -91,7 +91,7 @@ test('a low window shows the end and all texts alike', async ({ page }) => {
   await expect(page.locator('.check li.off')).toHaveCount(0);
 });
 
-for (const [width, height] of [[320, 640], [390, 844], [820, 1180], [1101, 830], [1280, 720], [1440, 900], [1920, 1080]] as const) {
+for (const [width, height] of [[320, 568], [320, 640], [390, 844], [820, 1180], [1101, 830], [1280, 720], [1440, 900], [1920, 1080]] as const) {
   test(`no label is in the way of another on the way at ${width} x ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/');

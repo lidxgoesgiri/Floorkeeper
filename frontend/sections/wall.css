@@ -1,5 +1,8 @@
 .wall, .payroll { --bg: var(--plaster); background: var(--plaster); }
 .wall { --run: 260svh; --ahead: #dfe2df; --open: var(--stone); --saved: var(--exit); --sold: var(--oxide); }
+@media (forced-colors: active) {
+  .wall { --ahead: Canvas; }
+}
 .wall .track { position: relative; view-timeline-name: --stand; } /* the title is in the pin, which moves along with the page */
 .wall .stand { view-timeline-name: none; --from: clamp(24px, 4.4svh, 72px); }
 .wall .pin { display: flex; flex-direction: column; justify-content: center; padding: clamp(24px, 4.4svh, 72px) 0 clamp(20px, 3.4svh, 56px); }
@@ -31,12 +34,17 @@
 .shelves { list-style: none; position: absolute; z-index: 1; inset: 26px 0 4px; margin: 0; padding: 0; pointer-events: none; background: linear-gradient(to top, #c4c9c5 1px, transparent 0) 0 0 / 100% 10%; }
 .shelves li { display: flex; justify-content: space-between; align-items: center; height: 10%; }
 .shelves .tag { line-height: 1; }
-.shelves b { font: 400 1.625rem/1 var(--tall); }
+.shelves b { font: 400 26px/1 var(--tall); } /* as high as a shelf, which larger texts do not change */
 /* The blocks are painted on the canvas. The paths show the end until the script has come. */
 .facade canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .block { stroke: var(--bg); stroke-width: var(--gap); }
-.wall[data-ready] .paths { display: none; }
-.wall[data-ready] .shelves { z-index: 0; }
+@media screen {
+  .wall[data-ready] .paths { display: none; }
+  .wall[data-ready] .shelves { z-index: 0; }
+}
+@media print {
+  .facade canvas { display: none; } /* it is as large as on the screen */
+}
 .scan { position: absolute; inset: -4px auto -4px -1px; width: 2px; background: var(--ink); transition: opacity 280ms var(--ease); }
 .facade .cursor { position: absolute; z-index: 1; top: 0; left: 0; width: calc(100% / 71 + 5px); height: calc(10% + 1px); margin: 1.5px 0 0 -2.5px; border: 2px solid var(--ink); }
 
@@ -46,18 +54,18 @@
 .wall .key .saved { background: var(--saved); }
 .wall .key .sold { height: 4px; background: var(--sold); }
 
-@media (scripting: enabled) and (min-height: 540px) and (prefers-reduced-motion: no-preference) {
+@media screen and (scripting: enabled) and (min-height: 33.75em) and (prefers-reduced-motion: no-preference) {
   /* A link to the loans arrives when all that are sold without the guard have fallen: at 0.6 of the way, whatever the height of the pin */
   .wall .landing { position: absolute; bottom: calc(var(--run) * 0.4 + 100svh); }
   /* The wall fills what the words leave */
   .facade { flex: 1 1 230px; height: auto; min-height: 230px; max-height: 490px; }
 }
 
-@media (max-width: 1240px) {
+@media (max-width: 77.5em) {
   .count { font-size: 1.375rem; }
   .wall-foot { grid-template-columns: 1fr; }
 }
-@media (max-width: 900px) {
+@media (max-width: 56.25em) {
   .wall-head { grid-template-columns: 1fr; }
   .switch { display: grid; grid-template-columns: 1fr 1fr; justify-self: stretch; }
   .switch span { justify-content: center; padding: 0 6px; font-size: 1rem; }
@@ -66,12 +74,15 @@
   .count > span { width: auto; }
   .wall-foot .loan { min-height: 4.5em; font-size: 1rem; }
 }
-@media (max-width: 760px) {
+@media (max-width: 47.5em) {
   .facade { --left: 42px; --right: 28px; --gap: 1px; flex: none; height: clamp(250px, 100svh - 380px, 310px); } /* the switch stays in sight above it on most phones */
   .shelves .tag { font-size: 0.875rem; font-weight: 500; font-stretch: 75%; }
 }
-@media (max-width: 380px) {
+@media (max-width: 23.75em) {
   .switch span { white-space: normal; }
   .facade .axis { font-stretch: 75%; }
   .wall-foot .loan { min-height: 7.5em; }
+}
+@media (max-width: 17.5em) {
+  .count { flex-wrap: wrap; }
 }

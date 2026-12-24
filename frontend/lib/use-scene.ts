@@ -5,7 +5,12 @@ export function useScene<T extends HTMLElement>(start: (root: HTMLElement, signa
   const root = useRef<T>(null);
   useEffect(() => {
     const life = new AbortController();
-    start(root.current!, life.signal);
+    try {
+      start(root.current!, life.signal);
+    } catch (error) {
+      life.abort(); // the section stays as the server drew it, and the page goes on
+      reportError(error);
+    }
     return () => life.abort();
   }, [start]);
   return root;

@@ -21,10 +21,10 @@
 .copy:hover { background: #2c3336; }
 .copy:active { transform: translateY(2px); }
 
-@media (max-width: 900px) {
+@media (max-width: 56.25em) {
   .run { grid-template-columns: minmax(0, 1fr); }
   .run-head { position: static; }
 }
-@media (max-height: 760px) {
+@media (max-height: 47.5em) {
   .run-head { position: static; }
 }

@@ -46,7 +46,8 @@ test('a day that has passed can be read, and one that is still to come brings th
 test('the arrow keys read the year day by day', async ({ page }) => {
   await page.goto('/');
   await go(page, 1);
-  await treasury(page).focus();
+  await rest(page, '.payroll');
+  await treasury(page).evaluate((box) => box.focus({ preventScroll: true }));
   await page.keyboard.press('ArrowLeft');
   await expect(day(page)).toHaveText(dateOf(payroll.last - 1));
   await page.keyboard.press('PageDown');

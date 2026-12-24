@@ -11,6 +11,9 @@
 .pairs .glass { position: absolute; top: -8px; bottom: 0; left: 0; width: max(100% / 71, 9px); background: rgb(20 24 26 / 0.12); translate: -50%; }
 .pairs .rule { position: absolute; right: -6px; left: -6px; height: 1px; background: rgb(20 24 26 / 0.28); translate: 0 -50%; }
 .pairs .rule.own { right: -6px; left: -6px; height: 2.5px; background: var(--ink); }
+@media (forced-colors: active) {
+  .pairs :is(.rule:not(.own), .glass) { background: var(--stone); }
+}
 .stem { fill: none; stroke: var(--ink); stroke-width: 1.6; }
 .paths :is(.ring, .ring-hole, .dot) { fill: none; stroke: var(--ink); stroke-width: 9; stroke-linecap: round; }
 .paths .ring-hole { stroke: var(--bg); stroke-width: 5.4; }
@@ -44,14 +47,14 @@
 .worth tbody th { font-weight: 400; line-height: 1.3; }
 .worth tbody td { font: 400 2.125rem/1 var(--tall); }
 
-@media (max-width: 900px) {
-  .costs, .worth { grid-template-columns: 1fr; }
+@media (max-width: 56.25em) {
+  .costs, .worth { grid-template-columns: minmax(0, 1fr); }
   .cost { display: block; }
   .falls { margin-top: 58px; } /* in a block it swallows the margin of the words above it */
   .worth :is(th, td) { padding: 10px 0 10px 10px; }
   .worth tbody td { font-size: 1.625rem; }
 }
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .pairs { height: 340px; }
   .paths .ring { stroke-width: 5.8; }
   .paths .ring-hole { stroke-width: 2.2; }
@@ -61,6 +64,10 @@
   .falls .full { display: none; }
   .falls .brief { display: block; }
 }
-@media (max-width: 380px) {
+@media (max-width: 23.75em) {
   .cost .read { min-height: calc(6em + 14px); }
+}
+@media (max-width: 17.5em) {
+  .worth :is(th, td) { padding-left: 6px; font-stretch: 75%; }
+  .worth tbody td { font-size: 1.25rem; }
 }
