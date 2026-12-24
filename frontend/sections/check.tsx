@@ -3,7 +3,7 @@
 import { checkAt, FLOOR, PRICE_AT, y } from '@/drawing/check';
 import { part } from '@/drawing/picture';
 import { at, percent } from '@/drawing/plot';
-import { Cross, Measure, Paths } from './marks';
+import { Cross, Measure, Paths, standing, Title, Words } from './marks';
 import './check.css';
 
 /** The last of the four steps, in both cuts of the letters. */
@@ -16,12 +16,16 @@ export function Check() {
   return (
     <section className="check" id="check" aria-labelledby="check-h">
       <header>
-        <h2 id="check-h">What happens at one check</h2>
+        <Title id="check-h">What happens at one check</Title>
         <p>The loan from the first screen, on its first day: coins worth 20,000 USDT, with 10,000 of that borrowed.</p>
       </header>
       <ol className="steps">
         <li>
-          <strong className="figure">37.5%</strong>
+          <strong className="figure">
+            <span {...standing(1)}>
+              <Words>37.5%</Words>
+            </span>
+          </strong>
           <h3>Measure the room.</h3>
           <p>
             The lender sells when what you owe reaches 80% of what the coins are worth. You owe 10,000, so the floor is 12,500. The coins can lose 37.5% before they meet it.

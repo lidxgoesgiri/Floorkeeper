@@ -1,4 +1,5 @@
-import { payroll } from '@/lib/results';
+import { date, number } from '@/lib/format';
+import { facts, payroll } from '@/lib/results';
 import { cells, pillar } from './letters';
 import type { Part, Picture } from './picture';
 import { at, between, clamp, line, SIDE, soft, type Point } from './plot';
@@ -55,6 +56,23 @@ export function payrollAt(day: number): Picture {
     ),
     paint: { d: between(floor(1.02), floor(1)) },
     edge: { d: line(floor(1)) },
+  };
+}
+
+/** The wages paid by a day, with the guard and without it. */
+export function wagesAt(day: number) {
+  const due = payroll.due.filter((payday) => payday <= day).length;
+  return { 'paid-kept': String(due), 'paid-bare': String(Math.min(due, facts.wagesPaidWithout)) };
+}
+
+/** What a day of the year says. */
+export function spokenAt(day: number) {
+  const wages = WAGES - payroll.due.filter((payday) => payday <= day).length;
+  const owed = wages ? `${wages} ${wages === 1 ? 'wage' : 'wages'} to pay, ${number(wages * payroll.wage)} USDT.` : 'No wage is left to pay.';
+  const without = payroll.without[day]!;
+  return {
+    day: `${date(payroll.time(day))}.`,
+    text: `${owed} The team has ${number(payroll.money[day]!)} with Floorkeeper. Without it, ${without < 0 ? `${number(-without)} is missing` : `the team has ${number(without)}`}.`,
   };
 }
 

@@ -45,6 +45,25 @@ button, input { font: inherit; color: inherit; }
   .live { display: none !important; }
 }
 
+/*
+ * A scene that holds the screen while the page goes on: the pin keeps to the lower edge of the window until its track has gone by.
+ * What is higher than the window scrolls through it first. lib/scroll.ts asks the same as this rule, word for word.
+ */
+@media (scripting: enabled) and (min-height: 540px) and (prefers-reduced-motion: no-preference) {
+  .track::before { content: ''; display: block; height: var(--run); }
+  .track > .pin { position: sticky; bottom: 0; min-height: 100svh; }
+
+  /* Titles and results stand up from their ground line while they come into the window */
+  @supports (animation-timeline: view()) {
+    .stand { --from: 0vh; --way: 30vh; --gap: 0.3; --step: calc(var(--way) / (1 + (var(--of) - 1) * var(--gap))); view-timeline-name: --stand; }
+    .stand .word { display: inline-block; transform-origin: 50% 84%; animation: stand cubic-bezier(0.33, 1, 0.68, 1) both; animation-timeline: --stand; animation-range: cover calc(var(--from) + var(--step) * var(--n) * var(--gap)) cover calc(var(--from) + var(--step) * (1 + var(--n) * var(--gap))); }
+    :is(table, dl).stand { --from: 5vh; --way: 40vh; --gap: 0.12; }
+  }
+}
+@keyframes stand {
+  from { transform: scaleY(0); }
+}
+
 /* Header */
 .top { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; align-items: center; gap: 28px; padding: 16px var(--gutter); }
 .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; font: 400 1.1875rem/1 var(--wide); letter-spacing: -0.01em; text-decoration: none; }
@@ -91,7 +110,11 @@ button, input { font: inherit; color: inherit; }
 .measure span { position: absolute; top: 0; left: 0; font: 600 1rem/1 var(--text); white-space: nowrap; translate: 12px -50%; }
 .measure span[data-side='left'] { translate: calc(-100% - 12px) -50%; }
 
-.digits i { display: inline-block; width: 0.461em; font-style: normal; text-align: center; } /* as wide as the widest digit */
+.digits > [aria-hidden] { display: inline-flex; user-select: none; }
+.digits i { width: 0.461em; height: 1em; overflow: hidden; font-style: normal; text-align: center; } /* as wide as the widest digit */
+.digits b { display: block; font-weight: inherit; transition: transform 160ms var(--ease); }
+/* A digit only rolls to the number at which everything comes to rest. On the way it would be cut in half. */
+[data-moving='true'] .digits b { transition: none; }
 
 .key { display: flex; flex-wrap: wrap; gap: 8px 24px; list-style: none; margin: 0; padding: 0; font-size: 0.9375rem; }
 .key li { display: flex; align-items: flex-end; gap: 8px; line-height: 1.35; }

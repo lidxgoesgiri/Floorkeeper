@@ -17,7 +17,7 @@
 .count i { font-style: normal; }
 /* Room for three digits, so that the words beside them stay where they are */
 .count b { min-width: 1.3em; font: 400 clamp(9.375rem, 18vw, 20.625rem)/0.8 var(--tall); letter-spacing: -0.03em; text-align: right; }
-.count .digits i { width: 0.431em; }
+.count .digits i { width: 0.431em; height: 0.8em; }
 .count .digits i:last-child { text-align: left; } /* a narrow 1 stays close to the digit before it */
 
 .facade { --left: 64px; --right: 44px; position: relative; height: 410px; margin: 0 var(--gutter); }
