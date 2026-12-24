@@ -6,6 +6,12 @@ bin/
 obj/
 .vs/
 *.user
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+/frontend/out/
+/frontend/test-results/
 
 # Market data, built plugins and run reports are produced locally.
 # The patterns are anchored so that source folders named Data are not ignored on Windows.
