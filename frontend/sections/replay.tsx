@@ -2,12 +2,14 @@
 
 import type { ReactNode } from 'react';
 import { part } from '@/drawing/picture';
-import { floorOf, kept, months, old, orders, peak, replayAt, roomiest, x, y, year } from '@/drawing/replay';
+import { floorOf, kept, months, old, orders, peak, readingsAt, replayAt, roomiest, spokenAt, x, y, year } from '@/drawing/replay';
 import { at, percent } from '@/drawing/plot';
-import { date, dayOfYear, hour, month, number } from '@/lib/format';
+import { dayOfYear, month, number } from '@/lib/format';
 import { SAFETY } from '@/lib/guard';
 import { loan } from '@/lib/results';
+import { useScene } from '@/lib/use-scene';
 import { measure } from '@/drawing/measure';
+import { replay } from '@/scenes/replay';
 import { Cross, Digits, Measure, Paths } from './marks';
 import './replay.css';
 
@@ -18,21 +20,6 @@ const end = {
 };
 const born = measure('born', x(0), y(loan.price[0]!), y(floorOf(0) * SAFETY), '');
 const letters = Array.from('FLOORKEEPER');
-
-/** What the panel says at one check. */
-function readingsAt(check: number) {
-  const over = check >= loan.last;
-  const sold = check >= loan.soldAt;
-  return {
-    hour: `Backtest, ${hour(loan.time(check))} UTC`,
-    day: date(loan.time(check)),
-    price: number(loan.price[check]!),
-    floor: number(floorOf(check)),
-    short: loan.short[Math.min(check, loan.last - 1)]!.toFixed(3),
-    kept: number(over ? loan.left : loan.money[check]!),
-    bare: number(sold ? loan.without.left : loan.without.money[check]!),
-  };
-}
 
 const Label = ({ name, place, big, small }: { name: string; place: string; big: string; small: ReactNode }) => (
   <p className={`mark ${name}`} style={{ transform: place }}>
@@ -45,153 +32,155 @@ export function Replay() {
   const now = readingsAt(loan.last);
   const { price: first } = readingsAt(0);
   return (
-    <section className="replay" id="replay" aria-label="A year of one loan" {...part('replay', end)}>
-      <div className="screen">
-        <div className="drawing">
-          <div
-            className="plot"
-            role="img"
-            aria-label={`The price of bitcoin from October 2025 to October 2026 and the price at which the lender sells the coins. Without Floorkeeper that floor stays at about 73,000 USDT and the price breaks it on ${dayOfYear(loan.time(loan.soldAt))} 2026. With Floorkeeper the floor falls together with the price and is never reached.`}
-          >
-            <Paths className="paths plank">
-              {['rim', 'face'].map((side) => (
-                <path key={side} className={`plank-${side}`} d={`M0 ${old.start.toFixed()}L${old.x.toFixed()} ${old.y.toFixed()}`} />
+    <section ref={useScene(replay)} className="replay" id="replay" aria-label="A year of one loan" {...part('replay', end)}>
+      <div className="track">
+        <div className="screen pin">
+          <div className="drawing">
+            <div
+              className="plot"
+              role="img"
+              aria-label={`The price of bitcoin from October 2025 to October 2026 and the price at which the lender sells the coins. Without Floorkeeper that floor stays at about 73,000 USDT and the price breaks it on ${dayOfYear(loan.time(loan.soldAt))} 2026. With Floorkeeper the floor falls together with the price and is never reached.`}
+            >
+              <Paths className="paths plank">
+                {['rim', 'face'].map((side) => (
+                  <path key={side} className={`plank-${side}`} d={`M0 ${old.start.toFixed()}L${old.x.toFixed()} ${old.y.toFixed()}`} />
+                ))}
+              </Paths>
+              {[0, 1, 2, 3, 4].map((n) => (
+                <i key={n} className="piece" {...part(`piece-${n}`, end)} />
               ))}
-            </Paths>
-            {[0, 1, 2, 3, 4].map((n) => (
-              <i key={n} className="piece" {...part(`piece-${n}`, end)} />
-            ))}
-            <svg className="mark torn" viewBox="-10 0 10 22" style={{ transform: at(old.x, old.y) }} aria-hidden="true">
-              <path d="M0 0l-8 7.5l7 6.600l-9 7.900" />
-            </svg>
-            <p className="mark spare tag beside" style={{ transform: at(old.x, old.y) }}>
-              The floor without Floorkeeper
-            </p>
-
-            <Paths>
-              {['wide', 'tall'].map((cut) => (
-                <g key={cut} className={cut === 'wide' ? 'beside' : 'stacked'}>
-                  {letters.map((_, n) => (
-                    <path key={n} className="pillar" {...part(`${cut}-${n}`, end)} />
-                  ))}
-                </g>
-              ))}
-              <path className="paint" {...part('ahead-paint', end)} />
-              <path className="edge" {...part('ahead-edge', end)} />
-            </Paths>
-            <Paths {...part('past', end)}>
-              <path className="paint" d={year.paint} />
-              <path className="edge" d={year.edge} />
-              <path className="price" d={year.price} />
-            </Paths>
-
-            <div className="sale">
-              <Cross style={{ transform: at(old.x, old.y) }} />
-              <Label name="sold beside" place={at(old.x, old.y)} big="Sold" small={`on ${dayOfYear(loan.time(loan.soldAt))}, ${number(loan.without.left)} USDT left`} />
-              <Label
-                name="sold stacked"
-                place={at(old.x, old.y)}
-                big="Sold"
-                small={
-                  <>
-                    without <span className="full">Floorkeeper</span>
-                    <span className="brief">it</span>
-                  </>
-                }
-              />
-            </div>
-            <Label name="kept beside" place={at(kept.x, kept.y)} big="Still open" small={`after a year, ${number(loan.left)} USDT left`} />
-            <Label name="kept stacked" place={at(kept.x, kept.y)} big="Still open" small="with Floorkeeper" />
-            <p className="mark peak tag" style={{ transform: at(x(peak), y(loan.price[peak]!)) }}>
-              Price of one bitcoin
-            </p>
-            <p className="mark ask note live" style={{ transform: at(x(peak), y(loan.price[peak]!)) }}>
-              Scroll, and a year goes by
-            </p>
-            <Measure name="born" picture={born} />
-            <p className="mark opened beside" style={{ transform: at(x(0), (y(loan.price[0]!) + old.start) / 2) }}>
-              <span className="tag">Loan opened</span>
-              <span className="note">at {first}</span>
-            </p>
-            <p className="mark name tag beside" style={{ transform: at(roomiest.x, roomiest.y) }}>
-              The floor with Floorkeeper
-            </p>
-            <Measure name="room" picture={end} />
-            <i className="mark head" {...part('head', end)} />
-          </div>
-          <div className="words">
-            <h1>When the price falls, Floorkeeper lowers the floor under your loan.</h1>
-            <p>
-              Borrow dollars against bitcoin, and the lender sells your coins once the price drops to a floor. Every four hours Floorkeeper adjusts a short, which gains as the price
-              falls and takes the floor down too.
-            </p>
-          </div>
-        </div>
-
-        <div className="panel">
-          <div className="rounds" aria-hidden="true">
-            {months.map((check, n) => (
-              <span key={check} className={n % 3 || n === months.length - 1 ? 'beside' : undefined} style={{ left: percent(x(check)) }}>
-                {month(loan.time(check)).slice(0, n === 0 || n === 3 ? undefined : -5)}
-              </span>
-            ))}
-            {orders.map((check, n) => (
-              <i key={n} className="on" style={{ left: percent(x(check)) }} />
-            ))}
-          </div>
-          <input className="time live" type="range" min={0} max={loan.last} defaultValue={loan.last} aria-label="Move through the year of the loan" />
-          <div className="reads">
-            <button className="play live" type="button" data-playing="false">
-              <svg viewBox="0 0 18 18" aria-hidden="true">
-                <path className="go" d="M3 1.500v15l13-7.500z" fill="currentColor" />
-                <path className="wait" d="M3 2h4v14H3zM11 2h4v14h-4z" fill="currentColor" />
+              <svg className="mark torn" viewBox="-10 0 10 22" style={{ transform: at(old.x, old.y) }} aria-hidden="true">
+                <path d="M0 0l-8 7.5l7 6.600l-9 7.900" />
               </svg>
-              <span>Play the year</span>
-            </button>
-            <dl className="when">
-              <dt data-read="hour">{now.hour}</dt>
-              <dd data-read="day">{now.day}</dd>
-            </dl>
-            <dl className="group">
-              <div>
-                <dt>One bitcoin</dt>
-                <dd>
-                  <Digits name="price" text={now.price} />
-                </dd>
+              <p className="mark spare tag beside" style={{ transform: at(old.x, old.y) }}>
+                The floor without Floorkeeper
+              </p>
+
+              <Paths>
+                {['wide', 'tall'].map((cut) => (
+                  <g key={cut} className={cut === 'wide' ? 'beside' : 'stacked'}>
+                    {letters.map((_, n) => (
+                      <path key={n} className="pillar" {...part(`${cut}-${n}`, end)} />
+                    ))}
+                  </g>
+                ))}
+                <path className="paint" {...part('ahead-paint', end)} />
+                <path className="edge" {...part('ahead-edge', end)} />
+              </Paths>
+              <Paths {...part('past', end)}>
+                <path className="paint done" d={year.paint} />
+                <path className="edge done" d={year.edge} />
+                <path className="price" d={year.price} />
+              </Paths>
+
+              <div className="sale">
+                <Cross style={{ transform: at(old.x, old.y) }} />
+                <Label name="sold beside" place={at(old.x, old.y)} big="Sold" small={`on ${dayOfYear(loan.time(loan.soldAt))}, ${number(loan.without.left)} USDT left`} />
+                <Label
+                  name="sold stacked"
+                  place={at(old.x, old.y)}
+                  big="Sold"
+                  small={
+                    <>
+                      without <span className="full">Floorkeeper</span>
+                      <span className="brief">it</span>
+                    </>
+                  }
+                />
               </div>
-              <div>
-                <dt>The floor</dt>
-                <dd>
-                  <Digits name="floor" text={now.floor} />
-                </dd>
-              </div>
-              <div>
-                <dt>Sold short</dt>
-                <dd>
-                  <Digits name="short" text={now.short} /> <small>BTC</small>
-                </dd>
-              </div>
-            </dl>
-            <dl className="money keep">
-              <dt>
-                With Floorkeeper: Open<span className="more ends"> all year</span>
-              </dt>
-              <dd>
-                <Digits name="kept" text={now.kept} /> <small>of 10,000 USDT</small>
-              </dd>
-            </dl>
-            <dl className="money bare">
-              <dt>
-                Without:{' '}
-                <span className="until">Open</span>
-                <span className="since">
-                  Sold<span className="more"> by the lender</span>
+              <Label name="kept beside" place={at(kept.x, kept.y)} big="Still open" small={`after a year, ${number(loan.left)} USDT left`} />
+              <Label name="kept stacked" place={at(kept.x, kept.y)} big="Still open" small="with Floorkeeper" />
+              <p className="mark peak tag" style={{ transform: at(x(peak), y(loan.price[peak]!)) }}>
+                Price of one bitcoin
+              </p>
+              <p className="mark ask note live" style={{ transform: at(x(peak), y(loan.price[peak]!)) }}>
+                Scroll, and a year goes by
+              </p>
+              <Measure name="born" picture={born} />
+              <p className="mark opened beside" style={{ transform: at(x(0), (y(loan.price[0]!) + old.start) / 2) }}>
+                <span className="tag">Loan opened</span>
+                <span className="note">at {first}</span>
+              </p>
+              <p className="mark name tag beside" style={{ transform: at(roomiest.x, roomiest.y) }}>
+                The floor with Floorkeeper
+              </p>
+              <Measure name="room" picture={end} />
+              <i className="mark head" {...part('head', end)} />
+            </div>
+            <div className="words">
+              <h1>When the price falls, Floorkeeper lowers the floor under your loan.</h1>
+              <p>
+                Borrow dollars against bitcoin, and the lender sells your coins once the price drops to a floor. Every four hours Floorkeeper adjusts a short, which gains as the price
+                falls and takes the floor down too.
+              </p>
+            </div>
+          </div>
+
+          <div className="panel">
+            <div className="rounds" aria-hidden="true">
+              {months.map((check, n) => (
+                <span key={check} className={n % 3 || n === months.length - 1 ? 'beside' : undefined} style={{ left: percent(x(check)) }}>
+                  {month(loan.time(check)).slice(0, n === 0 || n === 3 ? undefined : -5)}
                 </span>
-              </dt>
-              <dd>
-                <Digits name="bare" text={now.bare} /> <small>of 10,000 USDT</small>
-              </dd>
-            </dl>
+              ))}
+              {orders.map((check, n) => (
+                <i key={n} className="on" style={{ left: percent(x(check)) }} />
+              ))}
+            </div>
+            <input className="time live" type="range" min={0} max={loan.last} defaultValue={loan.last} aria-label="Move through the year of the loan" aria-valuetext={spokenAt(loan.last)} />
+            <div className="reads">
+              <button className="play live" type="button" data-playing="false">
+                <svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path className="go" d="M3 1.500v15l13-7.500z" fill="currentColor" />
+                  <path className="wait" d="M3 2h4v14H3zM11 2h4v14h-4z" fill="currentColor" />
+                </svg>
+                <span>Play the year</span>
+              </button>
+              <dl className="when">
+                <dt data-read="hour">{now.hour}</dt>
+                <dd data-read="day">{now.day}</dd>
+              </dl>
+              <dl className="group">
+                <div>
+                  <dt>One bitcoin</dt>
+                  <dd>
+                    <Digits name="price" text={now.price} />
+                  </dd>
+                </div>
+                <div>
+                  <dt>The floor</dt>
+                  <dd>
+                    <Digits name="floor" text={now.floor} />
+                  </dd>
+                </div>
+                <div>
+                  <dt>Sold short</dt>
+                  <dd>
+                    <Digits name="short" text={now.short} /> <small>BTC</small>
+                  </dd>
+                </div>
+              </dl>
+              <dl className="money keep">
+                <dt>
+                  With Floorkeeper: Open<span className="more ends"> all year</span>
+                </dt>
+                <dd>
+                  <Digits name="kept" text={now.kept} /> <small>of 10,000 USDT</small>
+                </dd>
+              </dl>
+              <dl className="money bare">
+                <dt>
+                  Without:{' '}
+                  <span className="until">Open</span>
+                  <span className="since">
+                    Sold<span className="more"> by the lender</span>
+                  </span>
+                </dt>
+                <dd>
+                  <Digits name="bare" text={now.bare} /> <small>of 10,000 USDT</small>
+                </dd>
+              </dl>
+            </div>
           </div>
         </div>
       </div>

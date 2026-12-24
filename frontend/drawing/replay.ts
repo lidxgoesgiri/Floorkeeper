@@ -1,3 +1,4 @@
+import { date, hour, number } from '@/lib/format';
 import { SAFETY } from '@/lib/guard';
 import { loan } from '@/lib/results';
 import { calm, cells, pillar } from './letters';
@@ -58,33 +59,72 @@ const word = (tall: boolean) => {
     flat: pillar(cell, 1_000, () => 0, undefined, Infinity),
     past: under(cell, floorAt, smoothAt),
     /** While the price is above a letter, the left of it stands under the floor of the past and the right under the one ahead. */
-    now: (place: number, ahead: number) => under(cell, (q) => (q < place ? floorAt(q) : ahead), (q) => (q < place ? smoothAt(q) : ahead)),
+    now: (place: number, ahead: (q: number) => number) => under(cell, (q) => (q < place ? floorAt(q) : ahead(q)), (q) => (q < place ? smoothAt(q) : ahead(q))),
   }));
 };
 const words = { wide: word(false), tall: word(true) };
 
+/** A floor that is not level: it begins at `start`, and between `from` and `to` its height is up to `at`. */
+interface Front {
+  start: number;
+  from: number;
+  to: number;
+  at: (place: number) => number;
+}
+
+/** How long the letters need to lift the floor when the page opens, in milliseconds. The right edge begins this much later than the left. */
+export const RISE_MS = 1_250;
+const LATER = 430;
+
+/** The floor on its way up from the ground, as a strip that is lifted from the left. */
+export function lifted(check: number, ms: number): Front {
+  const [place, foot] = [x(check), y(floorOf(check))];
+  const up = (q: number) => 1 - (1 - clamp((ms - (q / SIDE) * LATER) / (RISE_MS - LATER), 0, 1)) ** 3;
+  return { start: 0, from: 0, to: SIDE, at: (q) => SIDE - (SIDE - (q < place ? floorAt(q) : foot)) * up(q) };
+}
+
+/** The floor ahead is not decided yet, so it gives way under a hand, `by` pixels at `x` pixels from the left. What has been drawn stays. */
+export function pushed(check: number, { w, h }: View, hand: { x: number; by: number }): Front {
+  const [place, foot] = [x(check), y(floorOf(check))];
+  const [middle, reach, near] = [hand.x, 92, 70].map((pixels) => (pixels / w) * SIDE) as [number, number, number];
+  const deep = (hand.by / h) * SIDE;
+  return {
+    start: place,
+    from: middle - 3 * reach,
+    to: middle + 3 * reach,
+    at: (q) => foot + deep * Math.exp(-(((q - middle) / reach) ** 2)) * clamp((q - place) / near, 0, 1),
+  };
+}
+
 /** The year up to one check. Everything after it is a level floor that moves up and down with the rule. */
-export function replayAt(check: number, view: View): Picture {
+export function replayAt(check: number, view: View, bent?: Front): Picture {
   const cut = view.tall ? 'tall' : 'wide';
   const [pixelX, pixelY] = [SIDE / view.w, SIDE / view.h];
   const end = check >= loan.last;
+  const front = end ? undefined : bent;
   const sold = check >= loan.soldAt;
   const floor = floorOf(check);
   const price = loan.price[check]!;
   const place = x(check);
-  const [top, safe, foot] = [y(price), y(floor * SAFETY), y(floor)];
-  const now = end ? SIDE : place;
+  const [top, foot] = [y(price), y(floor)];
+  const margin = foot - y(floor * SAFETY);
+  const now = end ? SIDE : (front?.start ?? place);
+  const ahead = front?.at ?? (() => foot);
+  const surface: Point[] = (front ? Array.from({ length: 97 }, (_, n) => now + ((SIDE - now) * n) / 96) : [now, SIDE]).map((q) => [q, ahead(q)]);
 
   const letters = words[cut].map((letter, n): [string, Part] => [
     `${cut}-${n}`,
-    now <= letter.left
-      ? { d: letter.flat, transform: `translateY(${foot.toFixed(1)}px) scaleY(${((SIDE - foot) / 1_000).toFixed(4)})` }
-      : { d: now >= letter.right ? letter.past : letter.now(now, foot), transform: 'none' },
+    now >= letter.right
+      ? { d: letter.past, transform: 'none' }
+      : now <= letter.left && !(front && front.from < letter.right && front.to > letter.left)
+        ? { d: letter.flat, transform: `translateY(${foot.toFixed(1)}px) scaleY(${((SIDE - foot) / 1_000).toFixed(4)})` }
+        : { d: letter.now(now, ahead), transform: 'none' },
   ]);
 
   // The text of the measure keeps clear of the old floor, and of the right edge.
   const late = place > SIDE - (view.tall ? 104 : 170) * pixelX;
-  let middle = top + (safe - top) * (late && !view.tall ? 0.86 : 0.5);
+  const under = end ? foot : ahead(place);
+  let middle = top + (under - margin - top) * (late && !view.tall ? 0.86 : 0.5);
   if (!sold && middle > old.y - 11 * pixelY && middle < old.y + (THICK[cut] + 13) * pixelY)
     middle = old.y - top > 26 * pixelY ? old.y - 13 * pixelY : old.y + (THICK[cut] + 15) * pixelY;
   const room = view.tall && late ? '' : `${Math.round((1 - floor / price) * 100)}% room${view.tall ? '' : ' to fall'}`;
@@ -93,8 +133,8 @@ export function replayAt(check: number, view: View): Picture {
     replay: { 'data-sold': sold, 'data-end': end, 'data-early': place - x(0) < 150 * pixelX, 'data-clear': sold || foot > old.y + THICK[cut] * pixelY },
     past: { clipPath: `inset(-120px ${end ? '-20px' : `${((SIDE - now) / 100).toFixed(3)}%`} -20px -20px)` },
     ...Object.fromEntries(letters),
-    'ahead-paint': { d: end ? '' : between([[now, safe], [SIDE, safe]], [[now, foot], [SIDE, foot]]) },
-    'ahead-edge': { d: end ? '' : line([[now, foot], [SIDE, foot]]) },
+    'ahead-paint': { d: end ? '' : between(surface.map(([q, height]) => [q, height - margin]), surface) },
+    'ahead-edge': { d: end ? '' : line(surface) },
     // The broken floor comes down piece by piece, faster and faster.
     ...Object.fromEntries(
       pieces.map(({ from, to, turn }, n) => {
@@ -111,10 +151,29 @@ export function replayAt(check: number, view: View): Picture {
         ];
       }),
     ),
-    ...measure('room', place, top, foot, room, { side: late ? 'left' : 'right', middle, opacity: foot - top > 26 * pixelY ? 1 : 0 }),
+    ...measure('room', place, top, under, room, { side: late ? 'left' : 'right', middle, opacity: under - top > 26 * pixelY ? 1 : 0 }),
     head: { transform: at(place, top) },
   };
 }
+
+/** What the panel says at one check. */
+export function readingsAt(check: number) {
+  const over = check >= loan.last;
+  const sold = check >= loan.soldAt;
+  return {
+    hour: `Backtest, ${hour(loan.time(check))} UTC`,
+    day: date(loan.time(check)),
+    price: number(loan.price[check]!),
+    floor: number(floorOf(check)),
+    short: loan.short[Math.min(check, loan.last - 1)]!.toFixed(3),
+    kept: number(over ? loan.left : loan.money[check]!),
+    bare: number(sold ? loan.without.left : loan.without.money[check]!),
+  };
+}
+
+/** The same for whoever moves through the year without seeing it. */
+export const spokenAt = (check: number) =>
+  `${date(loan.time(check))}. One bitcoin costs ${number(loan.price[check]!)}. With Floorkeeper the loan is open. ${check >= loan.soldAt ? 'Without it, the lender has sold the coins.' : 'It is open without it too.'}`;
 
 /** The orders of the year, by the check at which they show. */
 export const orders = loan.orders.map((order) => loan.price.findIndex((_, check) => loan.time(check) >= Date.parse(order)));

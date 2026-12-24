@@ -3,7 +3,7 @@
 import { blocks, COINS, MONTHS, stateOf, wallOf, years } from '@/drawing/wall';
 import { date, month, number } from '@/lib/format';
 import { facts, type Loan, type Outcome } from '@/lib/results';
-import { Digits, Paths } from './marks';
+import { Digits, Paths, Title } from './marks';
 import './wall.css';
 
 /** The loan of the first screen. */
@@ -26,7 +26,7 @@ export function Wall() {
   return (
     <section className="wall" id="loans" aria-labelledby="loans-h">
       <div className="wall-head">
-        <h2 id="loans-h">{facts.loans} loans, one a month in ten coins</h2>
+        <Title id="loans-h">{`${facts.loans} loans, one a month in ten coins`}</Title>
         <p>
           Each block is a loan like the first one, opened between February 2020 and December 2025 and run for a year in the Engine. A block that has dropped is a loan the lender sold.
         </p>

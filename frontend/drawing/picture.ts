@@ -23,3 +23,22 @@ export function part(name: string, picture: Picture) {
   const [flags, style] = [true, false].map((flag) => Object.fromEntries(Object.entries(rest).filter(([key]) => key.startsWith('data-') === flag)));
   return { 'data-part': name, d, style: style as CSSProperties, ...flags, children: text };
 }
+
+/** Writes pictures onto the elements of a scene, and of each picture only what has changed. */
+export function painter(root: HTMLElement) {
+  const nodes = [root, ...root.querySelectorAll<HTMLElement>('[data-part]')];
+  const parts = new Map(nodes.map((node) => [node.dataset.part!, { node, shown: {} as Record<string, unknown> }]));
+  return (picture: Picture) => {
+    for (const [name, now] of Object.entries(picture)) {
+      const part = parts.get(name);
+      if (!part) continue;
+      for (const [key, value] of Object.entries(now)) {
+        if (part.shown[key] === value) continue;
+        part.shown[key] = value;
+        if (key === 'text') part.node.textContent = String(value);
+        else if (key === 'd' || key.startsWith('data-')) part.node.setAttribute(key, String(value));
+        else Object.assign(part.node.style, { [key]: value });
+      }
+    }
+  };
+}

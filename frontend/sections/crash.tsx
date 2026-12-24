@@ -5,7 +5,7 @@ import { part } from '@/drawing/picture';
 import { percent } from '@/drawing/plot';
 import { number } from '@/lib/format';
 import type { Moment } from '@/lib/guard';
-import { Cross, Digits, Measure, Paths } from './marks';
+import { Cross, Digits, Measure, Paths, Title } from './marks';
 import './crash.css';
 
 const DROP = 0.5;
@@ -48,7 +48,7 @@ export function Crash() {
   const { kept, bare } = loansOn(night, DROP);
   return (
     <section className="crash" id="draw" aria-labelledby="draw-h">
-      <h2 id="draw-h">Draw a crash. Try to break it.</h2>
+      <Title id="draw-h">Draw a crash. Try to break it.</Title>
       <p className="lead">
         Drag the pen and you decide what the price does next. Each mark on the ruler is one check, four hours after the last. The strategy’s own formula answers as you draw.
       </p>

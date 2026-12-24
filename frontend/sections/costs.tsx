@@ -1,6 +1,7 @@
 import { facts } from '@/lib/results';
 import { number } from '@/lib/format';
 import { Falls } from './falls';
+import { standing, Title, Words } from './marks';
 import { Pairs } from './pairs';
 import './costs.css';
 
@@ -14,7 +15,7 @@ const table = [
 export function Costs() {
   return (
     <section className="costs" id="costs" aria-labelledby="costs-h">
-      <h2 id="costs-h">What it costs, and where it breaks</h2>
+      <Title id="costs-h">What it costs, and where it breaks</Title>
       <div className="cost">
         <header>
           <h3>A rising coin costs you money.</h3>
@@ -40,7 +41,7 @@ export function Costs() {
           <h3>Without a loan you risk less.</h3>
           <p>Floorkeeper keeps a loan open. It does not make borrowing safer than not borrowing.</p>
         </header>
-        <table>
+        <table {...standing(table.length * 3)}>
           <caption>USDT left from 10,000 of your own in bitcoin after a year, started in each of {facts.bitcoin} months. Rounded to 100.</caption>
           <thead>
             <tr>
@@ -51,11 +52,13 @@ export function Costs() {
             </tr>
           </thead>
           <tbody>
-            {table.map(([name, values]) => (
+            {table.map(([name, values], row) => (
               <tr key={name}>
                 <th scope="row">{name}</th>
                 {values.map((value, column) => (
-                  <td key={column}>{value}</td>
+                  <td key={column}>
+                    <Words from={row * 3 + column}>{value}</Words>
+                  </td>
                 ))}
               </tr>
             ))}
