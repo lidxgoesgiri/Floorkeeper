@@ -11,8 +11,10 @@ export interface Part {
   top?: string;
   width?: string;
   height?: string;
-  [flag: `data-${string}`]: string | number | boolean;
+  [flag: `data-${string}` | `aria-${string}`]: string | number | boolean;
 }
+
+const isFlag = (key: string) => /^(data|aria)-/.test(key);
 
 /** One moment of a scene, by the names of its elements. */
 export type Picture = Record<string, Part>;
@@ -20,7 +22,7 @@ export type Picture = Record<string, Part>;
 /** The props of an element of a picture, for the server. */
 export function part(name: string, picture: Picture) {
   const { text, d, ...rest } = picture[name] ?? {};
-  const [flags, style] = [true, false].map((flag) => Object.fromEntries(Object.entries(rest).filter(([key]) => key.startsWith('data-') === flag)));
+  const [flags, style] = [true, false].map((flag) => Object.fromEntries(Object.entries(rest).filter(([key]) => isFlag(key) === flag)));
   return { 'data-part': name, d, style: style as CSSProperties, ...flags, children: text };
 }
 
@@ -36,7 +38,7 @@ export function painter(root: HTMLElement) {
         if (part.shown[key] === value) continue;
         part.shown[key] = value;
         if (key === 'text') part.node.textContent = String(value);
-        else if (key === 'd' || key.startsWith('data-')) part.node.setAttribute(key, String(value));
+        else if (key === 'd' || isFlag(key)) part.node.setAttribute(key, String(value));
         else Object.assign(part.node.style, { [key]: value });
       }
     }

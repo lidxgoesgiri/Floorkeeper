@@ -1,5 +1,8 @@
 .wall, .payroll { --bg: var(--plaster); background: var(--plaster); }
-.wall { padding: clamp(24px, 4.4svh, 72px) 0 clamp(20px, 3.4svh, 56px); }
+.wall { --run: 260svh; --ahead: #dfe2df; --open: var(--stone); --saved: var(--exit); --sold: var(--oxide); }
+.wall .track { position: relative; view-timeline-name: --stand; } /* the title is in the pin, which moves along with the page */
+.wall .stand { view-timeline-name: none; --from: clamp(24px, 4.4svh, 72px); }
+.wall .pin { display: flex; flex-direction: column; justify-content: center; padding: clamp(24px, 4.4svh, 72px) 0 clamp(20px, 3.4svh, 56px); }
 .wall-head { display: grid; grid-template-columns: 5fr 7fr; gap: 20px 48px; padding: 0 var(--gutter) 22px; }
 .wall-head h2 { grid-column: 1 / -1; }
 .wall-head > p:first-of-type { max-width: 34em; }
@@ -16,29 +19,39 @@
 .count > span { width: 12.2em; } /* the line under the number changes in length */
 .count i { font-style: normal; }
 /* Room for three digits, so that the words beside them stay where they are */
-.count b { min-width: 1.3em; font: 400 clamp(9.375rem, 18vw, 20.625rem)/0.8 var(--tall); letter-spacing: -0.03em; text-align: right; }
+.count > b { min-width: 1.3em; font: 400 clamp(9.375rem, 18vw, 20.625rem)/0.8 var(--tall); letter-spacing: -0.03em; text-align: right; }
 .count .digits i { width: 0.431em; height: 0.8em; }
 .count .digits i:last-child { text-align: left; } /* a narrow 1 stays close to the digit before it */
 
-.facade { --left: 64px; --right: 44px; position: relative; height: 410px; margin: 0 var(--gutter); }
-.facade .plot { position: absolute; inset: 26px var(--right) 4px var(--left); }
+.facade { --left: 64px; --right: 44px; --gap: 2px; position: relative; flex: none; height: 410px; margin: 0 var(--gutter); }
+.facade .plot { position: absolute; inset: 26px var(--right) 4px var(--left); user-select: none; touch-action: pan-y pinch-zoom; cursor: crosshair; }
 .facade .axis { position: absolute; top: -25px; padding-left: 1px; }
 .facade .sum { top: 1px; right: 0; }
-/* The shelves lie over the blocks, whose gaps would cut them */
-.shelves { position: absolute; z-index: 1; inset: 26px 0 4px; pointer-events: none; background: linear-gradient(to top, #c4c9c5 1px, transparent 0) 0 0 / 100% 10%; }
-.shelves p { display: flex; justify-content: space-between; align-items: center; height: 10%; }
+/* The shelves lie over the paths, whose gaps would cut them, and under what the script paints */
+.shelves { list-style: none; position: absolute; z-index: 1; inset: 26px 0 4px; margin: 0; padding: 0; pointer-events: none; background: linear-gradient(to top, #c4c9c5 1px, transparent 0) 0 0 / 100% 10%; }
+.shelves li { display: flex; justify-content: space-between; align-items: center; height: 10%; }
 .shelves .tag { line-height: 1; }
 .shelves b { font: 400 1.625rem/1 var(--tall); }
-.block { fill: var(--stone); stroke: var(--bg); stroke-width: 2; }
-.block.saved { fill: var(--exit); }
-.block.sold { fill: var(--oxide); }
-.facade .cursor { position: absolute; z-index: 1; width: calc(100% / 71 + 5px); height: calc(10% + 1px); margin: 1.5px 0 0 -2.5px; border: 2px solid var(--ink); }
+/* The blocks are painted on the canvas. The paths show the end until the script has come. */
+.facade canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.block { stroke: var(--bg); stroke-width: var(--gap); }
+.wall[data-ready] .paths { display: none; }
+.wall[data-ready] .shelves { z-index: 0; }
+.scan { position: absolute; inset: -4px auto -4px -1px; width: 2px; background: var(--ink); transition: opacity 280ms var(--ease); }
+.facade .cursor { position: absolute; z-index: 1; top: 0; left: 0; width: calc(100% / 71 + 5px); height: calc(10% + 1px); margin: 1.5px 0 0 -2.5px; border: 2px solid var(--ink); }
 
 .wall-foot { display: grid; grid-template-columns: 1fr 300px; align-items: start; gap: 16px 48px; padding: 20px var(--gutter) 0; }
 .wall-foot .loan { min-height: 3em; }
-.wall .key i { width: 12px; height: 18px; background: var(--stone); }
-.wall .key .saved { background: var(--exit); }
-.wall .key .sold { height: 4px; background: var(--oxide); }
+.wall .key i { width: 12px; height: 18px; background: var(--open); }
+.wall .key .saved { background: var(--saved); }
+.wall .key .sold { height: 4px; background: var(--sold); }
+
+@media (scripting: enabled) and (min-height: 540px) and (prefers-reduced-motion: no-preference) {
+  /* A link to the loans arrives when all that are sold without the guard have fallen: at 0.6 of the way, whatever the height of the pin */
+  .wall .landing { position: absolute; bottom: calc(var(--run) * 0.4 + 100svh); }
+  /* The wall fills what the words leave */
+  .facade { flex: 1 1 230px; height: auto; min-height: 230px; max-height: 490px; }
+}
 
 @media (max-width: 1240px) {
   .count { font-size: 1.375rem; }
@@ -49,14 +62,13 @@
   .switch { display: grid; grid-template-columns: 1fr 1fr; justify-self: stretch; }
   .switch span { justify-content: center; padding: 0 6px; font-size: 1rem; }
   .count { grid-area: auto; justify-self: start; gap: 10px; font-size: 0.875rem; }
-  .count b { font-size: clamp(6.25rem, 31.6vw, 7.5rem); }
+  .count > b { font-size: clamp(6.25rem, 31.6vw, 7.5rem); }
   .count > span { width: auto; }
-  .wall-foot .loan { min-height: 6em; font-size: 1rem; }
+  .wall-foot .loan { min-height: 4.5em; font-size: 1rem; }
 }
 @media (max-width: 760px) {
-  .facade { --left: 42px; --right: 28px; height: 310px; }
+  .facade { --left: 42px; --right: 28px; --gap: 1px; flex: none; height: clamp(250px, 100svh - 380px, 310px); } /* the switch stays in sight above it on most phones */
   .shelves .tag { font-size: 0.875rem; font-weight: 500; font-stretch: 75%; }
-  .block { stroke-width: 1; }
 }
 @media (max-width: 380px) {
   .switch span { white-space: normal; }

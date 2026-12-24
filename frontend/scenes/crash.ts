@@ -3,6 +3,7 @@ import { painter } from '@/drawing/picture';
 import { clamp, type View } from '@/drawing/plot';
 import { clock, enter } from '@/lib/scroll';
 import { drag } from './drag';
+import { plain } from './keys';
 import { reader } from './readings';
 import { sized } from './size';
 
@@ -100,7 +101,7 @@ export function crash(root: HTMLElement, signal: AbortSignal) {
         ArrowUp: [now, price + 0.02],
         ArrowDown: [now, price - 0.02],
       }[event.key] as [number, number] | undefined;
-      if (!to) return;
+      if (!to || !plain(event)) return;
       event.preventDefault();
       put([to]);
     },
@@ -113,12 +114,12 @@ export function crash(root: HTMLElement, signal: AbortSignal) {
   });
   sized(
     plot,
-    find('.pillar.tall'),
     (size) => {
       view = size;
       set();
     },
     signal,
+    find('.pillar.tall'),
   );
 
   // The first crash draws itself as the sheet comes up the window, until somebody takes over. Its fall of twelve hours gets a third of the way.

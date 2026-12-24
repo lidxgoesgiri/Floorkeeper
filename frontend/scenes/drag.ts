@@ -40,3 +40,10 @@ export function drag(surface: HTMLElement, draw: (event: PointerEvent) => void, 
   on('pointerup', leave);
   on('pointercancel', leave);
 }
+
+/** Reads the place under a pointer: a mouse wherever it goes, a finger where it taps or once it moves sideways. */
+export function hover(surface: HTMLElement, read: (event: MouseEvent) => void, signal: AbortSignal) {
+  surface.addEventListener('pointermove', (event) => event.pointerType !== 'touch' && read(event), { signal });
+  surface.addEventListener('click', read, { signal });
+  drag(surface, read, signal);
+}

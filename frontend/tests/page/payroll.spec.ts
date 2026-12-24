@@ -3,7 +3,9 @@ import { empty } from '@/drawing/payroll';
 import { date } from '@/lib/format';
 import { payroll } from '@/lib/results';
 import { year } from '@/scenes/payroll';
-import { troubles } from './texts';
+import { hold } from './pins';
+import { rest, troubles } from './texts';
+import { swipe } from './touch';
 
 const dateOf = (day: number) => `${date(payroll.time(Math.round(day)))}.`;
 const day = (page: Page) => page.locator('.payroll [data-read="day"]');
@@ -11,14 +13,7 @@ const treasury = (page: Page) => page.getByRole('slider', { name: 'A year of a p
 
 /** Scrolls the page to a share of the scene and waits until the drawing has come along. Gives the day that belongs there. */
 async function go(page: Page, share: number) {
-  const place = await page.evaluate(async (share) => {
-    const [track, pin] = ['.payroll .track', '.payroll .pin'].map((name) => document.querySelector(name)!) as [Element, Element];
-    const [whole, held] = [track.getBoundingClientRect().height, pin.getBoundingClientRect().height];
-    const [run, over] = [whole - held, held - innerHeight];
-    window.scrollTo({ top: scrollY + track.getBoundingClientRect().top + over + share * run, behavior: 'instant' });
-    await new Promise(requestAnimationFrame);
-    return (pin.getBoundingClientRect().top - track.getBoundingClientRect().top) / run;
-  }, share);
+  const place = await hold(page, '.payroll', share);
   expect(place).toBeCloseTo(share, 2);
   await expect(day(page)).toHaveText(dateOf(year.timeAt(place)));
   return year.timeAt(place);
@@ -59,6 +54,23 @@ test('the arrow keys read the year day by day', async ({ page }) => {
   await expect(treasury(page)).toHaveAttribute('aria-valuetext', new RegExp(`^${dateOf(payroll.last - 13)} 1 wage to pay, 10,000 USDT\\.`));
   await page.keyboard.press('Home');
   await expect(day(page)).toHaveText(dateOf(0));
+});
+
+test.describe('with a finger', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test('a swipe sideways reads a day that has passed, and a swipe up only scrolls', async ({ page }) => {
+    await page.goto('/');
+    await go(page, 0.7);
+    const plot = (await page.locator('.payroll .plot').boundingBox())!;
+    const [x, y] = [plot.x + plot.width * 0.5, plot.y + plot.height * 0.7];
+    const top = await page.evaluate(() => scrollY);
+    await swipe(page, [x, y], [-90, 0]);
+    await expect(day(page)).toHaveText(dateOf(((x - 90 - plot.x) / plot.width) * payroll.last));
+    expect(await page.evaluate(() => scrollY)).toBe(top);
+    await swipe(page, [x, y], [0, -160]);
+    await rest(page, '.payroll .pin');
+    expect((await page.evaluate(() => scrollY)) - top).toBeGreaterThan(110);
+  });
 });
 
 for (const [width, height] of [[320, 640], [390, 844], [820, 1180], [1280, 720], [1440, 900]] as const) {

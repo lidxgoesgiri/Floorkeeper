@@ -59,3 +59,19 @@ export const rest = (page: Page, selector: string) =>
       seen = node.outerHTML;
     }
   }, selector);
+
+/** What a number of rolling digits looks like: the digit that stands in the middle of each cell. */
+export const face = (page: Page, selector: string) =>
+  page.locator(`${selector} .digits > [aria-hidden]`).evaluate((digits) =>
+    Array.from(digits.children, (cell) => {
+      const { left, right, top, bottom, height } = cell.getBoundingClientRect();
+      const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const range = document.createRange();
+        range.selectNodeContents(walker.currentNode);
+        const box = range.getBoundingClientRect();
+        if (Math.abs(box.top + box.bottom - top - bottom) < height / 4 && box.left > left - 2 && box.right < right + 2) return walker.currentNode.textContent;
+      }
+      return '?';
+    }).join(''),
+  );

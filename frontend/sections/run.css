@@ -14,6 +14,9 @@
 .commands p { font-size: 1rem; color: var(--pale); }
 .commands pre { grid-column: 1 / -1; grid-row: 2; margin: 0; padding: 14px 16px; white-space: pre-wrap; overflow-wrap: anywhere; background: #21272a; font: 400 0.875rem/1.6 ui-monospace, Consolas, Menlo, monospace; }
 .commands code { font: inherit; }
+.commands .rest { opacity: 0; }
+/* Out of the flow, so that no line breaks because of it */
+[data-typing='true'] .typed::after { content: ''; position: absolute; width: 0.6em; height: 1.2em; margin-top: 0.2em; background: var(--plaster); }
 .copy { grid-column: 2; grid-row: 1; align-self: start; min-width: 92px; min-height: 44px; border: 1.5px solid var(--plaster); border-radius: 4px; background: none; font-weight: 600; cursor: pointer; transition: transform 160ms var(--ease), background 160ms var(--ease); }
 .copy:hover { background: #2c3336; }
 .copy:active { transform: translateY(2px); }

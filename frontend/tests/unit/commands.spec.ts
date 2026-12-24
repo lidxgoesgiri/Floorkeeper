@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { commands } from '@/sections/commands';
+import { commands } from '@/lib/commands';
 
 test('the commands are the ones of the README of the entry', () => {
   const readme = readFileSync(new URL('../../../backend/entries/loan/README.md', import.meta.url), 'utf8');

@@ -23,12 +23,12 @@ export function check(root: HTMLElement, signal: AbortSignal) {
   }
   sized(
     root.querySelector<HTMLElement>('.plot')!,
-    root.querySelector('.pillar.tall')!,
     (size) => {
       view = size;
       show();
     },
     signal,
+    root.querySelector('.pillar.tall')!,
   );
 
   /** How far the texts have come: 1 when the middle of the first is where it is read, and so on. */

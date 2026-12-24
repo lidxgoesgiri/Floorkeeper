@@ -160,12 +160,12 @@ export function replay(root: HTMLElement, signal: AbortSignal) {
   });
   sized(
     plot,
-    find('g.stacked'),
     (size) => {
       view = size;
       show(now);
     },
     signal,
+    find('g.stacked'),
   );
   const go = pin(
     find('.track'),

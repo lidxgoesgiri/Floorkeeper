@@ -4,6 +4,7 @@ import { SIDE } from '@/drawing/plot';
 import { date } from '@/lib/format';
 import { loan } from '@/lib/results';
 import { FIRST, year } from '@/scenes/replay';
+import { placeIn } from './pins';
 import { troubles, troublesOnTheWay } from './texts';
 import { swipe } from './touch';
 
@@ -26,11 +27,7 @@ async function scrollTo(page: Page, top: number) {
   await settle(page);
 }
 /** Where the page is in the scene of the first screen, from 0 to 1. */
-const place = (page: Page) =>
-  page.evaluate(() => {
-    const [track, pin] = ['.replay .track', '.replay .pin'].map((name) => document.querySelector(name)!.getBoundingClientRect()) as [DOMRect, DOMRect];
-    return (pin.top - track.top) / (track.height - pin.height);
-  });
+const place = (page: Page) => placeIn(page, '.replay');
 
 test('the year begins at its first week, follows the scroll, and goes back with it', async ({ page }) => {
   await open(page);
