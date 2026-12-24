@@ -44,7 +44,7 @@ dotnet run --project src/Bytex.Cli -- --plugins ./plugins/floorkeeper-loan backt
 dotnet run --project examples/community/lidxgoesgiri-floorkeeper-loan/Floorkeeper.Tool -- verify --expected examples/community/lidxgoesgiri-floorkeeper-loan/result.json --actual ./reports/floorkeeper-loan-btc/result.json
 ```
 
-The last command prints `match`, or names the first order, fill, payment or balance that differs. All four took 49 seconds on a Windows desktop that already had the NuGet packages.
+The last command prints `match`, or names the first order, fill, payment or balance that differs. All four take about 50 seconds on a Windows desktop that already has the NuGet packages.
 
 If step 3 stops with `No venue behaviour called 'floorkeeper.monthlyCharge'`, step 2 has not been run. The results come from Engine commit `0cc833dadc17d5e616a2109f1c7f184541184ab8`, release 1.0.1. If the Engine has changed since, `git restore --source 0cc833dadc17d5e616a2109f1c7f184541184ab8 -- src` brings that version back.
 
