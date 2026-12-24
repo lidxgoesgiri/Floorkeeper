@@ -11,6 +11,7 @@ if (args is not [string output])
 try
 {
     await PageData.WriteAsync("entries", output);
+    await File.WriteAllTextAsync("entries/loan/chart.svg", Chart.Draw(JsonElement.Parse(await File.ReadAllTextAsync($"{output}/loan.json"))));
     return 0;
 }
 catch (Exception error) when (error is UsageException or IOException or JsonException)
