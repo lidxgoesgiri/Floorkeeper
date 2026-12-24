@@ -1,31 +1,22 @@
 'use client';
 
-import { pairsAt, rings, x, y } from '@/drawing/pairs';
+import { glassAt, HOME, pairsAt, rings, spokenAt, x, y } from '@/drawing/pairs';
 import { part } from '@/drawing/picture';
 import { percent } from '@/drawing/plot';
-import { number, wholeMonth } from '@/lib/format';
+import { number } from '@/lib/format';
 import { bitcoin } from '@/lib/results';
+import { useScene } from '@/lib/use-scene';
+import { pairs as scene } from '@/scenes/pairs';
 import { Paths } from './marks';
 
-const end = pairsAt(1);
-/** The loan that is read until somebody points at another. */
-const home = bitcoin.findIndex((loan) => loan.opened === '2020-12');
-
-function readingOf(loan: number) {
-  const { opened, without, guarded } = bitcoin[loan]!;
-  const gain = guarded.left - without.left;
-  return {
-    money: `Opened in ${wholeMonth(opened)}: ${number(guarded.left)} USDT left with Floorkeeper, ${number(without.left)} without.`,
-    verdict: `It ${gain < 0 ? 'cost' : 'saved'} ${number(Math.abs(gain))}.`,
-  };
-}
+const end = { ...pairsAt(1), ...glassAt(HOME) };
 
 /** Every bitcoin loan twice: a ring without the guard, a dot with it. */
 export function Pairs() {
-  const { money, verdict } = readingOf(home);
+  const { money, verdict } = spokenAt(HOME);
   const years = bitcoin.flatMap(({ opened }, loan) => (!loan || opened.endsWith('-01') ? [[opened.slice(0, 4), loan] as const] : []));
   return (
-    <>
+    <div ref={useScene(scene)} style={{ display: 'contents' }}>
       <div
         className="pairs"
         role="slider"
@@ -33,14 +24,14 @@ export function Pairs() {
         aria-label={`${bitcoin.length} bitcoin loans by the month they were opened`}
         aria-valuemin={0}
         aria-valuemax={bitcoin.length - 1}
-        aria-valuenow={home}
+        aria-valuenow={HOME}
         aria-valuetext={`${money} ${verdict}`}
       >
         <div className="plot" aria-hidden="true">
           {[100_000, 10_000, 1_000].map((value) => (
             <i key={value} className={`rule${value === 10_000 ? ' own' : ''}`} style={{ top: percent(y(value)) }} />
           ))}
-          <i className="glass" style={{ left: percent(x(home)) }} />
+          <i className="glass" {...part('glass', end)} />
           <Paths>
             <path className="stem" {...part('stems', end)} />
             <path className="ring" d={rings} />
@@ -61,7 +52,7 @@ export function Pairs() {
         </div>
       </div>
       <p className="read">
-        {money} <b>{verdict}</b>
+        <span data-read="money">{money}</span> <b data-read="verdict">{verdict}</b>
       </p>
       <ul className="key">
         <li>
@@ -74,6 +65,6 @@ export function Pairs() {
         </li>
         <li>USDT left after a year. The bold line is the 10,000 put in, and each line is ten times the one below.</li>
       </ul>
-    </>
+    </div>
   );
 }

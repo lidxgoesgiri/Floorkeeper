@@ -3,6 +3,7 @@ import { painter } from '@/drawing/picture';
 import { clamp } from '@/drawing/plot';
 import { payroll as run } from '@/lib/results';
 import { clock, held, pin } from '@/lib/scroll';
+import { hover } from './drag';
 import { keyed } from './keys';
 import { reader } from './readings';
 
@@ -16,7 +17,7 @@ export const year = clock(
 
 export function payroll(root: HTMLElement, signal: AbortSignal) {
   const box = root.querySelector<HTMLElement>('.treasury')!;
-  const plot = root.querySelector('.plot')!;
+  const plot = root.querySelector<HTMLElement>('.plot')!;
   const rows = Array.from(root.querySelectorAll('.wages p'), (row) => row.querySelectorAll('i'));
   const paint = painter(root);
   const read = reader(root);
@@ -46,8 +47,8 @@ export function payroll(root: HTMLElement, signal: AbortSignal) {
   };
   /** A day that is still to come: the page goes there. */
   const go = (day: number, behavior?: ScrollBehavior) => (held() && day > now ? scroll(year.placeOf(day), behavior) : look(day));
-  plot.addEventListener('pointermove', (event) => look(under(event as PointerEvent)), { signal });
-  plot.addEventListener('click', (event) => go(under(event as MouseEvent), 'smooth'), { signal });
+  hover(plot, (event) => look(under(event)), signal);
+  plot.addEventListener('click', (event) => go(under(event), 'smooth'), { signal });
   box.addEventListener(
     'keydown',
     (event) => {

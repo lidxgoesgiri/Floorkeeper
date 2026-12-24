@@ -5,7 +5,7 @@
 .payroll-head p { max-width: 42em; }
 
 /* As high as the window leaves room for, with the texts below it */
-.treasury { display: flex; flex-direction: column; height: clamp(420px, 96svh - 110px, 640px); padding-top: 20px; overflow-x: clip; cursor: crosshair; }
+.treasury { display: flex; flex-direction: column; height: clamp(420px, 96svh - 110px, 640px); padding-top: 20px; overflow-x: clip; user-select: none; touch-action: pan-y pinch-zoom; cursor: crosshair; }
 .treasury .plot { flex: 1; margin: 0 40px; }
 .treasury .tall, .treasury .brief { display: none; }
 .under { fill: none; stroke: var(--bg); stroke-width: 7; stroke-linejoin: round; }

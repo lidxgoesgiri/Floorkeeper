@@ -1,6 +1,6 @@
 import { number } from '@/lib/format';
 import { loan } from '@/lib/results';
-import { commands } from './commands';
+import { Commands } from './commands';
 import { standing, Title, Words } from './marks';
 import './run.css';
 
@@ -30,22 +30,7 @@ export function Run() {
           ))}
         </dl>
       </div>
-      <ol className="commands">
-        {commands.map(({ title, note, code }) => (
-          <li key={title}>
-            <div>
-              <h3>{title}</h3>
-              {note && <p>{note}</p>}
-            </div>
-            <pre>
-              <code>{code}</code>
-            </pre>
-            <button className="copy live" type="button" aria-label={`Copy the command: ${title}`}>
-              Copy
-            </button>
-          </li>
-        ))}
-      </ol>
+      <Commands />
     </section>
   );
 }

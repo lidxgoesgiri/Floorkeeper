@@ -1,6 +1,7 @@
+import { number, wholeMonth } from '@/lib/format';
 import { bitcoin, falls } from '@/lib/results';
 import type { Picture } from './picture';
-import { clamp, percent, SIDE, soft } from './plot';
+import { at, clamp, percent, SIDE, soft } from './plot';
 
 const [LOW, HIGH] = [Math.log10(170), Math.log10(230_000)];
 export const x = (loan: number) => ((loan + 0.5) / bitcoin.length) * SIDE;
@@ -16,6 +17,21 @@ export function pairsAt(grown: number): Picture {
   return {
     stems: { d: now.map((pair) => `M${pair.x} ${pair.from}V${pair.now}`).join('') },
     dots: { d: now.map((pair) => `M${pair.x} ${pair.now}h1`).join('') },
+  };
+}
+
+/** The loan that is read until somebody points at another. */
+export const HOME = bitcoin.findIndex((loan) => loan.opened === '2020-12');
+/** The loan whose dot is halfway: the reading goes along with it and stops at home, which shows that the others can be read too. */
+export const frontAt = (grown: number) => clamp(Math.floor(((grown * 1.8 - 0.5) / 0.8) * pairs.length), 0, HOME);
+
+export const glassAt = (loan: number): Picture => ({ glass: { transform: at(x(loan), 0) } });
+export function spokenAt(loan: number) {
+  const { opened, without, guarded } = bitcoin[loan]!;
+  const gain = guarded.left - without.left;
+  return {
+    money: `Opened in ${wholeMonth(opened)}: ${number(guarded.left)} USDT left with Floorkeeper, ${number(without.left)} without.`,
+    verdict: `It ${gain < 0 ? 'cost' : 'saved'} ${number(Math.abs(gain))}.`,
   };
 }
 

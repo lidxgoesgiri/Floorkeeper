@@ -19,7 +19,6 @@ const drawings = {
   '.sheet .pillar': 1,
   '.sheet .price': 1,
   '.check .pillar': 1,
-  '.wall .block': 3,
   '.pairs .dot': 1,
   '.falls i': 10,
   '.payroll .pillar': 12,
@@ -41,7 +40,8 @@ for (const scripts of [false, true]) {
 
         expect(await troubles(page)).toEqual([]);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-        for (const [selector, count] of Object.entries(drawings))
+        const wall = scripts ? { '.wall canvas': 1 } : { '.wall .block': 3 };
+        for (const [selector, count] of Object.entries({ ...drawings, ...wall }))
           await expect(page.locator(selector).filter({ visible: true }), selector).toHaveCount(count);
         await expect(page.locator('.live').filter({ visible: true })).toHaveCount(scripts ? await page.locator('.live').count() : 0);
         expect(errors).toEqual([]);
