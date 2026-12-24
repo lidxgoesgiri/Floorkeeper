@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # export-entry.sh <entry> <clone of the BYTEX repository>
-# Copies one entry with its source and tests into the clone, then runs there every command of the entry's README,
+# Copies one entry with its source and tests into the clone, then runs there every command of the entry's pages,
 # the tests of the entry, and the two test classes of the Engine that read the folder. Stops at the first thing that
 # is wrong.
 set -euo pipefail
@@ -31,7 +31,7 @@ if grep -rInE "[A-Za-z]:\\\\|/Users/|/home/|${email:-@@@}" .; then
 fi
 
 cd "$clone"
-awk '/^```$/ { on = 0 } on; /^```sh$/ { on = 1 }' "$folder/README.md" | bash -euo pipefail
+awk '/^```$/ { on = 0 } on; /^```sh$/ { on = 1 }' "$folder"/*.md | bash -euo pipefail
 dotnet test "$folder/Floorkeeper.Tests"
 dotnet test tests/Bytex.Cli.Tests --filter "FullyQualifiedName~ShippedExampleTests|FullyQualifiedName~ShippedArtifactsTests"
 

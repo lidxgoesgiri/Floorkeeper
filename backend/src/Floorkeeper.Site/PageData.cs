@@ -67,7 +67,7 @@ internal static class PageData
                 string[] bare = loan.Single(row => row[2] == "none"), guarded = loan.Single(row => row[2] == "guard");
                 return new object[] { loan.Key.Coin, loan.Key.Opened, bare[3], Dollars(bare[5]), guarded[3], Dollars(guarded[5]) };
             }),
-            noLoan = CsvFile.Read($"{entry}/tables/{Coin(run)}-no-loan.csv", RunTable.Header).Where(row => row[2] == "guard").Select(row => Dollars(row[5])),
+            noLoan = CsvFile.Read($"{entry}/tables/no-loan.csv", RunTable.Header).Where(row => $"{row[0]}USDT" == run.Symbol && row[2] == "guard").Select(row => Dollars(row[5])),
             october = await OctoberAsync(run, table, step),
         };
     }

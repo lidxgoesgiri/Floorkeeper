@@ -33,12 +33,14 @@ public sealed class PageDataTests : IAsyncLifetime
             BTC,2025-10,none,2025-10-31T12:00:00Z,,236.76,2,0,0,0,0.00,0.00,76.32,,
 
             """);
-        await WriteAsync("loan/tables/btc-no-loan.csv", """
+        await WriteAsync("loan/tables/no-loan.csv", """
             coin,opened,setting,liquidated_at,below_zero_at,ending_balance,orders,short_cuts,coin_sales,refused,funding,charges,max_drawdown_percent,open_at_end,failure
             BTC,2025-09,guard,,,540.26,2,0,0,0,0.00,0.00,60.57,,
             BTC,2025-09,none,,,540.26,2,0,0,0,0.00,0.00,60.57,,
             BTC,2025-10,guard,,,619.38,2,0,0,0,0.00,0.00,38.06,,
             BTC,2025-10,none,,,619.38,2,0,0,0,0.00,0.00,38.06,,
+            ETH,2025-10,guard,,,750.12,2,0,0,0,0.00,0.00,29.41,,
+            ETH,2025-10,none,,,750.12,2,0,0,0,0.00,0.00,29.41,,
 
             """);
     }
