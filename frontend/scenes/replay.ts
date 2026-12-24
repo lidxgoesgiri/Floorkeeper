@@ -179,6 +179,7 @@ export function replay(root: HTMLElement, signal: AbortSignal) {
       mine = null;
       still = rest;
       if (playing) stop();
+      if (!held()) rise = null;
       show(held() ? year.timeAt(place) : loan.last, rest);
       if (hand.y >= 0) push(); // the floor moves under a pointer that rests
       if (rest) name();
@@ -193,7 +194,7 @@ export function replay(root: HTMLElement, signal: AbortSignal) {
   const open = (time: number) => {
     if (signal.aborted) return;
     began ??= time;
-    rise = time - began < RISE_MS ? time - began : null;
+    rise = held() && time - began < RISE_MS ? time - began : null;
     show(now, rise == null);
     if (rise != null) requestAnimationFrame(open);
   };

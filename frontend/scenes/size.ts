@@ -11,6 +11,7 @@ export function sized(plot: HTMLElement, draw: (view: View) => void, signal: Abo
   };
   const size = new ResizeObserver(tell);
   size.observe(plot);
+  matchMedia('print').addEventListener('change', tell, { signal }); // the paper has its own size
   signal.addEventListener('abort', () => size.disconnect());
   tell();
 }

@@ -1,5 +1,6 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { clock, scene } from '@/lib/scroll';
+import { clock, HELD, scene } from '@/lib/scroll';
 
 const weights = Array.from({ length: 200 }, (_, i) => 1 + 9 * Math.exp(-(((i - 120) / 10) ** 2)));
 
@@ -17,6 +18,15 @@ test('time runs slower where the clock is heavier', () => {
   const { placeOf } = clock(weights, 0, 0, 0);
   const around = (time: number) => placeOf(time + 1) - placeOf(time);
   expect(around(120) / around(20)).toBeCloseTo(10, 0);
+});
+
+test('the stylesheets hold a scene when the script does', () => {
+  const queries = ['app/', 'sections/'].flatMap((path) => {
+    const folder = new URL(`../../${path}`, import.meta.url);
+    const sheets = readdirSync(folder).filter((file) => file.endsWith('.css'));
+    return sheets.flatMap((file) => Array.from(readFileSync(new URL(file, folder), 'utf8').matchAll(/@media (.*scripting: enabled.*) \{/g), ([, query]) => query));
+  });
+  expect(queries).toEqual([HELD, HELD, HELD]);
 });
 
 test.describe('a scene', () => {

@@ -6,7 +6,7 @@ import { clamp } from '@/drawing/plot';
  */
 
 /** Scenes hold the screen only when this is true. Otherwise every scene shows its end. The stylesheets ask the same, word for word. */
-export const HELD = '(scripting: enabled) and (min-height: 33.75em) and (prefers-reduced-motion: no-preference)';
+export const HELD = 'screen and (scripting: enabled) and (min-height: 33.75em) and (prefers-reduced-motion: no-preference)';
 
 let query: MediaQueryList | undefined;
 export const held = () => (query ??= matchMedia(HELD)).matches;
@@ -56,6 +56,15 @@ export function scene(read: Scene['read'], draw: Scene['draw'], signal: AbortSig
   addEventListener('scroll', look, { passive: true, signal });
   addEventListener('resize', look, { signal });
   matchMedia(HELD).addEventListener('change', look, { signal });
+  matchMedia('print').addEventListener(
+    'change',
+    ({ matches }) => {
+      one.at = null;
+      if (matches) draw(1, true); // no frame comes before the paper
+      else wake();
+    },
+    { signal },
+  );
   wake();
 }
 

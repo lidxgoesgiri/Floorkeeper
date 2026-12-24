@@ -11,7 +11,7 @@ export function check(root: HTMLElement, signal: AbortSignal) {
   const read = reader(root);
   const less = matchMedia('(prefers-reduced-motion: reduce)');
   /** There is no room for a drawing beside the texts, see check.css. */
-  const low = matchMedia('(max-height: 33.6875em)');
+  const low = matchMedia('print, (max-height: 33.6875em)');
   const narrow = matchMedia('(max-width: 56.25em)');
   let step = texts.length;
   let view: View;

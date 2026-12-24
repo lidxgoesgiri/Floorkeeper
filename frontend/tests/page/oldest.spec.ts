@@ -45,7 +45,8 @@ test('a scene that fails leaves its picture standing and all others working', as
   await expect(page.locator('.replay .plot')).toBeVisible({ timeout: 4_000 });
   await expect(page.locator('.replay .time')).toHaveValue(await page.locator('.replay .time').getAttribute('max').then(String));
   const treasury = page.getByRole('slider', { name: 'A year of a payroll treasury in ether' });
-  await treasury.focus();
-  await page.keyboard.press('ArrowLeft');
-  await expect(treasury).toHaveAttribute('aria-valuenow', '364');
+  await treasury.focus(); // which brings the page to the beginning of the year
+  await expect(treasury).toHaveAttribute('aria-valuenow', '0');
+  await page.keyboard.press('ArrowRight');
+  await expect(treasury).toHaveAttribute('aria-valuenow', '1');
 });

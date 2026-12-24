@@ -50,3 +50,6 @@
 @media (max-width: 23.75em) {
   .payroll .read { min-height: calc(6em + 14px); }
 }
+@media print {
+  .payroll .pin { display: block; } /* a grid would leave the title alone on its sheet */
+}

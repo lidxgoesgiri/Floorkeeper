@@ -8,7 +8,7 @@
 .replay .words > * { pointer-events: auto; user-select: text; cursor: auto; } /* words to read, not a handle for the chart */
 .replay .words p { max-width: min(33em, 43vw); line-height: 1.45; }
 
-@media (scripting: enabled) and (min-height: 33.75em) and (prefers-reduced-motion: no-preference) {
+@media screen and (scripting: enabled) and (min-height: 33.75em) and (prefers-reduced-motion: no-preference) {
   /* The drawing waits for the script, which starts the year at its beginning. If none comes, the end of the year shows. */
   .replay:not([data-ready]) :is(.plot, .time, .rounds i, .reads dd) { animation: show 1ms 2.5s both; }
 }
@@ -140,4 +140,8 @@
   .replay .stacked .note { display: none; }
   .play { gap: 6px; padding: 0 6px 0 8px; }
   .play span { min-width: 0; }
+}
+@media print {
+  .replay .screen { --drawing: max(300px, 34vh); } /* the year, its dates and its readings on one sheet */
+  .panel { min-height: 0; }
 }

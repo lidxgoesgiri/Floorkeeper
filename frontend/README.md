@@ -33,6 +33,6 @@ The tests of the page open the exported files, so build first. They run in the G
 | `scenes/` | what moves a drawing: the scroll, a hand, a key, the clock |
 | `sections/` | markup and styles, one pair of files for each part of the page |
 
-The server draws every picture at its end, so the page is complete without JavaScript. In a window lower than 540 pixels, and for visitors who ask for less motion, nothing is held in place while they scroll.
+The server draws every picture at its end, so the page is complete without JavaScript. In a window lower than 540 pixels, and for visitors who ask for less motion, nothing is held in place while they scroll. On paper every scene stands at its end.
 
 The formula in `lib/guard.ts` is the one of the strategy, written a second time. `tests/unit/guard.spec.ts` compares it with what the Engine held at every check of the committed run.
