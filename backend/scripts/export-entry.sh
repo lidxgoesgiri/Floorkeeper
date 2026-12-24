@@ -22,7 +22,7 @@ for part in "entries/$entry" src; do
   git -C "$repo" -c core.autocrlf=false archive "HEAD:backend/$part" | tar -x -C "$clone/$folder"
 done
 cd "$clone/$folder"
-rm -rf "Floorkeeper.Strategies/$other" "Floorkeeper.Tests/$other" Floorkeeper.Tests/Repo
+rm -rf "Floorkeeper.Strategies/$other" "Floorkeeper.Tests/$other" Floorkeeper.Tests/Repo Floorkeeper.Site
 
 email=$(git -C "$repo" config user.email || true)
 if grep -rInE "[A-Za-z]:\\\\|/Users/|/home/|${email:-@@@}" .; then

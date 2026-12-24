@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="src/Floorkeeper.Strategies/Floorkeeper.Strategies.csproj" />
   <Project Path="src/Floorkeeper.Tool/Floorkeeper.Tool.csproj" />
+  <Project Path="src/Floorkeeper.Site/Floorkeeper.Site.csproj" />
   <Project Path="src/Floorkeeper.Tests/Floorkeeper.Tests.csproj" />
 </Solution>
