@@ -1,6 +1,6 @@
 # 687 loans: what the guard brings, what it costs, and where it fails
 
-The [README](README.md) shows three loans. Here the loan of `backtest.json` is opened in every month from February 2020 to December 2025, for ten coins, without the guard → with it. Money left is a share of your own 10,000 USDT: at 1.00 you have it all back, below zero the coin no longer covers the loan.
+The [README](README.md) shows three loans. Here the loan of `backtest.json` is opened in every month from February 2020 to December 2025, for ten coins, without the guard → with it. BNB starts in March 2020, DOGE in August, SOL and AVAX in October: the first whole month in which both of their markets have prices. Money left is a share of your own 10,000 USDT: at 1.00 you have it all back, below zero the coin no longer covers the loan.
 
 | Group | Runs | Liquidated | Below zero | Mean | Median | Worst tenth | Better off percent |
 |---|---|---|---|---|---|---|---|
@@ -11,7 +11,7 @@ The [README](README.md) shows three loans. Here the loan of `backtest.json` is o
 | BTC since 2023 | 36 | 8 → 0 | 0 → 0 | 2.04 → 1.70 | 2.20 → 1.67 | 0.25 → 0.61 | 36.1 |
 | BTC ETH BNB SOL since 2023 | 144 | 58 → 0 | 0 → 0 | 1.94 → 1.93 | 1.12 → 1.09 | 0.22 → 0.44 | 45.8 |
 
-A tenth of the loans ended at or below the worst tenth. The last column is the share of loans that the guard left with more money; the other 58% of the Bitcoin loans ended with less. The table is `tables/loans-summary.csv`, and every run is a row of `tables/loans.csv`.
+A tenth of the loans ended at or below the worst tenth. The last column is the share of loans that the guard left with more money; the other 58% of the Bitcoin loans ended with less. Every coin has its own row in `tables/loans-summary.csv`, and every run in `tables/loans.csv`.
 
 ## Where it fails
 
@@ -33,7 +33,7 @@ A tenth of the loans ended at or below the worst tenth. The last column is the s
 
 Without a loan you hold the same 10,000 USDT in the coin: what is left of it after half has been sold. Next to the guarded loan that left more in the middle and in the worst tenth, and less on average. The guard keeps a loan open; it does not make borrowing safer than not borrowing.
 
-The two liquidations without a loan are LINK on 12 March 2020. Its spot price touched 0.0001 USDT for a moment, and the Engine counts the 10 USDT paid in fees for the coin as a debt.
+The two liquidations without a loan are LINK on 12 March 2020. Its spot price touched 0.0001 USDT for a moment. The coin had cost 18 and 65 USDT more than the 10,000 USDT, in fees and because the purchase filled above the close, and the Engine counts that as a debt.
 
 These commands repeat the Bitcoin rows of the first table (246 files, 7 MB):
 
@@ -87,14 +87,17 @@ done
 
 ## How the settings were chosen
 
-- **50%** is the first round number above the deepest fall in four hours that BTC, ETH, BNB and SOL had seen on the spot market by the end of 2022: 46%, Solana on 19 May 2021. Their perpetual contracts fell by up to 53%. The `data` command prints both. Loans opened since 2023 had no part in the choice.
+- **On these same prices.** A first model of the loans, with the same coins and years, compared falls of 30%, 40% and 50%, a safety line of 1.02, 1.10, 1.20 and 1.35 floors, and one check a day with one every four hours. A fall of 50%, a line of 1.10 and four hours left the fewest loans liquidated. So none of these tables is a test on prices that the settings had not seen.
+- **50%** is also the first round number above the deepest fall in four hours that BTC, ETH, BNB and SOL had seen on the spot market by the end of 2022: 46%, Solana on 19 May 2021. Their perpetual contracts fell by up to 53%. Bitcoin alone fell by 35%, so 40% would do for it. The `data` command prints these falls.
 - **The four coins** were grouped after October 2025. By the end of 2022 XRP, ADA, LTC and AVAX would have passed the same test, and all four failed later. The claim of this entry is Bitcoin; the other nine coins show where it breaks.
-- **The limit on funding** came after Solana loans in the table had been liquidated. Without it that happens to 14 of the 63 guarded ones, all opened before 2023.
+- **The limit on funding** came after Solana loans in the table had been liquidated. Without it that happens to 14 of the 63 guarded ones, all opened before 2023. In the first model limits of 0.3%, 0.5% and 1% a day left equally few loans liquidated.
+- **The bands** of 1% and 9% were not compared with others.
 
 ## Notes
 
+- If the backtest stops with `No venue behaviour called 'floorkeeper.monthlyCharge'`, the plugin has not been built: step 2 of the README.
 - The log shows the numbers behind every order: `check 2025-10-01T02:00Z coin 0.17507 owed 10025.91 cushion 1.6002 short 0 wanted 0.0657: sell 0.066 perp, buy 0 perp, sell 0 coin`.
-- Twelve loans grew too large to be sold within a tenth of the last hour's volume. They count at the last price and are marked `open_at_end`.
+- Twelve loans could not be sold in full within a tenth of the last hour's volume. They count at the last price and are marked `open_at_end`.
 - Price and size steps are those of today for all years.
 - After a change of the coin, `start` or `end`, run the `data` command again with `--record`, which adds the checksums of the new files. A longer run without that step goes on after the last price, and does not say so.
 - After a backtest that stopped, `verify` reads the report of an earlier run, if there is one.
