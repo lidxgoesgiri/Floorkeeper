@@ -191,7 +191,7 @@ export const kept = { x: x(loan.last), y: y(Math.max(...loan.price.slice(-90))) 
 export const roomiest = (() => {
   let best = { room: 0, x: 0, y: 0 };
   for (let middle = old.x + 830; middle < 8_300; middle += 40) {
-    const near = loan.price.keys().filter((check) => Math.abs(x(check) - middle) < 850).toArray();
+    const near = loan.price.flatMap((_, check) => (Math.abs(x(check) - middle) < 850 ? [check] : []));
     const above = Math.max(...near.map((check) => y(loan.price[check]!)));
     const below = Math.min(...near.map((check) => y(floorOf(check) * SAFETY)));
     if (below - above > best.room) best = { room: below - above, x: middle, y: below };

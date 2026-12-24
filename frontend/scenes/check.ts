@@ -11,7 +11,8 @@ export function check(root: HTMLElement, signal: AbortSignal) {
   const read = reader(root);
   const less = matchMedia('(prefers-reduced-motion: reduce)');
   /** There is no room for a drawing beside the texts, see check.css. */
-  const low = matchMedia('(max-height: 539px)');
+  const low = matchMedia('(max-height: 33.6875em)');
+  const narrow = matchMedia('(max-width: 56.25em)');
   let step = texts.length;
   let view: View;
 
@@ -33,7 +34,7 @@ export function check(root: HTMLElement, signal: AbortSignal) {
 
   /** How far the texts have come: 1 when the middle of the first is where it is read, and so on. */
   function reached() {
-    const line = innerHeight * (innerWidth <= 900 ? 0.74 : 0.5); // on a phone the drawing covers the upper half
+    const line = innerHeight * (narrow.matches ? 0.74 : 0.5); // on a phone the drawing covers the upper half
     const ways = texts.map((text) => {
       const { top, bottom } = text.getBoundingClientRect();
       return (top + bottom) / 2 - line;

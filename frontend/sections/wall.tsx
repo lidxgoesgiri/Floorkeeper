@@ -33,7 +33,7 @@ export const Wall = () => (
               <span>With Floorkeeper</span>
             </label>
           </fieldset>
-          <p className="count" data-part="count">
+          <p className="count">
             <b>
               <Digits name="sold" text={texts.sold!} />
             </b>{' '}
@@ -78,7 +78,7 @@ export const Wall = () => (
           </div>
         </div>
         <div className="wall-foot">
-          <p className="loan" data-part="loan">
+          <p className="loan">
             <b data-read="loan">{home.loan}</b> Without Floorkeeper: <span data-read="bare">{home.bare}</span>
             <br />
             With it: <span data-read="kept">{home.kept}</span>
@@ -100,5 +100,6 @@ export const Wall = () => (
         </div>
       </div>
     </div>
+    <p className="sr" role="status" />
   </section>
 );

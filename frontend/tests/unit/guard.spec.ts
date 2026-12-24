@@ -23,7 +23,7 @@ test('the rule holds what the Engine held at every check of the year', () => {
 });
 
 test('a loan run in the browser ends like the one in the Engine', () => {
-  const months = new Set(loan.price.keys().filter((i) => i > 0 && new Date(loan.time(i)).toISOString().endsWith('-01T00:00:00.000Z')));
+  const months = new Set([...loan.price.keys()].filter((i) => i > 0 && new Date(loan.time(i)).toISOString().endsWith('-01T00:00:00.000Z')));
   const cost = (i: number) => (months.has(i) ? 50 : 0);
   const kept = runLoan(loan.price, { ...yearly, cost });
   const bare = runLoan(loan.price, { ...yearly, cost, guard: false });

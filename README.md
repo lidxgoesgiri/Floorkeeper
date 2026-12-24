@@ -7,7 +7,7 @@ Floorkeeper keeps a floor under money that sits in a coin, with one risk setting
 
 Everything runs as a backtest; nothing here trades real money.
 
-**Status:** in development. Both strategies are complete. Their rules, assumptions and limits are in the README of [the loan](backend/entries/loan/README.md) and of [the payroll](backend/entries/payroll/README.md). A page to look through the results comes next.
+**Status:** both strategies are complete. Their rules, assumptions and limits are in the README of [the loan](backend/entries/loan/README.md) and of [the payroll](backend/entries/payroll/README.md). [`frontend/`](frontend/README.md) is a page to look through the results and to draw a crash yourself; build it to open it, it is not hosted yet.
 
 ## Three loans on real prices
 
@@ -60,6 +60,7 @@ Here too the protection has a price: it holds dollars while the coin rises, so t
 | Folder | Content |
 |---|---|
 | [`backend/`](backend/README.md) | the strategy plugin, its tests and the tools around it (C# / .NET 10) |
+| [`frontend/`](frontend/README.md) | the page that shows the results (TypeScript / Next.js) |
 
 ## License
 

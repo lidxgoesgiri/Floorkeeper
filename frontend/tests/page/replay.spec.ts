@@ -102,6 +102,69 @@ test('the button plays the year by scrolling the page, and whoever scrolls takes
   expect(await page.evaluate(() => scrollY)).toBe(stood);
 });
 
+for (const [what, distance, take] of [
+  ['the key for a page', 250, (page: Page) => page.keyboard.press('PageDown')],
+  ['the key for a line', 10, (page: Page) => page.keyboard.press('ArrowDown')],
+  ['the Tab key', 250, (page: Page) => page.keyboard.press('Tab')],
+  ['a hand on the scrollbar', 250, (page: Page) => page.evaluate(() => window.scrollBy({ top: 300, behavior: 'instant' }))],
+] as const)
+  test(`${what} stops the button too, while the focus is on it`, async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Play the year' }).focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(150);
+    const from = await page.evaluate(() => scrollY);
+    await take(page);
+    await expect(page.locator('.play')).toHaveAttribute('data-playing', 'false', { timeout: 1_000 });
+    await settle(page);
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(from + distance);
+    await expect(page.locator(':focus')).toBeInViewport();
+  });
+
+test('while the page scrolls under a pointer that rests on the chart, the numbers keep their pace', async ({ page }) => {
+  await open(page);
+  const plot = (await page.locator('.replay .plot').boundingBox())!;
+  await page.mouse.move(plot.x + plot.width * 0.2, plot.y + plot.height * 0.35);
+  await settle(page);
+  const changes = await page.evaluate(async () => {
+    let changes = 0;
+    const price = document.querySelector('.replay [data-read="price"] .sr')!;
+    const count = new MutationObserver(() => changes++);
+    count.observe(price, { childList: true });
+    for (const end = performance.now() + 1_000; performance.now() < end; await new Promise(requestAnimationFrame)) window.scrollBy({ top: 14, behavior: 'instant' });
+    count.disconnect();
+    return changes;
+  });
+  expect(changes).toBeGreaterThan(3);
+  expect(changes).toBeLessThan(12);
+});
+
+test('a link from elsewhere lands at once, one on the page glides, and the first screen is left at its end', async ({ page }) => {
+  await page.addInitScript(() => {
+    const places = new Set<number>();
+    Object.assign(window, { places });
+    const look = () => {
+      places.add(scrollY);
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  /** At how many heights the page has stood. */
+  const places = () => page.evaluate(() => (window as unknown as { places: Set<number> }).places.size);
+  await page.goto('/#loans');
+  await settle(page);
+  await page.waitForTimeout(400);
+  await expect(page.locator('.wall .pin')).toBeInViewport();
+  const landed = await places();
+  expect(landed).toBeLessThan(6); // the top, the loans, and again once the letters have come
+  await expect(day(page)).toHaveText(dateOf(loan.last));
+  await page.getByRole('link', { name: 'Floorkeeper', exact: true }).evaluate((link) => (link as HTMLElement).click());
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  expect(await places()).toBeGreaterThan(landed + 10);
+  await settle(page);
+  await expect(day(page)).toHaveText(dateOf(FIRST));
+});
+
 test('the slider and the scroll move together', async ({ page }) => {
   await open(page);
   const slider = page.getByRole('slider', { name: 'Move through the year of the loan' });
@@ -110,8 +173,10 @@ test('the slider and the scroll move together', async ({ page }) => {
   await settle(page);
   await expect(day(page)).toHaveText(dateOf(loan.last));
   expect(await place(page)).toBeGreaterThan(0.89);
+  await expect(page.getByRole('button', { name: 'Play the year' })).toBeVisible();
   for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowLeft');
   await settle(page);
+  await expect(page.getByRole('button', { name: 'Play on' })).toBeVisible();
   await expect(day(page)).toHaveText(dateOf(loan.last - 6));
   await expect(slider).toHaveAttribute('aria-valuetext', new RegExp(`^${dateOf(loan.last - 6)}\\. One bitcoin costs .* sold the coins\\.$`));
 });
@@ -129,6 +194,17 @@ test('the price can be taken by the hand', async ({ page }) => {
   await page.mouse.move(at(600), plot.y + 420);
   await settle(page);
   await expect(day(page)).toHaveText(dateOf(1_500));
+
+  // A menu that opens over the chart can swallow the release: a pointer without a button holds nothing.
+  await page.mouse.move(at(900), plot.y + 420);
+  await page.mouse.down();
+  await expect(day(page)).toHaveText(dateOf(900));
+  await page.evaluate(([clientX, clientY]) => {
+    const plot = document.querySelector('.replay .plot')!;
+    plot.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, pointerType: 'mouse', isPrimary: true, buttons: 0, clientX, clientY, bubbles: true }));
+  }, [at(400), plot.y + 420] as const);
+  await settle(page);
+  await expect(day(page)).toHaveText(dateOf(900));
 });
 
 test.describe('with a finger', () => {

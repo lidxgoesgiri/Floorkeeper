@@ -4,12 +4,14 @@ import { blockAt, blocks, boxOf, FALLEN, frameAt, HOME, momentAt, nextTo, spoken
 import { held, pin } from '@/lib/scroll';
 import { hover } from './drag';
 import { plain } from './keys';
-import { reader } from './readings';
+import { reader, teller } from './readings';
 import { sized } from './size';
 
 const FALL_MS = 280;
 /** While the wall moves, nine readings a second are as many as an eye can follow. */
 const READ_MS = 110;
+/** A page that has not scrolled for this long has arrived. Not every browser says so itself, with `scrollend`. */
+const STILL_MS = 300;
 
 export function wall(root: HTMLElement, signal: AbortSignal) {
   const find = <T extends Element = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
@@ -18,6 +20,7 @@ export function wall(root: HTMLElement, signal: AbortSignal) {
   const choices = root.querySelectorAll('input');
   const paint = painter(root);
   const read = reader(root);
+  const say = teller(root, signal);
   const less = matchMedia('(prefers-reduced-motion: reduce)');
   const styles = getComputedStyle(plot);
   const colors = Object.fromEntries(STATES.map((state) => [state, styles.getPropertyValue(`--${state}`)]));
@@ -35,6 +38,8 @@ export function wall(root: HTMLElement, signal: AbortSignal) {
   let taken = false;
   /** What the switch was set to, until the page has come there. */
   let aim: boolean | null = null;
+  /** Runs out once the page has stood still since somebody used the switch. */
+  let way = 0;
 
   const restOf = ({ state }: (typeof all)[number]) => (state === 'sold' ? FALLEN : 1);
   /** How high a block stands, as a share of its box. One that is sold falls faster and faster. */
@@ -71,8 +76,7 @@ export function wall(root: HTMLElement, signal: AbortSignal) {
       cancelAnimationFrame(frame);
       draw(time);
     }
-    const busy = { 'aria-busy': !rest };
-    paint({ ...picture, wall: { 'data-moving': !rest }, count: busy, loan: busy });
+    paint({ ...picture, wall: { 'data-moving': !rest } });
     const kept = now.guard >= 0;
     if (aim === kept) aim = null;
     for (const choice of choices) choice.checked = (choice.value === 'with') === (aim ?? kept);
@@ -90,6 +94,8 @@ export function wall(root: HTMLElement, signal: AbortSignal) {
   function take(block: number) {
     taken = true;
     look(block);
+    const { loan, bare, kept } = spokenAt(block);
+    say(`${loan} Without Floorkeeper: ${bare} With it: ${kept}`);
   }
 
   hover(
@@ -113,12 +119,14 @@ export function wall(root: HTMLElement, signal: AbortSignal) {
 
   for (const choice of choices)
     choice.addEventListener(
-      'change',
+      'click', // also on the one that is chosen: it stays so from the first loan on
       () => {
         const kept = choice.value === 'with';
-        if (!held()) return show(kept ? WITH : WITHOUT);
-        aim = kept; // the page glides to that place, and the wall changes on the way
-        go(kept ? 0.96 : 0.6, 'smooth');
+        if (held()) {
+          aim = kept; // the page glides to that place, and the wall changes on the way
+          go(kept ? 0.96 : 0.6, 'smooth');
+        } else show(kept ? WITH : WITHOUT);
+        wait();
       },
       { signal },
     );
@@ -128,17 +136,27 @@ export function wall(root: HTMLElement, signal: AbortSignal) {
     aim = null;
     show(now);
   };
-  for (const type of ['scrollend', 'wheel', 'touchmove']) addEventListener(type, arrive, { passive: true, signal });
-  // Both texts change while the page scrolls too, which nobody wants to hear. They are read out once somebody has come to their control.
-  for (const [control, text] of [[find('.switch'), find('.count')], [plot, find('.loan')]] as const)
-    control.addEventListener('focusin', () => text.setAttribute('aria-live', 'polite'), { signal });
+  const wait = () => {
+    clearTimeout(way);
+    way = window.setTimeout(() => {
+      way = 0;
+      arrive();
+      const { sold, by } = wallAt(now).texts;
+      say(`${sold} of ${blocks.length} loans sold by the lender ${by}.`);
+    }, STILL_MS);
+  };
+  addEventListener('scroll', () => way && wait(), { passive: true, signal });
+  for (const type of ['wheel', 'touchmove']) addEventListener(type, arrive, { passive: true, signal });
 
-  signal.addEventListener('abort', () => cancelAnimationFrame(frame));
+  signal.addEventListener('abort', () => {
+    cancelAnimationFrame(frame);
+    clearTimeout(way);
+  });
   sized(
     plot,
-    ({ w, h }) => {
+    () => {
       const dots = devicePixelRatio;
-      [canvas.width, canvas.height] = [Math.round(w * dots), Math.round(h * dots)];
+      [canvas.width, canvas.height] = [Math.round(plot.clientWidth * dots), Math.round(plot.clientHeight * dots)];
       canvas.style.width = `${canvas.width / dots}px`; // a pixel of the canvas is one of the screen
       for (const one of all) {
         one.box = boxOf(one.block, canvas.width, canvas.height, parseFloat(styles.getPropertyValue('--gap')) * dots);

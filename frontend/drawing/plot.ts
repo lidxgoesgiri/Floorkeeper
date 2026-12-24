@@ -4,7 +4,7 @@
  */
 export const SIDE = 10_000;
 
-/** The size of a drawing on the screen in pixels, and whether it is narrow enough for the tall cut of the letters. */
+/** The size of a drawing in pixels, as if its texts had their usual size, and whether it is narrow enough for the tall cut of the letters. */
 export interface View {
   w: number;
   h: number;

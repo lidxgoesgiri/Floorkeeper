@@ -150,7 +150,7 @@ const HIGH = 0.85;
 export function pathOf(state: State) {
   const { states } = wallAt(WITH);
   const [w, h] = [SIDE / MONTHS, SIDE / COINS.length];
-  const high = Math.round(h * HIGH * (state === 'sold' ? FALLEN : 1));
+  const high = Math.round(h * HIGH * (state === 'sold' ? FALLEN + 0.04 : 1)); // the gap is drawn over the edges, which a low block feels most
   return blocks
     .filter((_, n) => states[n] === state)
     .map(({ row, column }) => `M${Math.round(column * w)} ${Math.round((row + 1) * h - high)}h${Math.round(w)}v${high}h${-Math.round(w)}z`)

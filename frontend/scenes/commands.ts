@@ -1,11 +1,12 @@
 import { commands as list } from '@/lib/commands';
 import { enter } from '@/lib/scroll';
+import { teller } from './readings';
 
 /** How long a button tells what it has done. */
 const TOLD_MS = 1_600;
 
 export function commands(root: HTMLElement, signal: AbortSignal) {
-  const status = root.querySelector('[role="status"]')!;
+  const say = teller(root, signal);
   for (const [n, row] of root.querySelectorAll('li').entries()) {
     const { title, code } = list[n]!;
     const [typed, rest] = row.querySelectorAll('code span') as unknown as [Element, Element];
@@ -28,7 +29,7 @@ export function commands(root: HTMLElement, signal: AbortSignal) {
     let told = 0;
     const tell = (word: string) => {
       button.textContent = word;
-      status.textContent = `${word}: ${title}`;
+      say(`${word}: ${title}`);
       clearTimeout(told);
       told = window.setTimeout(() => (button.textContent = 'Copy'), TOLD_MS);
     };

@@ -24,6 +24,21 @@ export function roll(node: HTMLElement, text: string) {
   }
 }
 
+/** Something is read out once nothing has followed it for this long. */
+const QUIET_MS = 400;
+
+/** Has a sentence read out. It is for what somebody has asked for: most texts of the page also change because it scrolls, which nobody wants to hear. */
+export function teller(root: HTMLElement, signal: AbortSignal) {
+  const status = root.querySelector('[role="status"]')!;
+  let timer = 0;
+  signal.addEventListener('abort', () => clearTimeout(timer));
+  return (sentence: string) => {
+    status.textContent = ''; // so that the same sentence is news again
+    clearTimeout(timer);
+    timer = window.setTimeout(() => (status.textContent = sentence), QUIET_MS);
+  };
+}
+
 /** Writes texts by the names of their elements, `data-read`, and only those that have changed. */
 export function reader(root: HTMLElement) {
   const nodes = new Map(Array.from(root.querySelectorAll<HTMLElement>('[data-read]'), (node) => [node.dataset.read!, node]));

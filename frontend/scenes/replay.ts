@@ -38,10 +38,12 @@ export function replay(root: HTMLElement, signal: AbortSignal) {
   let playing = 0;
   /** Milliseconds since the letters began to rise, while they do. */
   let rise: number | null = null;
-  /** The pointer over the drawing, and how far the floor gives way under it, in pixels. */
+  /** The pointer over the drawing, and how far the floor gives way under it, in pixels of the view. */
   const hand = { x: 0, y: -1, by: 0, at: 0, frame: 0 };
   /** Where the page stands because of the button, the slider or the hand. */
   let mine: number | null = null;
+  /** Whether the page has come to rest. */
+  let still = true;
 
   function show(check: number, rest = true) {
     now = clamp(Math.round(check), 0, loan.last);
@@ -67,7 +69,7 @@ export function replay(root: HTMLElement, signal: AbortSignal) {
     hand.at = time;
     if (Math.abs(want - hand.by) < 0.2) hand.by = want;
     hand.frame = hand.by === want ? 0 : requestAnimationFrame(give);
-    show(now, !hand.frame);
+    show(now, still && !hand.frame);
   }
   function push() {
     if (hand.frame || !held() || rise != null) return;
@@ -91,6 +93,7 @@ export function replay(root: HTMLElement, signal: AbortSignal) {
       mine = scrollY;
     }
     show(check);
+    if (!playing) name();
   }
   function start() {
     let check = now < loan.last ? now : held() ? FIRST : 0;
@@ -98,7 +101,9 @@ export function replay(root: HTMLElement, signal: AbortSignal) {
     const all = year.spent[loan.last]!;
     const began = performance.now() - (year.spent[check]! / all) * YEAR_MS;
     const less = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    mine = null;
     const step = (time: number) => {
+      if (mine != null && Math.abs(scrollY - mine) >= 1) return stop(); // a key, the scrollbar or the focus has moved the page
       while (check < loan.last && year.spent[check]! < ((time - began) / YEAR_MS) * all) check++;
       playing = requestAnimationFrame(step);
       if (less && check < loan.last && time - drawnAt < 700) return; // one still picture after another
@@ -111,9 +116,9 @@ export function replay(root: HTMLElement, signal: AbortSignal) {
   }
 
   play.addEventListener('click', () => (playing ? stop() : start()), { signal });
-  // Whoever scrolls takes over from the button. A key on a control is meant for the control.
-  const take = ({ type, target }: Event) => {
-    if (playing && !(type === 'keydown' && target instanceof Element && target.closest('button, input'))) stop();
+  // Whoever scrolls takes over from the button, and so does every key that moves the page or the focus. On the button itself the space bar presses it.
+  const take = (event: Event) => {
+    if (playing && (!(event instanceof KeyboardEvent) || /^(Tab|Home|End|Page|Arrow)/.test(event.key) || (event.key === ' ' && event.target !== play))) stop();
   };
   for (const type of ['wheel', 'touchmove', 'keydown']) addEventListener(type, take, { passive: true, signal });
   slider.addEventListener(
@@ -139,8 +144,8 @@ export function replay(root: HTMLElement, signal: AbortSignal) {
     'pointermove',
     (event) => {
       if (event.pointerType === 'touch') return;
-      const { left, top } = plot.getBoundingClientRect();
-      [hand.x, hand.y] = [event.clientX - left, event.clientY - top];
+      const { left, top, width } = plot.getBoundingClientRect();
+      [hand.x, hand.y] = [event.clientX - left, event.clientY - top].map((pixels) => (pixels / width) * view.w) as [number, number];
       push();
     },
     { signal },
@@ -172,6 +177,7 @@ export function replay(root: HTMLElement, signal: AbortSignal) {
     (place, rest) => {
       if (mine != null && Math.abs(scrollY - mine) < 1) return;
       mine = null;
+      still = rest;
       if (playing) stop();
       show(held() ? year.timeAt(place) : loan.last, rest);
       if (hand.y >= 0) push(); // the floor moves under a pointer that rests

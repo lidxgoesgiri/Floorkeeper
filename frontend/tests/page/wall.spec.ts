@@ -7,6 +7,8 @@ import { swipe } from './touch';
 const find = (coin: string, opened: string) => blocks.findIndex(({ loan }) => loan.coin === coin && loan.opened === opened);
 const says = (page: Page, name: string) => page.locator(`.wall [data-read="${name}"]`);
 const count = (page: Page) => page.locator('.count .digits .sr');
+/** What is read out. */
+const told = (page: Page) => page.locator('.wall [role="status"]');
 const wall = (page: Page) => page.getByRole('application', { name: '687 loans. Use the arrow keys to read them one by one.' });
 const choice = (page: Page, name: string) => page.locator('.switch').getByText(name);
 const radio = (page: Page, name: string) => page.getByRole('radio', { name, exact: true });
@@ -50,28 +52,34 @@ test('the years and the guard go by with the scroll, and every block, sum and da
 test('the switch takes the page to the end of the years or of the guard, and says what the wall shows', async ({ page }) => {
   await page.goto('/');
   await go(page, 0.3);
-  await expect(radio(page, 'Without Floorkeeper')).toBeChecked();
-  for (const [name, sold, place] of [['With Floorkeeper', '81', 0.96], ['Without Floorkeeper', '386', 0.6]] as const) {
+  await expect(radio(page, 'Without Floorkeeper')).toBeChecked(); // and still it takes the page to its end
+  await page.waitForTimeout(600);
+  await expect(told(page)).toBeEmpty(); // nobody has asked yet
+  for (const [name, sold, place] of [['Without Floorkeeper', '386', 0.6], ['With Floorkeeper', '81', 0.96], ['Without Floorkeeper', '386', 0.6]] as const) {
     await choice(page, name).click();
     const seen = await page.evaluate(async (name) => {
       const input = Array.from(document.querySelectorAll<HTMLInputElement>('.switch input')).find((one) => one.parentElement!.textContent === name)!;
-      const count = document.querySelector('.count')!;
-      const [checked, busy] = [new Set<boolean>(), new Set<string | null>()];
-      for (let still = 0, y = -1; still < 30; still = scrollY === y ? still + 1 : 0, y = scrollY) {
+      const status = document.querySelector('.wall [role="status"]')!;
+      const checked = new Set<boolean>();
+      const told: string[] = [];
+      let last = status.textContent!;
+      for (let still = 0, y = -1; still < 60; still = scrollY === y ? still + 1 : 0, y = scrollY) {
         await new Promise(requestAnimationFrame);
         checked.add(input.checked);
-        busy.add(count.getAttribute('aria-busy'));
+        if (status.textContent !== last && (last = status.textContent!)) told.push(last);
       }
-      return { checked: [...checked], busy: [...busy].toSorted() };
+      return { checked: [...checked], told };
     }, name);
-    expect(seen).toEqual({ checked: [true], busy: ['false', 'true'] }); // the switch does not jump back on the way
-    await expect(page.locator('.count')).toHaveAttribute('aria-busy', 'false');
-    await expect(page.locator('.count')).toHaveAttribute('aria-live', 'polite');
+    // The switch does not jump back on the way, and the count is read out once, at the end.
+    expect(seen).toEqual({ checked: [true], told: [`${sold} of 687 loans sold by the lender ${name.replace('W', 'w')}.`] });
     await expect(count(page)).toHaveText(sold);
     expect(await placeIn(page, '.wall')).toBeCloseTo(place, 2);
   }
   await go(page, 0.8);
   await expect(radio(page, 'With Floorkeeper')).toBeChecked();
+  await radio(page, 'With Floorkeeper').focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(count(page)).toHaveText('386');
 
   // Whoever scrolls on the way takes over.
   await go(page, 0.3);
@@ -81,6 +89,10 @@ test('the switch takes the page to the end of the years or of the guard, and say
   await page.keyboard.press('PageUp');
   await expect(radio(page, 'Without Floorkeeper')).toBeChecked();
   expect(await placeIn(page, '.wall')).toBeLessThan(0.3);
+  await choice(page, 'With Floorkeeper').click();
+  await page.waitForFunction((from) => scrollY > from + 20, from);
+  await go(page, 0.3); // as somebody does who takes the scrollbar
+  await expect(radio(page, 'Without Floorkeeper')).toBeChecked();
 });
 
 async function expectRead(page: Page, block: number) {
@@ -111,7 +123,8 @@ test('a loan is read with the pointer and with the arrow keys, and the scroll le
     await page.keyboard.press(key);
     await expectRead(page, find(coin, opened));
   }
-  await expect(page.locator('.wall .loan')).toHaveAttribute('aria-live', 'polite');
+  const { loan, bare, kept } = spokenAt(find('SOL', '2020-10'));
+  await expect(told(page)).toHaveText(`${loan} Without Floorkeeper: ${bare} With it: ${kept}`);
 });
 
 test('a window that changes gets a wall that fits, with every block in its place', async ({ page }) => {

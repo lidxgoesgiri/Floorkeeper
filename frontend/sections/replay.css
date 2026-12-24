@@ -8,7 +8,7 @@
 .replay .words > * { pointer-events: auto; user-select: text; cursor: auto; } /* words to read, not a handle for the chart */
 .replay .words p { max-width: min(33em, 43vw); line-height: 1.45; }
 
-@media (scripting: enabled) and (min-height: 540px) and (prefers-reduced-motion: no-preference) {
+@media (scripting: enabled) and (min-height: 33.75em) and (prefers-reduced-motion: no-preference) {
   /* The drawing waits for the script, which starts the year at its beginning. If none comes, the end of the year shows. */
   .replay:not([data-ready]) :is(.plot, .time, .rounds i, .reads dd) { animation: show 1ms 2.5s both; }
 }
@@ -27,8 +27,8 @@
 .replay .mark .level + .note { margin-top: 3px; }
 .replay .sold { translate: calc(-100% - 18px) -52px; text-align: right; }
 .replay .kept { translate: calc(-100% + 4.4cqw - var(--gutter)) -62px; text-align: right; } /* in line with the page: the drawing ends 4.4% before it */
-.replay .peak { translate: 16px -6px; }
-.replay .ask { translate: 16px 16px; opacity: 0; }
+.replay .peak { translate: 16px -0.375rem; }
+.replay .ask { translate: 16px 1rem; opacity: 0; }
 .replay .born { translate: 4px 0; }
 .replay .opened { translate: 18px -15px; }
 .replay .name { translate: -50% -27px; }
@@ -45,10 +45,13 @@
 .rounds i.on { background: var(--plaster); transform: none; }
 /* The thumb stands under the price: the drawing begins 2.8% from the left and is 92.8% wide */
 .time { position: absolute; z-index: 2; top: 12px; left: calc(2.8% - 11px); width: calc(92.8% + 22px); height: 44px; margin: 0; background: none; appearance: none; cursor: ew-resize; }
+.time:focus-visible { outline: none; } /* around all of it, a ring would cross the texts above and below */
 .time::-webkit-slider-runnable-track { height: 44px; background: none; }
 .time::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; margin-top: 11px; border: 3px solid var(--ink); border-radius: 50%; background: var(--plaster); box-shadow: 0 0 0 1.5px var(--plaster); }
+.time:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--plaster); }
 .time::-moz-range-track { height: 44px; background: none; }
 .time::-moz-range-thumb { width: 16px; height: 16px; border: 3px solid var(--ink); border-radius: 50%; background: var(--plaster); box-shadow: 0 0 0 1.5px var(--plaster); }
+.time:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--plaster); }
 
 .reads { display: flex; align-items: end; gap: 12px clamp(14px, 3.4vw - 27.2px, 40px); padding: 22px var(--gutter) 18px; }
 .reads .group { display: flex; gap: clamp(14px, 3.4vw - 27.2px, 32px); margin-right: auto; }
@@ -76,19 +79,19 @@
 .titleblock { display: grid; grid-template-columns: 2.1fr 1fr 1fr 1.5fr 1.5fr; gap: 12px 32px; padding: 16px var(--gutter) 22px; font-size: 0.9375rem; line-height: 1.35; }
 .titleblock dt { font-weight: 600; }
 
-@media (max-width: 1279px) {
+@media (max-width: 79.9375em) {
   .replay .more { display: none; }
 }
-@media (max-width: 1240px) {
+@media (max-width: 77.5em) {
   .titleblock { grid-template-columns: 1fr 1fr 1fr; }
 }
-@media (min-width: 1101px) and (max-width: 1240px) and (min-height: 820px) {
+@media (min-width: 68.8125em) and (max-width: 77.5em) and (min-height: 51.25em) {
   /* The readings keep to one row when their small print goes under them */
   .reads { align-items: start; }
   .reads .money dd { min-width: 0; }
   .reads .money small { display: block; margin-top: 4px; }
 }
-@media (max-width: 1100px), (max-width: 1240px) and (max-height: 819px) {
+@media (max-width: 68.75em), (max-width: 77.5em) and (max-height: 51.1875em) {
   /* No room beside the drawing, so the words go above it */
   .replay .beside { display: none; }
   .replay .stacked { display: revert; }
@@ -106,31 +109,35 @@
   .replay .sold { translate: 12px -106px; text-align: left; }
   .replay .kept { translate: calc(-100% + 4.4cqw - var(--gutter)) -52px; }
   .replay[data-end='true'] .room span { display: none; }
-  .replay .head { width: 12.5px; height: 12.5px; }
   .panel { display: grid; grid-template-rows: auto 1fr; min-height: calc(100svh - var(--drawing) - 16px); } /* fills the screen once the words have scrolled away */
   /* The money first: it is the result, and it stays on the first screen */
   .reads { display: grid; grid-template-columns: auto auto 1fr auto; row-gap: 18px; align-content: center; }
   .reads .keep { justify-self: end; }
   .reads .group { order: 1; grid-column: 1 / -1; gap: 40px; margin-right: 0; }
 }
-@media (max-width: 900px) {
+@media (max-width: 56.25em) {
   .titleblock { display: block; padding: 10px var(--gutter) 14px; }
-  .titleblock div { display: grid; grid-template-columns: 92px 1fr; padding: 6px 0; border-bottom: 1px solid rgb(20 24 26 / 0.35); }
+  .titleblock div { display: grid; grid-template-columns: 5.75rem 1fr; padding: 6px 0; border-bottom: 1px solid rgb(20 24 26 / 0.35); }
   .titleblock div:last-child { border-bottom: 0; }
   .reads { grid-template-columns: 1fr 1fr; gap: 18px 16px; padding-top: 26px; }
   .reads .keep { justify-self: auto; }
-  .reads .group { justify-content: space-between; gap: 16px; }
+  .reads .group { flex-wrap: wrap; justify-content: space-between; gap: 16px; }
   .reads .money dd { min-width: 0; }
-  .reads .money small { display: block; margin-top: 4px; }
+  .reads .money small { display: block; margin-top: 4px; white-space: normal; }
   .reads .money dt { white-space: normal; }
 }
-@media (max-width: 559px) {
+@media (max-width: 34.9375em) {
   .replay .full { display: none; }
   .replay .brief { display: revert; }
 }
-@media (max-width: 380px) {
+@media (max-width: 23.75em) {
   .reads { column-gap: 8px; }
   .reads dt { white-space: normal; }
   .play { padding: 0 10px 0 12px; }
   .reads .when dd { min-width: 0; font-size: 1.75rem; word-spacing: 0; }
+}
+@media (max-width: 17.5em) {
+  .replay .stacked .note { display: none; }
+  .play { gap: 6px; padding: 0 6px 0 8px; }
+  .play span { min-width: 0; }
 }

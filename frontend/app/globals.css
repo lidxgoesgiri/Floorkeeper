@@ -27,7 +27,7 @@
 }
 
 *, ::before, ::after { box-sizing: border-box; }
-html { background: var(--concrete); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+html { background: var(--concrete); -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 body { margin: 0; font: 400 1.125rem/1.5 var(--text); color: var(--ink); }
 h1, h2, h3, p, dl, dd { margin: 0; }
 h1, h2, h3 { font-family: var(--wide); font-weight: 400; font-synthesis: none; letter-spacing: -0.015em; text-wrap: balance; }
@@ -49,7 +49,7 @@ button, input { font: inherit; color: inherit; }
  * A scene that holds the screen while the page goes on: the pin keeps to the lower edge of the window until its track has gone by.
  * What is higher than the window scrolls through it first. lib/scroll.ts asks the same as this rule, word for word.
  */
-@media (scripting: enabled) and (min-height: 540px) and (prefers-reduced-motion: no-preference) {
+@media (scripting: enabled) and (min-height: 33.75em) and (prefers-reduced-motion: no-preference) {
   .track::before { content: ''; display: block; height: var(--run); }
   .track > .pin { position: sticky; bottom: 0; min-height: 100svh; }
 
@@ -79,6 +79,7 @@ button, input { font: inherit; color: inherit; }
  * No rule sets both, because the build would join them into one `transform`.
  */
 .plot { position: relative; container-type: size; }
+[tabindex='0'] { scroll-margin-bottom: 9rem; } /* a drawing that is read with the keys brings along what it says */
 .paths { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .paths path { vector-effect: non-scaling-stroke; }
 .mark { position: absolute; top: 0; left: 0; white-space: nowrap; }
@@ -128,17 +129,32 @@ button, input { font: inherit; color: inherit; }
 .foot a { display: inline-flex; align-items: center; min-height: 44px; }
 .foot :focus-visible { outline-color: var(--plaster); }
 
-@media (max-width: 1240px) {
+@media (max-width: 77.5em) {
   .top nav { display: none; }
 }
-@media (max-width: 900px) {
+@media (max-width: 56.25em) {
   body { font-size: 1.0625rem; }
   h3 { font-size: 1.375rem; }
   .top { gap: 12px; }
   .top > a:last-child { padding-left: 0; white-space: nowrap; }
   .foot { grid-template-columns: 1fr; }
 }
+/* A phone on which somebody has made everything larger */
+@media (max-width: 17.5em) {
+  .top > a:last-child { white-space: normal; line-height: 1.2; }
+}
+/* High contrast: the drawings take the colours of the visitor too, and what is chosen still shows */
+@media (forced-colors: active) {
+  :root { --concrete: Canvas; --plaster: Canvas; --ink: CanvasText; --quiet: CanvasText; }
+  .panel, .run, .foot { --ink: Canvas; --plaster: CanvasText; --pale: CanvasText; --seam: CanvasText; }
+  .plot, .sheet, .panel, .falls, .wages, .key, .chip, .switch, .verdict, input { forced-color-adjust: none; }
+}
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  :root { --oxide: #e0604b; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.replay[data-ready]) { scroll-behavior: smooth; } /* a link on the page glides, one from elsewhere has landed before */
+}
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 1ms !important; transition-delay: 0ms !important; animation: none !important; }
 }

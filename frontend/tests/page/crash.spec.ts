@@ -13,7 +13,10 @@ async function put(page: Page, share: number) {
   await rest(page, '.crash');
 }
 const hours = async (page: Page) => Number(await pen(page).getAttribute('aria-valuetext').then((text) => /^Hour (\d+)/.exec(text!)![1]));
-const finished = (page: Page) => expect(page.locator('.verdict')).toHaveAttribute('aria-busy', 'false');
+/** What is read out. */
+const told = (page: Page) => page.locator('.crash [role="status"]');
+/** The crash that draws itself has come to its last hour. */
+const finished = (page: Page, name: Crash = 'night') => expect(pen(page)).toHaveAttribute('aria-valuetext', new RegExp(`^Hour ${pricesOf(name).length - 1},`));
 
 async function expectVerdicts(page: Page, prices: readonly number[], drop = 0.5) {
   for (const [name, text] of Object.entries(verdictsAt(prices, drop))) {
@@ -54,11 +57,11 @@ test('every ready-made crash draws itself and ends as the rule says', async ({ p
   for (const [name, text] of [['slide', 'Slow slide'], ['cliff', 'Straight down'], ['bounce', 'Crash and recovery'], ['night', 'Overnight crash']] as const) {
     const chip = page.getByRole('button', { name: text });
     await chip.click();
-    await expect(page.locator('.verdict')).toHaveAttribute('aria-busy', 'true');
-    await finished(page);
+    expect(await hours(page)).toBeLessThan(pricesOf(name).length - 1);
+    await finished(page, name);
     await expect(chip).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.chip[aria-pressed="true"]')).toHaveCount(1);
-    await expectVerdicts(page, pricesOf(name as Crash));
+    await expectVerdicts(page, pricesOf(name));
   }
 });
 
@@ -118,11 +121,50 @@ test('the arrow keys move the pen by one check and by two percent', async ({ pag
   await expect(pen(page)).toHaveAttribute('aria-valuetext', new RegExp(`^Hour ${HOURS - 8}, ${price}%`));
 });
 
+test('a result is read out once, when it is there, and only to whoever has asked for it', async ({ page }) => {
+  await page.goto('/');
+  await put(page, 0.6);
+  await put(page, 0.1);
+  await page.waitForTimeout(600);
+  await expect(told(page)).toBeEmpty(); // the crash that the scroll draws
+
+  await told(page).evaluate((node) => {
+    const heard: string[] = [];
+    Object.assign(window, { heard });
+    new MutationObserver(() => node.textContent && heard.push(node.textContent)).observe(node, { childList: true });
+  });
+  const heard = () => page.evaluate(() => (window as unknown as { heard: string[] }).heard.splice(0));
+  const { 'kept-left': left, 'bare-left': bare } = verdictsAt(pricesOf('slide'), 0.5);
+  const slide = `With Floorkeeper: ${left} of 10,000 USDT, open. Without: ${bare} of 10,000 USDT, sold.`;
+  const cliff = verdictsAt(pricesOf('cliff'), 0.5);
+  for (const again of [false, true]) {
+    await page.getByRole('button', { name: 'Slow slide' }).click();
+    await finished(page, 'slide');
+    await expect(told(page), again ? 'the same again' : 'the first').toHaveText(slide);
+    await page.waitForTimeout(600);
+    expect(await heard()).toEqual([slide]);
+  }
+  await page.getByRole('button', { name: 'Straight down' }).click();
+  await expect(told(page)).toHaveText(`With Floorkeeper: ${cliff['kept-left']} of 10,000 USDT, sold. Without: 0 of 10,000 USDT, sold, 232 still owed.`);
+  await page.getByRole('slider', { name: /^The one setting/ }).focus();
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(100); // steps of one hand, of which only the last is read out
+  }
+  await expect(told(page)).toHaveText(/^With Floorkeeper: [\d,]+ of 10,000 USDT, open\. Without: /);
+  await page.waitForTimeout(600);
+  expect(await heard()).toHaveLength(2);
+  await pen(page).focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(told(page)).not.toBeEmpty();
+  expect(await heard()).toHaveLength(1);
+});
+
 test('the one setting decides whether the deepest fall breaks the loan', async ({ page }) => {
   await page.goto('/');
   await put(page, 0.1);
   await page.getByRole('button', { name: 'Straight down' }).click();
-  await finished(page);
+  await finished(page, 'cliff');
   await expect(section(page)).toHaveAttribute('data-kept', 'sold');
   await expect(page.locator('.crash .hint')).toHaveText('Fell 75% between two checks');
   await page.getByRole('slider', { name: /^The one setting/ }).focus();
@@ -161,7 +203,7 @@ test.describe('when less motion is asked for', () => {
   test('a chosen crash is there at once', async ({ page }) => {
     await page.goto('/');
     expect(new Set(await breaks(page)).size).toBe(1);
-    await finished(page);
+    await finished(page, 'cliff');
     await expectVerdicts(page, pricesOf('cliff'));
   });
 });

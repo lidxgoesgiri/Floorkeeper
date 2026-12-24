@@ -31,7 +31,9 @@ export function drag(surface: HTMLElement, draw: (event: PointerEvent) => void, 
       if (sideways > upright) take(event.pointerId);
       down = null;
     }
-    if (event.pointerId === drawing) draw(event);
+    if (event.pointerId !== drawing) return;
+    if (event.buttons) draw(event);
+    else leave(event); // a menu that opened has taken the release
   });
   const leave = (event: PointerEvent) => {
     if (event.pointerId === drawing) drawing = null;
