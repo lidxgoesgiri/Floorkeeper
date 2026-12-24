@@ -5,6 +5,7 @@ import { date } from '@/lib/format';
 import { loan } from '@/lib/results';
 import { FIRST, year } from '@/scenes/replay';
 import { troubles, troublesOnTheWay } from './texts';
+import { swipe } from './touch';
 
 const dateOf = (check: number) => date(loan.time(Math.round(check)));
 const section = (page: Page) => page.locator('.replay');
@@ -133,6 +134,24 @@ test('the price can be taken by the hand', async ({ page }) => {
   await expect(day(page)).toHaveText(dateOf(1_500));
 });
 
+test.describe('with a finger', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test('a swipe up scrolls the page, and a swipe sideways moves the year', async ({ page }) => {
+    await open(page);
+    for (const sideways of [0, -40]) {
+      const before = await page.evaluate(() => scrollY);
+      await swipe(page, [270, 640], [sideways, -160]);
+      await settle(page);
+      const scrolled = (await page.evaluate(() => scrollY)) - before;
+      expect(scrolled).toBeGreaterThan(110);
+      expect(scrolled).toBeLessThan(190);
+    }
+    await swipe(page, [270, 640], [-120, 0]);
+    await settle(page);
+    expect(x(Number(await page.locator('.replay .time').inputValue())) / SIDE).toBeCloseTo(150 / 390, 2);
+  });
+});
+
 test('the floor ahead gives way under the pointer and comes back', async ({ page }) => {
   await open(page);
   const edge = page.locator('.replay [data-part="ahead-edge"]');
@@ -170,10 +189,18 @@ test('the scene survives a window that changes while it is held', async ({ page 
   }
 });
 
+function* theYear() {
+  const slider = document.querySelector<HTMLInputElement>('.replay .time')!;
+  for (let check = 0; check <= Number(slider.max); check += 12) {
+    slider.value = String(check);
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+    yield `check ${check}`;
+  }
+}
 for (const [width, height] of [[320, 640], [390, 844], [820, 1180], [1101, 830], [1280, 720], [1440, 900], [1920, 1080]] as const) {
   test(`no label is in the way of another in the whole year at ${width} x ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await open(page);
-    expect(await troublesOnTheWay(page, '.replay', '.replay .time', 12)).toEqual([]);
+    expect(await troublesOnTheWay(page, '.replay', theYear)).toEqual([]);
   });
 }

@@ -1,7 +1,7 @@
 .replay .track { --run: 230svh; }
 .replay .screen { display: grid; grid-template: 1fr auto / minmax(0, 1fr); height: max(100svh, 720px); overflow: hidden; }
 .replay .drawing { position: relative; min-height: 0; overflow: hidden; user-select: none; }
-.replay .plot { position: absolute; inset: 110px 0 0; touch-action: pan-y; cursor: ew-resize; }
+.replay .plot { position: absolute; inset: 110px 0 0; touch-action: pan-y pinch-zoom; cursor: ew-resize; }
 .replay :is(.stacked, .brief) { display: none; }
 
 .replay .words { position: absolute; left: 37%; right: 0; top: clamp(72px, 10.2svh, 112px); display: grid; gap: clamp(12px, 2svh, 20px); pointer-events: none; }

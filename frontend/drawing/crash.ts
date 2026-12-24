@@ -1,3 +1,4 @@
+import { number } from '@/lib/format';
 import { runLoan, SAFETY, type Moment } from '@/lib/guard';
 import { calm, cells, pillar } from './letters';
 import { measure } from './measure';
@@ -23,7 +24,7 @@ const paths = {
 export type Crash = keyof typeof paths;
 
 /** The hourly prices of a ready-made crash. A fixed wobble keeps them from looking ruled. */
-export function crash(name: Crash) {
+export function pricesOf(name: Crash) {
   const path: Point[] = paths[name];
   return Array.from({ length: path.at(-1)![0] * 4 + 1 }, (_, hour) => {
     const next = Math.max(1, path.findIndex(([check]) => check >= hour / 4));
@@ -31,6 +32,14 @@ export function crash(name: Crash) {
     const wobble = (Math.sin(hour * 1.7) + Math.sin(hour * 0.61 + 2) + Math.sin(hour * 3.1 + 1)) / 3;
     return (start + ((stop - start) * (hour / 4 - from)) / (to - from)) * (hour ? 1 + wobble * 0.014 : 1);
   });
+}
+
+/** The prices after the pen has come to an hour and a price: on its way right it writes the hours between, on its way left it takes hours back. */
+export function penned(prices: readonly number[], hour: number, price: number) {
+  const before = prices.slice(0, hour);
+  const from = before.length - 1;
+  const was = before[from]!;
+  return [...before, ...Array.from({ length: hour - from }, (_, n) => was + ((price - was) * (n + 1)) / (hour - from))];
 }
 
 /** The loan with the guard and the one without it, on the same prices. */
@@ -46,14 +55,23 @@ function meeting(run: readonly Moment[], hour: number) {
   return at(x(hour - 1 + share), y(before.price + (after.price - before.price) * share));
 }
 
-/** What goes on in the hands of the visitor: `quiet` while a crash draws itself or somebody holds the pen, `shake` just after a floor broke. */
+/** How long a floor shakes after it broke, in milliseconds. */
+export const SHAKE_MS = 700;
+
+/** The way the floor shakes, `age` milliseconds after it broke at a place: the waves run outward and get smaller. */
+const wave = (place: number, age: number, { w, h }: View) => (q: number) => {
+  const far = (Math.abs(q - place) / SIDE) * w;
+  return ((22 * Math.exp(-age / 170 - far / 320) * Math.sin(age / 27 - far / 42)) / h) * SIDE;
+};
+
+/** `quiet`: somebody has held the pen, or a crash draws itself. `age`: how many milliseconds ago the floor broke. */
 interface Hands {
   quiet?: boolean;
-  shake?: (place: number) => number;
+  age?: number;
 }
 
 /** The sheet after the last of these hourly prices. */
-export function crashAt(prices: readonly number[], drop: number, view: View, { quiet = false, shake = () => 0 }: Hands = {}): Picture {
+export function crashAt(prices: readonly number[], drop: number, view: View, { quiet = false, age = SHAKE_MS }: Hands = {}): Picture {
   const { kept, bare } = loansOn(prices, drop);
   const [broke, sold] = [soldAt(kept), soldAt(bare)];
   const [pixelX, pixelY] = [SIDE / view.w, SIDE / view.h];
@@ -63,6 +81,7 @@ export function crashAt(prices: readonly number[], drop: number, view: View, { q
   const cut = view.tall ? 'tall' : 'wide';
   const end = broke == null ? 1.1 * SIDE : x(broke); // past the edge of any sheet, which cuts it off
 
+  const shake = broke != null && age < SHAKE_MS ? wave(end, age, view) : () => 0;
   const floors = kept.map(({ floor }, hour) => y(floor) + shake(x(hour)));
   const above = kept.map(({ floor }, hour) => y(floor * SAFETY) + shake(x(hour)));
   const run = (heights: number[]): Point[] => [...heights.map((height, hour): Point => [x(hour), height]), [end, heights.at(-1)!]];
@@ -101,7 +120,7 @@ export function crashAt(prices: readonly number[], drop: number, view: View, { q
       : at(inside(x(broke) + 22 * pixelX, -margins[0]!, 390), y(prices[broke]!) - 54 * pixelY);
 
   return {
-    sheet: { 'data-kept': broke == null ? 'open' : 'sold', 'data-bare': sold == null ? 'open' : 'sold' },
+    crash: { 'data-kept': broke == null ? 'open' : 'sold', 'data-bare': sold == null ? 'open' : 'sold' },
     old: { top: percent(old), width: percent(brokeOff) },
     gone: { top: percent(old), left: percent(brokeOff), width: percent(edge - brokeOff) },
     torn: { transform: at(brokeOff, old) },
@@ -122,3 +141,17 @@ export function crashAt(prices: readonly number[], drop: number, view: View, { q
     hint: { text: hint, transform: hintAt, 'data-side': broke == null ? 'middle' : 'right' },
   };
 }
+
+/** What became of the two loans, for the texts beside the sheet. */
+export function verdictsAt(prices: readonly number[], drop: number) {
+  const { kept, bare } = loansOn(prices, drop);
+  const left = (run: readonly Moment[]) => number(Math.max(0, run.at(-1)!.money));
+  const how = (run: readonly Moment[]) => {
+    const { money, sold } = run.at(-1)!;
+    return `of 10,000 USDT, ${sold ? 'sold' : 'open'}${money <= -1 ? `, ${number(-money)} still owed` : ''}`;
+  };
+  return { 'kept-left': left(kept), 'kept-how': how(kept), 'bare-left': left(bare), 'bare-how': how(bare) };
+}
+
+/** Where the pen is, for whoever does not see it. */
+export const spokenAt = (prices: readonly number[]) => `Hour ${prices.length - 1}, ${Math.round(prices.at(-1)! * 100)}% of the price at the start`;

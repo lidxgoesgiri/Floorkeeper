@@ -2,7 +2,8 @@
 .check header { grid-column: 1 / -1; display: grid; gap: 18px; padding: clamp(72px, 9vw, 128px) var(--gutter) 0; }
 .check header p { max-width: 34em; }
 .check .steps { list-style: none; margin: 0; padding: 0 48px 30svh var(--gutter); } /* the drawing stays a while after its last move */
-.check li { display: grid; align-content: center; gap: 14px; min-height: 84vh; max-width: 31em; }
+.check li { display: grid; align-content: center; gap: 14px; min-height: 84vh; max-width: 31em; transition: color 280ms var(--ease); }
+.check li.off { color: var(--quiet); } /* the drawing is at another text */
 .check li:first-child { min-height: 78vh; }
 .figure { margin-bottom: 0.1em; font: 400 clamp(5.75rem, 11vw, 11rem)/0.86 var(--tall); letter-spacing: -0.01em; }
 .formula { white-space: nowrap; }
@@ -10,14 +11,14 @@
 .check .view { position: sticky; top: 0; align-self: start; height: 100svh; overflow: hidden; }
 .check .plot { position: absolute; inset: 10% 0 6%; }
 .check .tall { display: none; }
-.check .plot p span, .check .plot p b { display: block; }
+.check .plot :is(.big, .note, .tag), .check .landed > span { display: block; }
 .check .ground { translate: calc(-100% - 40px) calc(-100% - 7px); text-align: right; }
 .check .ground .note { margin-top: -3px; }
 
 .check .supposed { position: absolute; inset: 0; }
 .check .landing { width: 24px; height: 24px; border: 2px dashed var(--ink); border-radius: 50%; background: var(--concrete); translate: -50% -50%; }
 .check .landed { translate: -50% 19px; text-align: center; }
-.check .landed span { transition: opacity 280ms var(--ease); }
+.check .landed > span { transition: opacity 280ms var(--ease); }
 
 /* Between the measure and the number of the floor */
 .check .short { --end: min(56% + 132px, 100% - 222px); --size: min(132px, var(--end) - 28.6% - 110px); position: absolute; left: calc(var(--end) - var(--size)); width: var(--size); border: 2px solid var(--ink); background: var(--concrete); }
@@ -47,6 +48,7 @@
   .check .coins p { left: 16px; }
 }
 @media (max-width: 380px) {
+  .check .full { display: none; }
   .check .room span { font-size: 0.875rem; translate: calc(-100% - 8px) -50%; }
 }
 @media (max-height: 539px) {

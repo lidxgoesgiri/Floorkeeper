@@ -24,14 +24,14 @@ export function roll(node: HTMLElement, text: string) {
   }
 }
 
-/** Writes texts by the names of their elements, `data-read`. */
+/** Writes texts by the names of their elements, `data-read`, and only those that have changed. */
 export function reader(root: HTMLElement) {
   const nodes = new Map(Array.from(root.querySelectorAll<HTMLElement>('[data-read]'), (node) => [node.dataset.read!, node]));
   return (texts: Record<string, string>) => {
     for (const [name, text] of Object.entries(texts)) {
       const node = nodes.get(name);
       if (node?.classList.contains('digits')) roll(node, text);
-      else if (node) node.textContent = text;
+      else if (node && node.textContent !== text) node.textContent = text;
     }
   };
 }

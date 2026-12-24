@@ -38,11 +38,27 @@ export function valuesAt(step: number) {
   const [suppose, sell, fall] = [1, 2, 3].map((before) => clamp(done - before, 0, 1)) as [number, number, number];
   const earned = SHORT * DROP * fall;
   const owed = OWED * clamp(step / 0.86, 0, 1) - earned;
-  return { suppose, sell, fall, earned, owed, floor: owed / 0.8, coins: COINS * (1 - DROP * fall), supposed: COINS * (1 - DROP * suppose) };
+  return {
+    suppose,
+    sell,
+    fall,
+    earned,
+    owed,
+    floor: owed / 0.8,
+    coins: COINS * (1 - DROP * fall),
+    supposed: COINS * (1 - DROP * suppose),
+    short: SHORT * soft(clamp(sell / 0.45, 0, 1)),
+  };
+}
+
+/** The large numbers beside the drawing. Each is the one that moves in it. */
+export function figuresAt(step: number) {
+  const { supposed, short, floor } = valuesAt(step);
+  return { supposed: number(supposed), short: number(short), floor: number(Math.floor(floor)) };
 }
 
 export function checkAt(step: number, view: View): Picture {
-  const { suppose, sell, fall, earned, owed, floor, coins, supposed } = valuesAt(step);
+  const { suppose, sell, fall, earned, owed, floor, coins, supposed, short } = valuesAt(step);
   const cut = view.tall ? 'tall' : 'wide';
   const [foot, safe] = [y(floor), y(floor * SAFETY)];
   const margin = foot - safe;
@@ -60,9 +76,8 @@ export function checkAt(step: number, view: View): Picture {
     : [[[0, foot], [SIDE, foot]]];
 
   // The short is as high as 0.60 of the floor. It is cut from the letters, set on top of them, and gets heavy when the price falls.
-  const cutOut = soft(clamp(sell / 0.45, 0, 1));
   const lift = soft(clamp((sell - 0.45) / 0.55, 0, 1));
-  const high = ((SHORT * cutOut) / 22_000) * SIDE;
+  const high = (short / 22_000) * SIDE;
   const under = y(0) + (foot - y(0)) * lift;
 
   return {
@@ -73,7 +88,7 @@ export function checkAt(step: number, view: View): Picture {
     paint: { d: doors.map((door) => between(door.map(([x, height]): Point => [x, height - margin]), door)).join('') },
     ground: { transform: at(SIDE, safe) },
     floor: { text: number(Math.floor(floor)) },
-    owed: { text: `the floor, for ${number(owed)} owed` },
+    owed: { text: number(owed) },
 
     supposed: { opacity: suppose && clamp(1 - sell * 3, 0, 1) },
     'supposed-line': { d: `M${PRICE_AT} ${y(COINS).toFixed()}V${low.toFixed()}` },

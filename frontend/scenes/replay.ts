@@ -4,7 +4,9 @@ import { floorOf, lifted, orders, pushed, readingsAt, replayAt, RISE_MS, spokenA
 import { SAFETY } from '@/lib/guard';
 import { loan } from '@/lib/results';
 import { clock, held, pin } from '@/lib/scroll';
+import { drag } from './drag';
 import { reader } from './readings';
+import { sized } from './size';
 
 /** The page opens a week into the loan, when the price has just been at its highest. */
 export const FIRST = 39;
@@ -44,7 +46,7 @@ export function replay(root: HTMLElement, signal: AbortSignal) {
   function show(check: number, rest = true) {
     now = clamp(Math.round(check), 0, loan.last);
     const picture = replayAt(now, view, rise != null ? lifted(now, rise) : hand.by ? pushed(now, view, hand) : undefined);
-    const flags = { 'data-start': held() && rise == null && now <= FIRST + 4, 'data-moving': !rest || playing > 0, 'data-rising': rise != null };
+    const flags = { 'data-start': held() && rise == null && now <= FIRST + 4, 'data-moving': !rest || playing > 0 || rise != null, 'data-rising': rise != null };
     paint({ ...picture, replay: { ...picture.replay, ...flags } });
     marks.forEach((mark, n) => mark.classList.toggle('on', orders[n]! <= now));
 
@@ -54,11 +56,6 @@ export function replay(root: HTMLElement, signal: AbortSignal) {
     slider.value = String(now);
     slider.setAttribute('aria-valuetext', spokenAt(now));
     read(readingsAt(now));
-  }
-
-  function measure() {
-    view = { w: plot.clientWidth, h: plot.clientHeight, tall: getComputedStyle(find('g.stacked')).display !== 'none' };
-    show(now);
   }
 
   /** The floor follows the pointer a little in every frame. */
@@ -129,24 +126,18 @@ export function replay(root: HTMLElement, signal: AbortSignal) {
     { signal },
   );
 
-  const scrub = ({ clientX }: PointerEvent) => {
-    const { left, width } = plot.getBoundingClientRect();
-    if (playing) stop();
-    seek(((((clientX - left) / width) * SIDE - x(0)) / (x(loan.last) - x(0))) * loan.last);
-  };
-  plot.addEventListener(
-    'pointerdown',
-    (event) => {
-      if (event.button) return;
-      plot.setPointerCapture(event.pointerId);
-      if (event.pointerType !== 'touch') scrub(event); // a finger that lands here may only want to scroll, so it has to move sideways first
+  drag(
+    plot,
+    ({ clientX }) => {
+      const { left, width } = plot.getBoundingClientRect();
+      if (playing) stop();
+      seek(((((clientX - left) / width) * SIDE - x(0)) / (x(loan.last) - x(0))) * loan.last);
     },
-    { signal },
+    signal,
   );
   plot.addEventListener(
     'pointermove',
     (event) => {
-      if (plot.hasPointerCapture(event.pointerId)) scrub(event);
       if (event.pointerType === 'touch') return;
       const { left, top } = plot.getBoundingClientRect();
       [hand.x, hand.y] = [event.clientX - left, event.clientY - top];
@@ -163,14 +154,19 @@ export function replay(root: HTMLElement, signal: AbortSignal) {
     { signal },
   );
 
-  const size = new ResizeObserver(measure);
-  size.observe(plot);
   signal.addEventListener('abort', () => {
-    size.disconnect();
     cancelAnimationFrame(playing);
     cancelAnimationFrame(hand.frame);
   });
-  measure();
+  sized(
+    plot,
+    find('g.stacked'),
+    (size) => {
+      view = size;
+      show(now);
+    },
+    signal,
+  );
   const go = pin(
     find('.track'),
     (place, rest) => {

@@ -3,14 +3,14 @@
 .crash .lead { max-width: 30em; padding: 0 32px clamp(14px, 2.2vh, 22px) var(--gutter); }
 .crash .controls { display: grid; gap: clamp(14px, 2.2vh, 22px); padding: 0 32px 40px var(--gutter); }
 
-.sheet { position: relative; grid-area: 2 / 2 / span 2; container: sheet / inline-size; height: calc(100svh - 12vw); min-height: 600px; overflow: hidden; background: var(--concrete); user-select: none; }
+.sheet { position: relative; grid-area: 2 / 2 / span 2; container: sheet / inline-size; height: calc(100svh - 12vw); min-height: 600px; overflow: hidden; background: var(--concrete); user-select: none; touch-action: pan-y pinch-zoom; cursor: crosshair; }
 .sheet .plot { position: absolute; inset: 24px 40px 44px 72px; }
 .sheet .tall { display: none; }
-.sheet[data-kept='sold'] .pillar { fill: var(--oxide); }
+.crash[data-kept='sold'] .pillar { fill: var(--oxide); }
 .sheet .old { position: absolute; left: 0; height: 24px; margin-top: -1px; border: solid var(--ink); border-width: 2px 0; background: var(--plaster); }
 .sheet .gone { transform-origin: 40% 50%; }
-.sheet[data-bare='sold'] .gone { transform: translateY(260px) rotate(3.5deg); opacity: 0; transition: transform 700ms var(--drop), opacity 260ms linear 440ms; }
-.sheet[data-bare='sold'] .torn { opacity: 1; }
+.crash[data-bare='sold'] .gone { transform: translateY(260px) rotate(3.5deg); opacity: 0; transition: transform 700ms var(--drop), opacity 260ms linear 440ms; }
+.crash[data-bare='sold'] .torn { opacity: 1; }
 .torn { width: 10px; height: 22px; margin-left: -10px; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 2; opacity: 0; }
 
 .ruler { position: absolute; top: 100%; left: 0; right: 0; height: 44px; }
@@ -26,7 +26,7 @@
 .sheet .lost { font-size: 1rem; line-height: 1; translate: 18px -23px; }
 .sheet .lost[data-side='left'] { translate: calc(-100% - 16px) -23px; }
 
-.pen { position: absolute; top: 0; left: 0; width: 72px; height: 72px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: grab; touch-action: none; translate: -50% -50%; }
+.pen { position: absolute; top: 0; left: 0; width: 72px; height: 72px; border-radius: 50%; cursor: grab; touch-action: none; translate: -50% -50%; }
 .pen:active { cursor: grabbing; }
 .pen::before, .pen::after { content: ''; position: absolute; inset: 0; margin: auto; border-radius: 50%; }
 .pen::before { width: 26px; height: 26px; border: 4px solid var(--plaster); background: var(--ink); }
@@ -50,7 +50,8 @@
 
 .verdict { display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid var(--ink); }
 .verdict > div { margin-top: 14px; padding: 2px 12px 0 14px; border-left: 4px solid var(--exit); }
-.verdict > div[data-state='sold'] { border-left-color: var(--oxide); }
+.crash[data-kept='sold'] .kept, .crash[data-bare='sold'] .bare { border-left-color: var(--oxide); }
+.verdict .digits b { transition: none; } /* they change while somebody draws */
 .verdict dt { font-size: 0.9375rem; line-height: 1.25; }
 .verdict dd { font: 400 clamp(2.375rem, 4.3vw, 5.25rem)/1 var(--tall); }
 .verdict small { display: block; margin-top: 4px; font: 400 0.9375rem/1.35 var(--text); }
@@ -72,6 +73,9 @@
   .sheet .lost { line-height: 17px; translate: 18px -42px; }
   .sheet .lost[data-side='left'] { translate: calc(-100% - 16px) -42px; }
   .sheet .lost span { display: block; }
+}
+@container sheet (max-width: 379px) {
+  .sheet .hint { font-size: 1rem; }
 }
 @media (max-width: 900px) {
   .crash { display: block; padding: 64px 0 68px; }
