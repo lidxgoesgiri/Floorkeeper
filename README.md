@@ -2,7 +2,7 @@
 
 Floorkeeper keeps a floor under money that sits in a coin, with one risk setting: how big a fall between two checks it must survive. It is a plugin with two strategies for the open-source [BYTEX trading engine](https://github.com/BYTEX-TRADE/bytex).
 
-- **The loan stays open.** You hold a coin and borrow dollars against it. If the coin falls far enough, the lender sells it at the bottom. Every four hours Floorkeeper measures how far the loan is from that point and holds just enough of a short position in the perpetual contract that a fall of the chosen size would still leave the loan open.
+- **The loan stays open.** You hold a coin and borrow dollars against it. If the coin falls far enough, the lender sells it. Every four hours Floorkeeper measures how far the loan is from that point and holds just enough of a short position in the perpetual contract that a fall of the chosen size would still leave the loan open.
 - **The wages get paid.** Your team keeps its money in a coin and pays wages in dollars every month. Once a day Floorkeeper holds just enough dollars that a fall of the chosen size would still leave the money for every wage to come.
 
 Everything runs as a backtest; nothing here trades real money.
