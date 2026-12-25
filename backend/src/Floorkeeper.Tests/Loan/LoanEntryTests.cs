@@ -8,6 +8,9 @@ namespace Floorkeeper.Tests.Loan;
 
 public sealed class LoanEntryTests
 {
+    /// <summary>Your own money at the start of every loan.</summary>
+    private const decimal _own = 10_000m;
+
     /// <summary>The config states the interest as an amount, so nothing but this ties it to 6% a year on the opening debt.</summary>
     [Fact]
     public void Interest_matches_openings()
@@ -51,34 +54,55 @@ public sealed class LoanEntryTests
     {
         string[] group = Rows($"{table}-summary", $"BTC,{setting},").Single();
         string[][] loans = Bitcoin(table, setting);
-        string drawdown = loans.Select(Drawdown).Order().ElementAt(loans.Length / 2).ToString("0.0", CultureInfo.InvariantCulture);
+        decimal[] drawdowns = [.. loans.Select(Drawdown).Order()];
 
         Assert.Equal(["71", "0"], [group[2], group[4]]);
-        Assert.Contains($"| {what} | {group[3]} | {group[5]} | {group[6]} | {group[7]} | {drawdown}% |", File.ReadLines($"{Folder()}/README.md"));
+        Assert.Contains(
+            string.Create(
+                CultureInfo.InvariantCulture,
+                $"| {what} | {group[3]} | {group[5]} | {group[6]} | {group[7]} | {loans.Min(Money) / _own:0.00} | {drawdowns[loans.Length / 2]:0.0}% ({drawdowns[^1]:0.0}%) |"),
+            File.ReadLines($"{Folder()}/README.md"));
     }
 
-    /// <summary>What no summary holds: in how many loans one way left more money than another.</summary>
+    /// <summary>What no summary holds: in how many loans one way left more money than another, and who the guard is for.</summary>
     [Fact]
     public void README_counts_the_bitcoin_loans()
     {
-        (decimal With, decimal Without, decimal NoLoan, bool Sold)[] loans =
-        [
-            .. Bitcoin("loans", "guard").Zip(Bitcoin("loans", "none"), Bitcoin("no-loan", "none")).Select(loan =>
-            {
-                Assert.Equal((loan.First[1], loan.First[1]), (loan.Second[1], loan.Third[1]));
-                return (Money(loan.First), Money(loan.Second), Money(loan.Third), loan.Second[3].Length > 0);
-            }),
-        ];
-        (decimal With, decimal Without, decimal NoLoan, bool Sold)[] sold = [.. loans.Where(loan => loan.Sold)], kept = [.. loans.Where(loan => !loan.Sold)];
+        (string[] With, string[] Without, string[] NoLoan)[] loans = [.. Bitcoin("loans", "guard").Zip(Bitcoin("loans", "none"), Bitcoin("no-loan", "none"))];
+        Assert.All(loans, loan => Assert.Equal((loan.With[1], loan.With[1]), (loan.Without[1], loan.NoLoan[1])));
+        // Without a loan the money is all in the coin, so it grows as the price does, less the fees.
+        ILookup<bool, (string[] With, string[] Without, string[] NoLoan)> rose = loans.ToLookup(loan => Money(loan.NoLoan) >= 1.5m * _own);
+        ILookup<bool, (string[] With, string[] Without, string[] NoLoan)> sold = loans.ToLookup(loan => loan.Without[3].Length > 0);
+        int Guarded(bool didRise) => rose[didRise].Count(loan => Money(loan.With) > Money(loan.NoLoan));
+        int Saved(bool wasSold) => sold[wasSold].Count(loan => Money(loan.With) > Money(loan.Without));
         string text = File.ReadAllText($"{Folder()}/README.md");
 
+        Assert.Equal(0, Guarded(false));
         Assert.Contains(
-            $"Of the {sold.Length} loans that the lender sold, the guard left more money in {sold.Count(loan => loan.With > loan.Without)}. Of the other {kept.Length} it left more in {kept.Count(loan => loan.With > loan.Without)}.",
+            $"For {rose[true].Count()} of the {loans.Length} loans below it did, and in {Guarded(true)} of those the guarded loan left more than selling half of the coin. In the other {rose[false].Count()}, selling half left more every time.",
             text,
             StringComparison.Ordinal);
         Assert.Contains(
-            $"Selling half of the coin left more than the guarded loan in {loans.Count(loan => loan.NoLoan > loan.With)} of the {loans.Length}, and in {sold.Count(loan => loan.NoLoan > loan.With)} of those {sold.Length}.",
+            $"Of the {sold[true].Count()} loans that the lender sold, the guard left more money in {Saved(true)}. Of the other {sold[false].Count()} it left more in {Saved(false)}.",
             text,
+            StringComparison.Ordinal);
+        Assert.All(loans, loan => Assert.True(Drawdown(loan.NoLoan) < Drawdown(loan.With), loan.With[1]));
+        Assert.Contains(
+            $"Selling half of the coin left more than the guarded loan in {sold[true].Count(loan => Money(loan.NoLoan) > Money(loan.With))} of those {sold[true].Count()}, and had the smaller drawdown in all {loans.Length}.",
+            text,
+            StringComparison.Ordinal);
+    }
+
+    /// <summary>A guard set from the prices up to 2022, on the loans opened after them.</summary>
+    [Fact]
+    public void README_says_how_a_guard_set_from_older_prices_did()
+    {
+        string[] with = Rows("btc-worst-drop-40-summary", "BTC since 2023,guard,").Single(), without = Rows("btc-worst-drop-40-summary", "BTC since 2023,none,").Single();
+
+        Assert.Equal("0", with[3]);
+        Assert.Contains(
+            $"a guard set for 40% instead of 50% keeps all {with[2]} loans opened since 2023 from being sold, against {without[3]} sold without it.",
+            File.ReadAllText($"{Folder()}/README.md"),
             StringComparison.Ordinal);
     }
 

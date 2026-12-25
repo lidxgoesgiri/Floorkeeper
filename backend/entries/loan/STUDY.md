@@ -25,6 +25,7 @@ A tenth of the loans ended at or below the worst tenth. The last column is the s
 | Group | Setting | Liquidated | Below zero | Mean | Median | Worst tenth | File |
 |---|---|---|---|---|---|---|---|
 | BTC | set for a fall of 40% | 25 → 0 | 0 → 0 | 2.38 → 2.41 | 1.67 → 1.31 | 0.23 → 0.41 | `tables/btc-worst-drop-40-summary.csv` |
+| BTC since 2023 | set for a fall of 40% | 8 → 0 | 0 → 0 | 2.04 → 1.92 | 2.20 → 1.71 | 0.25 → 0.55 | `tables/btc-worst-drop-40-summary.csv` |
 | BTC | set for a fall of 60% | 25 → 0 | 0 → 0 | 2.38 → 1.96 | 1.67 → 1.44 | 0.23 → 0.51 | `tables/btc-worst-drop-60-summary.csv` |
 | BTC | leverage of 5 | 25 → 0 | 0 → 0 | 2.38 → 2.26 | 1.67 → 1.37 | 0.23 → 0.46 | `tables/btc-leverage-5-summary.csv` |
 | SOL | no limit on funding | 45 → 14 | 0 → 2 | 10.45 → 8.61 | 0.24 → 0.55 | 0.15 → 0.05 | `tables/sol-no-funding-limit-summary.csv` |
@@ -85,10 +86,13 @@ done
 | Bitcoin 2020, no loan | 28,980.84 USDT | `tables/no-loan.csv` | `BTC 2020-12 none ending_balance` |
 | Its maximum drawdown | 54.80% | `tables/no-loan.csv` | `BTC 2020-12 none max_drawdown_percent` |
 
+The guarded Solana loan had sold almost half of its coin on 9 November 2022, because the short cost too much. Seven weeks later it was down to 1,296 USDT, less than the 2,057 left without the guard.
+
 ## How the settings were chosen
 
 - **On these same prices.** A first model of the loans, with the same coins and years, compared falls of 30%, 40% and 50%, a safety line of 1.02, 1.10, 1.20 and 1.35 floors, and one check a day with one every four hours. A fall of 50%, a line of 1.10 and four hours left the fewest loans liquidated. So none of these tables is a test on prices that the settings had not seen.
-- **50%** is also the first round number above the deepest fall in four hours that BTC, ETH, BNB and SOL had seen on the spot market by the end of 2022: 46%, Solana on 19 May 2021. Their perpetual contracts fell by up to 53%. Bitcoin alone fell by 35%, so 40% would do for it. The `data` command prints these falls.
+- **50%** is also the first round number above the deepest fall in four hours that BTC, ETH, BNB and SOL had seen on the spot market by the end of 2022: 46%, Solana on 19 May 2021. Their perpetual contracts fell by up to 53%. The `data` command prints these falls.
+- **40%** is what the same step gives for Bitcoin alone: by the end of 2022 it had fallen by 35% on the spot market and by 38% in the contract. The row "BTC since 2023" above is that guard on the 36 loans opened later. Only the fall comes from the older prices. The line of 1.10 and the four hours stayed as they were, and the later prices had been seen by the time these loans were counted.
 - **The four coins** were grouped after October 2025. By the end of 2022 XRP, ADA, LTC and AVAX would have passed the same test, and all four failed later. The claim of this entry is Bitcoin; the other nine coins show where it breaks.
 - **The limit on funding** came after Solana loans in the table had been liquidated. Without it that happens to 14 of the 63 guarded ones, all opened before 2023. In the first model limits of 0.3%, 0.5% and 1% a day left equally few loans liquidated.
 - **The bands** of 1% and 9% were not compared with others.

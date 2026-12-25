@@ -34,6 +34,10 @@ public sealed class PayrollGuardConfigTests
         Assert.StartsWith($"PayrollGuard: '{setting}'", error.Message, StringComparison.Ordinal);
     }
 
+    /// <summary>After a restart the Engine hands a position that only the venue remembers to the strategy that claims its market.</summary>
+    [Fact]
+    public void It_claims_the_coin() => Assert.Equal([_default.Bars.MarketKey], new PayrollGuard(_default).ExternalOrderClaims);
+
     [Fact]
     public void Settings_on_the_edge_of_their_range_are_accepted()
     {

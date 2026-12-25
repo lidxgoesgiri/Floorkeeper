@@ -94,15 +94,15 @@ If the coin then falls by 50%, the coin and the cash are together worth 1.02 tim
 
 One example can be picked to look good. So the treasury of `backtest.json` is also opened in every month from February 2020 to December 2025, for ten coins, without the guard and with it. It starts with 1.25 times the wages of its year, as above, and then again with 1.50 and 2.00 times. *Below zero* counts the treasuries that ran out of money before the last wage was paid. Money left is a share of the 150,000 USDT.
 
-| Group | Treasury | Runs | Below zero | Mean | Median | Worst tenth | Better off percent | File |
+| Group | Setting | Runs | Below zero | Mean | Median | Worst tenth | Better off percent | File |
 |---|---|---|---|---|---|---|---|---|
-| ETH | 1.25 | 71 | 20 → 0 | 1.27 → 0.79 | 0.43 → 0.23 | -0.22 → 0.04 | 33.8 | `tables/payrolls-125-summary.csv` |
-| BTC ETH BNB SOL | 1.25 | 277 | 73 → 0 | 2.61 → 1.61 | 0.38 → 0.23 | -0.22 → 0.03 | 33.2 | `tables/payrolls-125-summary.csv` |
-| other coins | 1.25 | 418 | 155 → 0 | 2.47 → 1.51 | 0.18 → 0.11 | -0.26 → 0.02 | 45.5 | `tables/payrolls-125-summary.csv` |
-| all coins | 1.25 | 695 | 228 → 0 | 2.52 → 1.55 | 0.26 → 0.15 | -0.24 → 0.02 | 40.6 | `tables/payrolls-125-summary.csv` |
-| all coins since 2023 | 1.25 | 360 | 99 → 0 | 0.53 → 0.38 | 0.28 → 0.18 | -0.17 → 0.03 | 38.6 | `tables/payrolls-125-summary.csv` |
-| all coins | 1.50 | 695 | 152 → 0 | 2.80 → 2.31 | 0.40 → 0.31 | -0.14 → 0.03 | 34.1 | `tables/payrolls-150-summary.csv` |
-| all coins | 2.00 | 695 | 66 → 0 | 3.14 → 2.99 | 0.58 → 0.53 | 0.00 → 0.04 | 19.9 | `tables/payrolls-200-summary.csv` |
+| ETH | 1.25 times the wages | 71 | 20 → 0 | 1.27 → 0.79 | 0.43 → 0.23 | -0.22 → 0.04 | 33.8 | `tables/payrolls-125-summary.csv` |
+| BTC ETH BNB SOL | 1.25 times the wages | 277 | 73 → 0 | 2.61 → 1.61 | 0.38 → 0.23 | -0.22 → 0.03 | 33.2 | `tables/payrolls-125-summary.csv` |
+| other coins | 1.25 times the wages | 418 | 155 → 0 | 2.47 → 1.51 | 0.18 → 0.11 | -0.26 → 0.02 | 45.5 | `tables/payrolls-125-summary.csv` |
+| all coins | 1.25 times the wages | 695 | 228 → 0 | 2.52 → 1.55 | 0.26 → 0.15 | -0.24 → 0.02 | 40.6 | `tables/payrolls-125-summary.csv` |
+| all coins since 2023 | 1.25 times the wages | 360 | 99 → 0 | 0.53 → 0.38 | 0.28 → 0.18 | -0.17 → 0.03 | 38.6 | `tables/payrolls-125-summary.csv` |
+| all coins | 1.50 times the wages | 695 | 152 → 0 | 2.80 → 2.31 | 0.40 → 0.31 | -0.14 → 0.03 | 34.1 | `tables/payrolls-150-summary.csv` |
+| all coins | 2.00 times the wages | 695 | 66 → 0 | 3.14 → 2.99 | 0.58 → 0.53 | 0.00 → 0.04 | 19.9 | `tables/payrolls-200-summary.csv` |
 
 A tenth of the treasuries end at or below the worst tenth. The last column is the share of treasuries that the guard left with more money. Every run is a row of `tables/payrolls-125.csv`, `tables/payrolls-150.csv` or `tables/payrolls-200.csv`.
 
@@ -110,12 +110,12 @@ A tenth of the treasuries end at or below the worst tenth. The last column is th
 
 **Is it the setting?** The same 71 Ether treasuries, with the guard set for other falls than 50%:
 
-| Group | Fall | Below zero | Mean | Median | Worst tenth | File |
+| Group | Setting | Below zero | Mean | Median | Worst tenth | File |
 |---|---|---|---|---|---|---|
-| ETH | 40% | 20 → 2 | 1.27 → 0.89 | 0.43 → 0.17 | -0.22 → 0.02 | `tables/eth-worst-drop-40-summary.csv` |
-| ETH | 50% | 20 → 0 | 1.27 → 0.79 | 0.43 → 0.23 | -0.22 → 0.04 | `tables/payrolls-125-summary.csv` |
-| ETH | 60% | 20 → 0 | 1.27 → 0.71 | 0.43 → 0.21 | -0.22 → 0.06 | `tables/eth-worst-drop-60-summary.csv` |
-| ETH | 100% | 20 → 0 | 1.27 → 0.46 | 0.43 → 0.24 | -0.22 → 0.10 | `tables/eth-worst-drop-100-summary.csv` |
+| ETH | set for a fall of 40% | 20 → 2 | 1.27 → 0.89 | 0.43 → 0.17 | -0.22 → 0.02 | `tables/eth-worst-drop-40-summary.csv` |
+| ETH | set for a fall of 50% | 20 → 0 | 1.27 → 0.79 | 0.43 → 0.23 | -0.22 → 0.04 | `tables/payrolls-125-summary.csv` |
+| ETH | set for a fall of 60% | 20 → 0 | 1.27 → 0.71 | 0.43 → 0.21 | -0.22 → 0.06 | `tables/eth-worst-drop-60-summary.csv` |
+| ETH | set for a fall of 100% | 20 → 0 | 1.27 → 0.46 | 0.43 → 0.24 | -0.22 → 0.10 | `tables/eth-worst-drop-100-summary.csv` |
 
 Set for 40%, the treasuries opened in February and March 2020 ran out of money. Set for 100%, it is the simplest plan there is: hold every wage in dollars from the first day. That plan left more in the worst tenth and as much in the middle. The guard at 50% left more in 32 of the 71, and most of its higher average comes from treasuries opened in 2020, before ether rose. For those opened since 2023 the averages are 0.25 and 0.23.
 
