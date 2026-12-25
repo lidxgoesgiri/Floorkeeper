@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using Floorkeeper.Strategies.Loan;
 using Floorkeeper.Tests.Entry;
-using Floorkeeper.Tool.Runs;
+using static Floorkeeper.Tests.Entry.RunRows;
 
 namespace Floorkeeper.Tests.Loan;
 
@@ -64,9 +64,9 @@ public sealed class LoanEntryTests
         Median("Median when it fell ({0} loans)", growth => growth < 1m);
         Median("Median of all {0}", _ => true);
         Row("Mean", way => Text(way.Average(Growth)));
-        Row("The worst tenth left at most", way => Text(way.Select(Growth).Order().ElementAt((way.Length - 1) / 10)));
+        Row("The worst tenth left at most", way => Text(WorstTenth([.. way.Select(Growth)])));
         Row("The worst loan left", way => Text(way.Min(Growth)));
-        Row("Maximum drawdown, median (deepest)", way => string.Create(CultureInfo.InvariantCulture, $"{Middle(way.Select(Drawdown)):0.0}% ({way.Max(Drawdown):0.0}%)"));
+        Row("Maximum drawdown, median (deepest)", Drawdowns);
     }
 
     /// <summary>What the medians do not say: in how many loans one way left more money than another.</summary>
@@ -132,18 +132,8 @@ public sealed class LoanEntryTests
     /// <summary>What was left of your own money, as a multiple of it.</summary>
     private static decimal Growth(string[] row) => Money(row) / _own;
 
-    private static decimal Middle(IEnumerable<decimal> values) => values.Order().ToArray() is { Length: var count } sorted && count % 2 == 1
-        ? sorted[count / 2]
-        : throw new InvalidOperationException("Two values are in the middle.");
-
-    private static string Text(decimal value) => value.ToString("0.00", CultureInfo.InvariantCulture);
-
     private static IEnumerable<string[]> Rows(string table, string start) =>
         File.ReadLines($"{Folder()}/tables/{table}.csv").Where(row => row.StartsWith(start, StringComparison.Ordinal)).Select(row => row.Split(','));
-
-    private static decimal Money(string[] row) => Number(row[Array.IndexOf(RunTable.Header.Split(','), "ending_balance")]);
-
-    private static decimal Drawdown(string[] row) => Number(row[Array.IndexOf(RunTable.Header.Split(','), "max_drawdown_percent")]);
 
     private static string Outcome(string run)
     {
@@ -162,6 +152,4 @@ public sealed class LoanEntryTests
 
     /// <summary>The folder of the entry: the one with these tables.</summary>
     private static string Folder() => Directory.GetParent(Directory.GetFiles(EntryFiles.Root, "loans.csv", SearchOption.AllDirectories).Single())!.Parent!.FullName;
-
-    private static decimal Number(string text) => decimal.Parse(text, CultureInfo.InvariantCulture);
 }

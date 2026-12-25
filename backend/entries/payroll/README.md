@@ -1,15 +1,48 @@
 # Floorkeeper: keep a crypto treasury able to pay its wages
 
-Your team keeps its money in ether and pays wages in dollars on the first of every month. If ether falls far enough, the money is gone before the year is over. This strategy looks at the treasury once a day. It holds just enough dollars that the coin could fall by half before the next look and every wage still to come could be paid.
+Your team keeps its money in ether and pays wages in dollars on the first of every month. If ether falls far enough, the money is gone before the year is over. This strategy checks the treasury once a day. It holds just enough dollars that ether could fall by half before the next check and every wage still to come could be paid. When ether rises again, it buys some back.
 
-One year of real prices, with 150,000 USDT and twelve wages of 10,000 USDT:
+**Who it is for:** a team that stays in ether because it expects a rise of half or more in a year, and must not miss a wage if ether falls instead. Without such a rise, turning all the wages into dollars on the first day left more in 35 of the 41 treasuries below.
 
-| Ether treasury, opened on 1 October 2025 | Without the guard | With the guard |
-|---|---|---|
-| Wages paid in full | 8 of 12 | 12 of 12 |
-| After the twelfth payday | 33,737 USDT short | 13,242 USDT left |
+![150,000 USDT in ether from October 2025 to September 2026, and the wages still to pay. Without the guard it is worth less than those wages from 14 November 2025 and empty on 1 July 2026. With the guard it covers them on every day.](chart.svg)
 
-Ether cost 4,150 USDT on the first day and 2,685 USDT on the last. Without the guard the team keeps everything in ether and sells enough for the next wage two days before it is due. The run with the guard is `backtest.json`, the other one is in `compare/`. [Further down](#a-treasury-opened-in-every-month) the same treasury is opened in every month since 2020, for ten coins, and you can see what the protection costs when the coin rises.
+Without the guard the treasury of the picture paid 8 of 12 wages in full, with it 12 of 12. It is the last row of this table, which has one treasury for every year since 2020. Each starts with 150,000 USDT in ether and has to pay twelve wages of 10,000 USDT. The table shows what is left after the last one and, in brackets, the maximum drawdown, which is the deepest fall from a peak. *Ether* is what one dollar in it came to in the same year.
+
+| Opened | Ether | Without the guard | With the guard | All wages in dollars on the first day |
+|---|---|---|---|---|
+| 1 October 2020 | 8.24 | 936,411 (61%) | 626,752 (62%) | 229,039 (57%) |
+| 1 October 2021 | 0.44 | 7,851 short (103%) | 3,220 (98%) | 13,573 (92%) |
+| 1 October 2022 | 1.25 | 63,923 (65%) | 37,259 (77%) | 36,289 (77%) |
+| 1 October 2023 | 1.54 | 116,076 (61%) | 69,737 (67%) | 44,052 (71%) |
+| 1 October 2024 | 1.57 | 56,470 (76%) | 46,434 (71%) | 45,485 (70%) |
+| 1 October 2025 | 0.65 | 33,737 short (120%) | 13,242 (92%) | 21,051 (86%) |
+
+Without the guard, ether is sold only for the next wage, two days before it is due. A wage counts as a loss in the drawdown: if ether never moved, it would be 80%.
+
+The last column is the simplest plan there is. It paid every wage too, and it left more than the guard in both years in which ether fell. The guard has a price of its own:
+
+- **Dollars do not rise with ether.** In the first row that cost a third of the money.
+- **It sells after a fall and buys back after a rise.** In the second row that left 3,220 USDT, a third of one wage.
+
+October is one month of twelve, so the same treasury is also opened in every month from February 2020 to December 2025. They overlap: one crash counts in up to twelve of them. This table shows what was left as a share of the 150,000 USDT. Below zero is what was missing.
+
+| 71 ether treasuries | Without the guard | With the guard | All wages in dollars on the first day |
+|---|---|---|---|
+| Ran out of money before the last wage | 20 | 0 | 0 |
+| Median when ether rose by half or more (30 treasuries) | 0.85 | 0.51 | 0.38 |
+| Median when it rose by less (11 treasuries) | 0.46 | 0.25 | 0.24 |
+| Median when it fell (30 treasuries) | -0.05 | 0.06 | 0.12 |
+| Median of all 71 | 0.43 | 0.23 | 0.24 |
+| Mean | 1.27 | 0.79 | 0.46 |
+| The worst tenth left at most | -0.22 | 0.04 | 0.10 |
+| The worst treasury left | -0.32 | 0.02 | 0.06 |
+| Maximum drawdown, median (deepest) | 75.4% (132.1%) | 82.7% (98.4%) | 77.5% (93.7%) |
+
+When ether rose by half or more, the guard left more than the dollars in 26 of 30 treasuries, and less than no guard in all 30. When it fell, the guard left more than no guard in 22 of 30, and less than the dollars in all 30. Nearly all of its higher mean comes from the 11 treasuries opened in 2020; for those opened since 2023 the means are 0.25 and 0.23.
+
+The settings were [chosen on these same prices](STUDY.md#how-the-settings-were-chosen), so this is not a test on unseen ones. The nearest thing to one: up to the end of 2022 ether fell by at most 45% from one daily check to the next, and 50% is the first round number above that. With it all 36 treasuries opened since 2023 paid every wage, and without a guard 10 of them ran out of money. It also left 23 of the 36 with less than no guard did. In those later years ether never fell by more than 15% between two checks, so they did not test the 50% itself.
+
+On [ten coins](STUDY.md) the guard paid every wage in all 695 treasuries. Without it 228 of them ran out of money. All ten coins still trade today. When a coin dies in a day, only the cash is left, and the guard fails: a first model also had LUNA and FTT, and it lost treasuries in both.
 
 ## Run it
 
@@ -26,9 +59,9 @@ dotnet run --project src/Bytex.Cli -- --plugins ./plugins/floorkeeper-payroll ba
 dotnet run --project examples/community/lidxgoesgiri-floorkeeper-payroll/Floorkeeper.Tool -- verify --expected examples/community/lidxgoesgiri-floorkeeper-payroll/result.json --actual ./reports/floorkeeper-payroll-eth/result.json
 ```
 
-The last command prints `match`, or names the first order, fill, payment or balance that differs. If step 3 stops with `No venue behaviour called 'floorkeeper.monthlyCharge'`, step 2 has not been run. After a step 3 that stopped, `verify` reads the report of an earlier run, if there is one. `--plugins` wants the folder of one entry: with two of them in `./plugins`, the Engine finds the module twice and stops.
+The last command prints `match`, or names the first order, fill, payment or balance that differs.
 
-The results come from Engine commit `0cc833dadc17d5e616a2109f1c7f184541184ab8`, release 1.0.1. If the Engine has changed since, `git restore --source 0cc833dadc17d5e616a2109f1c7f184541184ab8 -- src` brings that version back.
+If the Engine has changed since release 1.0.1, `git restore --source 0cc833dadc17d5e616a2109f1c7f184541184ab8 -- src` brings back the version of these results.
 
 ## What to check
 
@@ -38,30 +71,22 @@ The results come from Engine commit `0cc833dadc17d5e616a2109f1c7f184541184ab8`, 
 | What a payday takes | -10,000 USDT | `result.json` | `moduleCharges[0].amount` |
 | Paydays | 12 | `result.json` | `moduleCharges` |
 | Money left after the last one, everything sold | 13,242.15 USDT | `result.json` | `currencies[0].endingBalance` |
-| Maximum drawdown, with the wages counted as a loss | 91.61% | `result.json` | `currencies[0].maxDrawdownPercent` |
+| Maximum drawdown | 91.61% | `result.json` | `currencies[0].maxDrawdownPercent` |
 | Orders | 20 | `result.json` | `totalOrders` |
-| Fills | 20 | `result.json` | `fills` |
 | Trading fees | 295.65 USDT | `result.json` | `currencies[0].totalCommissions` |
-| Price of the first order | 4,150.41 USDT | `result.json` | `orders[0].avgPx` |
-| Price of the last order | 2,685.26 USDT | `result.json` | `orders[19].avgPx` |
 | The same treasury without the guard | -33,737.45 USDT | `compare/eth-no-guard/result.json` | `currencies[0].endingBalance` |
 | Its maximum drawdown | 119.70% | `compare/eth-no-guard/result.json` | `currencies[0].maxDrawdownPercent` |
+| All wages in dollars on the first day | 21,051.21 USDT | `tables/eth-worst-drop-100.csv` | `ETH 2025-10 guard ending_balance` |
 
-The run without the guard uses the same prices. In a shell such as bash:
-
-```sh
-entry=examples/community/lidxgoesgiri-floorkeeper-payroll
-dotnet run --project src/Bytex.Cli -- --plugins ./plugins/floorkeeper-payroll backtest --config $entry/compare/eth-no-guard/backtest.json --output ./reports
-dotnet run --project $entry/Floorkeeper.Tool -- verify --expected $entry/compare/eth-no-guard/result.json --actual ./reports/floorkeeper-payroll-eth-no-guard/result.json
-```
+The run without the guard and the other five years are in [STUDY.md](STUDY.md#the-other-octobers), with their commands.
 
 ## The strategy
 
 **The idea** is portfolio insurance: in 1987 Black and Jones described how to hold a multiple of the cushion above a floor, so that the floor survives a fall of a given size. Here the floor is the wages still to pay, and it gets lower with every payday.
 
-**Market and candles.** The spot market of one coin at Binance, in candles of one hour. It holds the coin and dollars, nothing else. A run opens on the first of a month and ends on the twelfth payday.
+**Market and candles.** The spot market of one coin at Binance, in candles of one hour, on a cash account. It holds the coin and dollars and never borrows.
 
-**Entry.** In the first hour it buys coin with 99% of the money. That stands for a treasury that is in the coin already.
+**Entry and exit.** In the first hour it buys coin with 99% of the money, which stands for a treasury that is in the coin already. An account that holds coin at the start is taken as it is. After the twelfth payday the strategy does nothing more, and the backtest sells what is left. After a restart it reads the coin and the dollars from the account, and the month it began in from what it saved through the Engine. If that is lost, it buys nothing and counts its twelve months from that day, so it keeps cash for more wages than are left.
 
 **Position size.** In the second hour, and after that in the first hour of every day (UTC), it sizes its cash from the last close:
 
@@ -71,7 +96,7 @@ needed  = (1.02 - cushion x (1 - 0.50)) / 0.50 x wages left   not below 0 and no
                                                               in the two days before a payday at least 1.02 wages
 ```
 
-If the coin then falls by 50%, the coin and the cash are together worth 1.02 times the wages left. With a cushion of 2.04 or more it holds no cash beyond the next wage. It ignores a gap of less than 1% of the wages left, unless the next payday is within two days or the cash is below zero. In those two days it buys no coin back. The log shows the numbers behind every order: `check 2025-10-01T02:00Z coin 35.7965 cash 1281.28 wages left 120000 cushion 1.2525 cash needed 94498.35: sell 22.3919 coin, buy 0 coin`.
+If the coin then falls by 50%, the coin and the cash are together worth 1.02 times the wages left. With a cushion of 2.04 or more it holds no cash beyond the next wage.
 
 **Risk rules,** each with an order that shows it:
 
@@ -80,71 +105,24 @@ If the coin then falls by 50%, the coin and the cash are together worth 1.02 tim
 | Buy the coin | 2025-10-01 01:00 | `result.json` | `orders[0]` |
 | Sell what the first check finds too much | 2025-10-01 02:00 | `result.json` | `orders[1]` |
 | The coin fell and the cash is more than 1% of the wages left too small: sell coin | 2025-10-11 00:00 | `result.json` | `orders[2]` |
-| A payday is within two days: close a smaller gap as well | 2025-10-31 00:00 | `result.json` | `orders[3]` |
+| A payday is within two days: close a smaller gap as well, and buy nothing | 2025-10-31 00:00 | `result.json` | `orders[3]` |
 | The coin rose and the cash is more than 10% of the wages left too large: buy coin back | 2026-08-01 00:00 | `result.json` | `orders[13]` |
 | A payday is within two days and there are less than 1.02 wages in cash: sell coin for them | 2026-09-29 00:00 | `result.json` | `orders[18]` |
 | Without the guard: sell coin for the next wage two days before it is due, and what is missing on the next day | 2025-10-30 00:00 | `compare/eth-no-guard/result.json` | `orders[1]` |
 | Without the guard: the last coin is sold | 2026-06-29 00:00 | `compare/eth-no-guard/result.json` | `orders[14]` |
 
-**Exit.** The run sells what is left after the twelfth payday.
+The settings are in the `payload` of `backtest.json`. The wages stand in two places: `wage` and `months` tell the strategy what to save for, `amount` and `months` of the venue module are what is taken. Change both.
 
-**Settings.** The strategy takes its own from the `payload` in `backtest.json`. The wages stand in two places: `wage` and `months` tell the strategy what to save for, `amount` and `months` of the venue module are what is taken. Change both. After a change of the coin, `start` or `end`, run step 1 again with `--record`, which adds the checksums of the new files. A longer run without that step goes on after the last price, and does not say so.
+## Assumptions and limits
 
-## A treasury opened in every month
-
-One example can be picked to look good. So the treasury of `backtest.json` is also opened in every month from February 2020 to December 2025, for ten coins, without the guard and with it. It starts with 1.25 times the wages of its year, as above, and then again with 1.50 and 2.00 times. *Below zero* counts the treasuries that ran out of money before the last wage was paid. Money left is a share of the 150,000 USDT.
-
-| Group | Setting | Runs | Below zero | Mean | Median | Worst tenth | Better off percent | File |
-|---|---|---|---|---|---|---|---|---|
-| ETH | 1.25 times the wages | 71 | 20 → 0 | 1.27 → 0.79 | 0.43 → 0.23 | -0.22 → 0.04 | 33.8 | `tables/payrolls-125-summary.csv` |
-| BTC ETH BNB SOL | 1.25 times the wages | 277 | 73 → 0 | 2.61 → 1.61 | 0.38 → 0.23 | -0.22 → 0.03 | 33.2 | `tables/payrolls-125-summary.csv` |
-| other coins | 1.25 times the wages | 418 | 155 → 0 | 2.47 → 1.51 | 0.18 → 0.11 | -0.26 → 0.02 | 45.5 | `tables/payrolls-125-summary.csv` |
-| all coins | 1.25 times the wages | 695 | 228 → 0 | 2.52 → 1.55 | 0.26 → 0.15 | -0.24 → 0.02 | 40.6 | `tables/payrolls-125-summary.csv` |
-| all coins since 2023 | 1.25 times the wages | 360 | 99 → 0 | 0.53 → 0.38 | 0.28 → 0.18 | -0.17 → 0.03 | 38.6 | `tables/payrolls-125-summary.csv` |
-| all coins | 1.50 times the wages | 695 | 152 → 0 | 2.80 → 2.31 | 0.40 → 0.31 | -0.14 → 0.03 | 34.1 | `tables/payrolls-150-summary.csv` |
-| all coins | 2.00 times the wages | 695 | 66 → 0 | 3.14 → 2.99 | 0.58 → 0.53 | 0.00 → 0.04 | 19.9 | `tables/payrolls-200-summary.csv` |
-
-A tenth of the treasuries end at or below the worst tenth. The last column is the share of treasuries that the guard left with more money. Every run is a row of `tables/payrolls-125.csv`, `tables/payrolls-150.csv` or `tables/payrolls-200.csv`.
-
-**What it costs.** With the guard every wage was paid, in all 695 treasuries of each size. The guard holds dollars while the coin rises, so the average goes down. With 1.25 times the wages 59% of the treasuries ended with less than they had without it, with 2.00 times 79%.
-
-**Is it the setting?** The same 71 Ether treasuries, with the guard set for other falls than 50%:
-
-| Group | Setting | Below zero | Mean | Median | Worst tenth | File |
-|---|---|---|---|---|---|---|
-| ETH | set for a fall of 40% | 20 → 2 | 1.27 → 0.89 | 0.43 → 0.17 | -0.22 → 0.02 | `tables/eth-worst-drop-40-summary.csv` |
-| ETH | set for a fall of 50% | 20 → 0 | 1.27 → 0.79 | 0.43 → 0.23 | -0.22 → 0.04 | `tables/payrolls-125-summary.csv` |
-| ETH | set for a fall of 60% | 20 → 0 | 1.27 → 0.71 | 0.43 → 0.21 | -0.22 → 0.06 | `tables/eth-worst-drop-60-summary.csv` |
-| ETH | set for a fall of 100% | 20 → 0 | 1.27 → 0.46 | 0.43 → 0.24 | -0.22 → 0.10 | `tables/eth-worst-drop-100-summary.csv` |
-
-Set for 40%, the treasuries opened in February and March 2020 ran out of money. Set for 100%, it is the simplest plan there is: hold every wage in dollars from the first day. That plan left more in the worst tenth and as much in the middle. The guard at 50% left more in 32 of the 71, and most of its higher average comes from treasuries opened in 2020, before ether rose. For those opened since 2023 the averages are 0.25 and 0.23.
-
-These commands repeat the Ether rows of the smallest treasury (82 files, 3 MB). For another fall, add `--set strategy.worstDrop=0.40` to the `table` command; for a larger treasury, `--set strategy.wage=8333.33,charge.amount=8333.33` or `6250` in both places. Then compare with the table of that name.
-
-```sh
-entry=examples/community/lidxgoesgiri-floorkeeper-payroll
-dotnet run --project $entry/Floorkeeper.Tool -- data --config $entry/backtest.json --table --to 2025-12 --symbols ETHUSDT
-dotnet run --project $entry/Floorkeeper.Tool -- table --config $entry/backtest.json --to 2025-12 --symbols ETHUSDT --out ./reports/eth.csv
-dotnet run --project $entry/Floorkeeper.Tool -- verify --expected $entry/tables/payrolls-125.csv --actual ./reports/eth.csv
-```
-
-## Assumptions
-
-- **Wages are due at 00:00 UTC on the first of the month.** The venue module `floorkeeper.monthlyCharge` in this folder takes them, also when the money is gone. A balance below zero is what is missing.
-- **The account is the Engine's margin account, and the strategy is not meant to borrow.** A sale can fill below its price. So it raises 2% more than the next wage, two days ahead, and the check of the next day sells what is still missing.
+- **It has run in backtests, and for a few minutes [on live prices](STUDY.md#on-live-prices) with simulated fills.** It has never traded real money.
+- **Wages are due at 00:00 UTC on the first of the month.** In the backtest the venue module `floorkeeper.monthlyCharge` in this folder takes them, also when the money is gone. On a live venue nobody does. Take each wage out yourself on the last day of the month, after the check at 00:00 UTC. If you take it earlier, the strategy sells coin to raise it once more. If it is still there after the first, it counts as money to spare, and the strategy can buy coin with it.
+- **A sale can fill below its price.** So the strategy raises 2% more than the next wage, two days ahead, and the next check sells what is still missing.
+- **A fall of more than half between two checks can cost wages.** The deepest among the ten coins was 48%, LINK on 13 March 2020. By the formula, a treasury with a cushion of 1.25 could still pay 97% of the wages left after a fall of 60%. A fall that is over by the next check costs nothing: an account without debt is not liquidated.
+- **The guard cannot create money.** With less than 1.02 times the wages it sells all of the coin at the first check. After a deep fall most of the treasury is cash, and a recovery comes too late for the coin that was sold.
 - **Dollars earn nothing** while they wait for a payday, and 1 USDT counts as one dollar.
-- **Fees are 0.1%** and every order is a market order. Price and size steps are those of today for all years.
-- **Fills follow the path of every hourly candle** (`barExecution: ohlcPath`). A sale fills halfway between the close and the low of the hour that has just ended, a purchase halfway between the close and the high. An order takes at most a tenth of the hour's volume (`barVolumeShare: 0.10`).
-
-## Limits
-
-- 50% is the first round number above the deepest fall from one daily check to the next: 48%, LINK on 13 March 2020. Since 2023 the deepest was 27%. So the table does not show a fall beyond 50%. By the formula, a treasury with a cushion of 1.25 could still pay 97% of the wages left after a fall of 60%.
-- Between two checks coins fell further and came back, AVAX by 70% on 10 October 2025. That costs nothing here: an account without debt is not liquidated.
-- The table helped to make the rule. The check in the second hour, the 2% on top of the next wage and the two days before a payday came after treasuries in it had fallen short. There are no unseen prices left to try them on.
-- All ten coins still trade today. Of a coin that dies in a day only the cash remains: in the run above it covers 79% of the wages after the first check.
-- The guard cannot create money. With less than 1.02 times the wages it sells all of the coin at the first check. After a deep fall most of the treasury is cash, and a recovery comes too late for the coin that was sold.
-- Some treasuries grew too large to be sold within a tenth of the last hour's volume: 67, 82 and 107 in the three tables. They count at the last price and are marked `open_at_end`.
+- **Fees are 0.1%** and every order is a market order. Fills follow the path of every hourly candle (`barExecution: ohlcPath`): a sale fills halfway between the close and the low of the hour that has just ended, a purchase halfway between the close and the high. An order takes at most a tenth of the hour's volume (`barVolumeShare: 0.10`).
 
 ## Tests
 
-`dotnet test examples/community/lidxgoesgiri-floorkeeper-payroll/Floorkeeper.Tests` needs no download. The tests cover the formula, the module, the strategy on made-up prices inside the Engine, the tool, and the figures in the tables above.
+`dotnet test examples/community/lidxgoesgiri-floorkeeper-payroll/Floorkeeper.Tests` needs no download. The tests cover the formula, the module, the strategy on made-up prices inside the Engine (also stopped and loaded again at 33 moments of a run), the tool, and the figures in the tables of both pages.
