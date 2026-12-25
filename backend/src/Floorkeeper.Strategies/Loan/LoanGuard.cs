@@ -61,6 +61,7 @@ public sealed class LoanGuard : FloorStrategy<LoanGuardConfig>
         }
     }
 
+    /// <summary>Every update counts as a payment, because the Engine's simulated account books every update as one.</summary>
     protected override void OnFundingRate(FundingRateUpdate update) => _funding.Enqueue(update);
 
     protected override void OnBar(Bar bar)

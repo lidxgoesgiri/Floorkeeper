@@ -1,6 +1,6 @@
 # Floorkeeper: keep a coin-backed loan open through a crash
 
-You hold bitcoin and need half of its value in dollars. You can sell half of the coin, or borrow against all of it. If you borrow and the price falls far enough, the lender sells your coin. This strategy opens such a loan, with the Engine's simulated margin account as the lender, and guards it. Every four hours it sizes a short in the perpetual contract, a futures position that gains when the price falls, so that the loan would still be open if the coin and the contract both halved before the next check.
+You hold bitcoin and need half of its value in dollars. You can sell half of the coin, or borrow against all of it. If you borrow and the price falls far enough, the lender sells your coin. This strategy opens such a loan, with the Engine's simulated margin account as the lender, and guards it. Every four hours it sizes a short in the perpetual contract, a futures position that gains when the price falls. The short is large enough that the loan would still be open if the coin and the contract both halved before the next check.
 
 **Who it is for:** somebody who borrows because they expect the coin to rise by half or more in a year, and wants to lose less if it falls instead. Without such a rise, selling half of the coin left more than this strategy in every Bitcoin loan below.
 
@@ -8,7 +8,7 @@ You hold bitcoin and need half of its value in dollars. You can sell half of the
 
 The blue line is where the lender would sell if only the coin fell. When the contract falls with it, the short gains and the line moves down. The picture is drawn from the two runs in the first row of the table.
 
-One year of real prices for each loan, after fees, funding and 6% interest. Your own half of the coin is worth 10,000 USDT at the start. The table shows what is left of it and, in brackets, the maximum drawdown, which is the deepest fall from a peak:
+One year of real prices for each loan, after fees, funding and 6% interest. Each loan starts with 10,000 USDT of your own and 10,000 USDT borrowed, all of it in the coin; the last column starts with your own 10,000 USDT only. The table shows what is left of your own money and, in brackets, the maximum drawdown, which is the deepest fall from a peak:
 
 | Loan opened | Without the guard | With the guard | No loan, half the coin sold |
 |---|---|---|---|
@@ -31,13 +31,13 @@ Three examples can be picked to look good, so the same Bitcoin loan is also open
 | Median when it fell (29 loans) | 0.25 | 0.61 | 0.70 |
 | Median of all 71 | 1.67 | 1.43 | 1.48 |
 | Mean | 2.38 | 2.27 | 1.82 |
-| One loan in ten left at most | 0.23 | 0.47 | 0.54 |
+| The worst tenth left at most | 0.23 | 0.47 | 0.54 |
 | The worst loan left | 0.02 | 0.24 | 0.30 |
 | Maximum drawdown, median (deepest) | 61.6% (98.1%) | 54.5% (79.8%) | 47.6% (74.4%) |
 
 When bitcoin rose by half or more, the guarded loan left more than selling half of the coin in 34 of 35 loans, and less than the loan without the guard in 33. When it fell, it left more than the loan without the guard in 28 of 29. Selling half left more than the guarded loan in all 36 loans without such a rise, and had the smaller drawdown in all 71.
 
-The settings were [chosen on these same prices](STUDY.md#how-the-settings-were-chosen), so this is not a test on unseen ones. The nearest thing to one: from February 2020 to the end of 2022 bitcoin fell by at most 38% in four hours, and a guard set for 40% instead of 50% keeps all 36 loans opened since 2023 from being sold. Without a guard 8 were sold, 7 of them in the first week of February 2026.
+The settings were [chosen on these same prices](STUDY.md#how-the-settings-were-chosen), so this is not a test on unseen ones. The nearest thing to one: from February 2020 to the end of 2022 bitcoin fell by at most 38% in four hours, and a guard set for 40% instead of 50% keeps all 36 loans opened since 2023 from being sold. Without a guard 8 were sold, 7 of them in the first week of February 2026. That guard also left 25 of the 36 with less money than no guard did.
 
 **This entry is meant for bitcoin.** On other coins the guard can break. Of 687 loans on [ten coins](STUDY.md), 386 were liquidated without the guard and 81 with it, and 75 ended below zero with it instead of 35: the coin no longer covered the loan. The worst, on Ethereum, left a debt of 8,498 USDT. 71 of the 81 went in one hour on 10 October 2025, when six coins fell by 53% to 68% between two checks.
 
@@ -83,7 +83,7 @@ The other runs, with their commands and figures, are in [STUDY.md](STUDY.md#the-
 
 **Market and candles.** The spot market and the perpetual contract of one coin at Binance, in candles of one hour, with the funding rates.
 
-**Entry and exit.** In the first hour it buys coin for twice its money, so half of the coin is borrowed. It never buys coin again. After a restart it knows about the loan from what it saved through the Engine, or else from the coin it still holds; with neither it opens a new one. The backtest closes everything after a year.
+**Entry and exit.** In the first hour it buys coin for twice its money, so half of the coin is borrowed. It never buys coin again. After a restart it knows about the loan from what it saved through the Engine, or else from the coin that the Engine still reports as its position; with neither it opens a new one. The backtest closes everything after a year.
 
 **Position size.** One hour after the purchase, and then at 00:00, 04:00 and every four hours (UTC), it sizes the short from the last close:
 
@@ -123,4 +123,4 @@ Coin is sold only when that is more than 1% of the floor. The settings are in th
 
 ## Tests
 
-`dotnet test examples/community/lidxgoesgiri-floorkeeper-loan/Floorkeeper.Tests` needs no download. The tests cover the formula, the module, the strategy on made-up prices inside the Engine, with a restart after every hour, the tool, and the figures in the tables of both pages.
+`dotnet test examples/community/lidxgoesgiri-floorkeeper-loan/Floorkeeper.Tests` needs no download. The tests cover the formula, the module, the strategy on made-up prices inside the Engine (also stopped and loaded again after every hour of a run), the tool, and the figures in the tables of both pages.

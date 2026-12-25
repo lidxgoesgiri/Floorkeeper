@@ -104,6 +104,7 @@ The guarded Solana loan had sold almost half of its coin on 9 November 2022, bec
 - If the backtest stops with `No venue behaviour called 'floorkeeper.monthlyCharge'`, the plugin has not been built: step 2 of the README.
 - The log shows the numbers behind every order: `check 2025-10-01T02:00Z coin 0.17507 owed 10025.91 cushion 1.6002 short 0 wanted 0.0657: sell 0.066 perp, buy 0 perp, sell 0 coin`.
 - After a restart the strategy does not count the funding that was paid while it was stopped.
+- The strategy takes every position and order in its two markets for its own. Trade nothing else there from the same account.
 - Twelve loans could not be sold in full within a tenth of the last hour's volume. They count at the last price and are marked `open_at_end`.
 - Price and size steps are those of today for all years.
 - After a change of the coin, `start` or `end`, run the `data` command again with `--record`, which adds the checksums of the new files. A longer run without that step goes on after the last price, and does not say so.

@@ -64,7 +64,7 @@ public sealed class LoanEntryTests
         Median("Median when it fell ({0} loans)", growth => growth < 1m);
         Median("Median of all {0}", _ => true);
         Row("Mean", way => Text(way.Average(Growth)));
-        Row("One loan in ten left at most", way => Text(way.Select(Growth).Order().ElementAt((way.Length - 1) / 10)));
+        Row("The worst tenth left at most", way => Text(way.Select(Growth).Order().ElementAt((way.Length - 1) / 10)));
         Row("The worst loan left", way => Text(way.Min(Growth)));
         Row("Maximum drawdown, median (deepest)", way => string.Create(CultureInfo.InvariantCulture, $"{Middle(way.Select(Drawdown)):0.0}% ({way.Max(Drawdown):0.0}%)"));
     }
@@ -92,11 +92,13 @@ public sealed class LoanEntryTests
     {
         ILookup<string, string[]> loans = Rows("btc-worst-drop-40", "BTC,").Where(row => string.CompareOrdinal(row[1], "2023") > 0).ToLookup(row => row[2]);
         string[] sold = [.. loans["none"].Select(row => row[3]).Where(time => time.Length > 0)];
+        int poorer = loans["guard"].Zip(loans["none"]).Count(pair => pair.First[1] == pair.Second[1] && Money(pair.First) < Money(pair.Second));
 
         Assert.All(loans["guard"], row => Assert.Empty(row[3]));
         AssertReadmeSays(
             $"a guard set for 40% instead of 50% keeps all {loans["guard"].Count()} loans opened since 2023 from being sold. "
-            + $"Without a guard {sold.Length} were sold, {sold.Count(time => time.StartsWith("2026-02-0", StringComparison.Ordinal))} of them in the first week of February 2026.");
+            + $"Without a guard {sold.Length} were sold, {sold.Count(time => time.StartsWith("2026-02-0", StringComparison.Ordinal))} of them in the first week of February 2026. "
+            + $"That guard also left {poorer} of the {loans["guard"].Count()} with less money than no guard did.");
     }
 
     /// <summary>The page is about Bitcoin and says in one sentence how the other coins did.</summary>
