@@ -14,7 +14,7 @@ dotnet test
 |---|---|
 | `src/Floorkeeper.Strategies` | the plugin the Engine loads: strategies and the `floorkeeper.monthlyCharge` venue module |
 | `src/Floorkeeper.Tool` | gets the prices a run needs from Binance's public archive, opens the run in every month, and compares results |
-| `src/Floorkeeper.Site` | writes the numbers the page in `frontend/` draws, and the picture in the README of the loan |
+| `src/Floorkeeper.Site` | writes the numbers the page in `frontend/` draws, and the picture in the README of both entries |
 | `src/Floorkeeper.Tests` | tests; those in `Repo/` start the released command line or belong to the page |
 
 ## Run a backtest
@@ -61,7 +61,9 @@ dotnet run --project src/Floorkeeper.Tool -c Release -- verify --expected entrie
 | `payrolls-125` | nothing: the treasury is 1.25 times the wages of its year |
 | `payrolls-150` | `strategy.wage` and `charge.amount` are 8333.33, so it is 1.50 times the wages |
 | `payrolls-200` | `strategy.wage` and `charge.amount` are 6250, so it is 2.00 times the wages |
-| `eth-worst-drop-40`, `-60`, `-100` | `strategy.worstDrop` is 0.40, 0.60 or 1 instead of 0.50; Ether only. With 1 every wage is held in dollars from the first day |
+| `eth-worst-drop-40`, `-60` | `strategy.worstDrop` is 0.40 or 0.60 instead of 0.50; Ether only |
+| `eth-wages-in-dollars` | `strategy.worstDrop` and `strategy.safetyLine` are 1: every wage is held in dollars from the first day, and nothing more; Ether only |
+| `eth-no-wages` | `strategy.wage` and `charge.amount` are 0.01: the same money in ether with next to nothing to pay; Ether only |
 
 ## Numbers of the page
 
@@ -69,11 +71,11 @@ dotnet run --project src/Floorkeeper.Tool -c Release -- verify --expected entrie
 dotnet run --project src/Floorkeeper.Site -c Release -- ../frontend/data
 ```
 
-This writes `loan.json` and `payroll.json` from the committed results and tables of both entries, rounded to what the page shows, and draws `entries/loan/chart.svg` from the first. For the coin prices it reads the archives of the loan, so `data --config entries/loan/backtest.json` has to have run before, once as it is and once with `--table --to 2025-12`.
+This writes `loan.json` and `payroll.json` from the committed results and tables of both entries, rounded to what the page shows, and draws the `chart.svg` of both entries from them. For the coin prices it reads the archives of the loan, so `data --config entries/loan/backtest.json` has to have run before, once as it is and once with `--table --to 2025-12`.
 
 ## Entries
 
-A folder in `entries/`, `loan` or `payroll`, is what one strategy contributes to `examples/community/` in the BYTEX repository: a README, for the loan also a longer `STUDY.md`, the configs, the results and the tables. This puts it into a clone of that repository, together with the source and the tests, and runs there every command of these pages:
+A folder in `entries/`, `loan` or `payroll`, is what one strategy contributes to `examples/community/` in the BYTEX repository: a README with its picture, a longer `STUDY.md`, the configs, the results and the tables. This puts it into a clone of that repository, together with the source and the tests, and runs there every command of these pages:
 
 ```sh
 scripts/export-entry.sh loan ../../bytex

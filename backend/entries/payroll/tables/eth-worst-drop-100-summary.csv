@@ -1,5 +1,0 @@
-group,setting,runs,liquidated,below_zero,mean,median,worst_tenth,better_off_percent
-ETH,guard,71,0,0,0.46,0.24,0.10,36.6
-ETH,none,71,0,20,1.27,0.43,-0.22,63.4
-ETH since 2023,guard,36,0,0,0.23,0.23,0.12,38.9
-ETH since 2023,none,36,0,10,0.32,0.40,-0.09,61.1

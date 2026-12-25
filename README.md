@@ -40,20 +40,22 @@ The numbers are in [`loans-summary.csv`](backend/entries/loan/tables/loans-summa
 
 A team puts 150,000 USDT into ether on 1 October 2025 and pays 10,000 USDT of wages on the first of every month. Over the year ether falls from 4,150 to 2,685 USDT. Without Floorkeeper the team keeps everything in ether and sells enough for the next wage two days before it is due.
 
-| | Without Floorkeeper | With Floorkeeper |
-|---|---|---|
-| Wages paid in full | 8 of 12 | 12 of 12 |
-| After the twelfth payday | 33,737 USDT short | 13,242 USDT left |
+| | Without Floorkeeper | With Floorkeeper | All wages in dollars on the first day |
+|---|---|---|---|
+| Wages paid in full | 8 of 12 | 12 of 12 | 12 of 12 |
+| After the twelfth payday | 33,737 USDT short | 13,242 USDT left | 19,326 USDT left |
+
+The last column is the simplest other plan. When ether falls, it is the better one: Floorkeeper is for a team that wants to stay in ether and still pay every wage.
 
 The same treasury, opened in every month for ten coins: 695 treasuries for each amount of money at the start.
 
-| Money at the start | Ran out before the last wage | Average money left | Median |
+| Money at the start | Ran out before all wages were paid | Average money left | Median |
 |---|---|---|---|
 | 1.25 times the wages of the year | 228 → 0 | 2.52 → 1.55 | 0.26 → 0.15 |
 | 1.50 times the wages of the year | 152 → 0 | 2.80 → 2.31 | 0.40 → 0.31 |
 | 2.00 times the wages of the year | 66 → 0 | 3.14 → 2.99 | 0.58 → 0.53 |
 
-Here too the protection has a price: it holds dollars while the coin rises, so the average goes down. Of the smallest treasuries 59% ended with less than they had without it. The simplest plan, every wage in dollars from the first day, also paid them all: for ether it left 0.46 on average where Floorkeeper left 0.79, and more than Floorkeeper in 39 of 71 treasuries. Every run is a row of a table in [`backend/entries/payroll/tables`](backend/entries/payroll/tables).
+Here too the protection has a price: it holds dollars while the coin rises, so the average goes down. Of the smallest treasuries 59% ended with less than they had without it. All wages in dollars on the first day paid them all too: for ether that left 0.48 on average where Floorkeeper left 0.79, and more than Floorkeeper in 41 of 71 treasuries. Every run is a row of a table in [`backend/entries/payroll/tables`](backend/entries/payroll/tables).
 
 ## Layout
 

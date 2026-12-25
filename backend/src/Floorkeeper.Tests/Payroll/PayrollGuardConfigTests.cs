@@ -11,7 +11,7 @@ public sealed class PayrollGuardConfigTests
     {
         { "wage", _default with { Wage = 0m } },
         { "months", _default with { Months = 0 } },
-        { "openingShare", _default with { OpeningShare = 0m } },
+        { "openingShare", _default with { OpeningShare = -0.01m } },
         { "openingShare", _default with { OpeningShare = 1m } },
         { "worstDrop", _default with { WorstDrop = 0m } },
         { "worstDrop", _default with { WorstDrop = 1.01m } },
@@ -34,9 +34,9 @@ public sealed class PayrollGuardConfigTests
         Assert.StartsWith($"PayrollGuard: '{setting}'", error.Message, StringComparison.Ordinal);
     }
 
-    /// <summary>After a restart the Engine hands a position that only the venue remembers to the strategy that claims its market.</summary>
+    /// <summary>With a claim, an order that somebody has placed by hand would count as its own, and it waits for its own orders before it checks.</summary>
     [Fact]
-    public void It_claims_the_coin() => Assert.Equal([_default.Bars.MarketKey], new PayrollGuard(_default).ExternalOrderClaims);
+    public void It_does_not_claim_the_orders_of_others() => Assert.Empty(new PayrollGuard(_default).ExternalOrderClaims);
 
     [Fact]
     public void Settings_on_the_edge_of_their_range_are_accepted()
