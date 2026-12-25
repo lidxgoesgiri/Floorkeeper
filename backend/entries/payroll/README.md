@@ -90,9 +90,7 @@ The run without the guard and the other five years are in [STUDY.md](STUDY.md#th
 
 **Market and candles.** The spot market of one coin at Binance, in candles of one hour, on a cash account. It holds the coin and dollars, without margin.
 
-**Entry and exit.** In the first hour of the backtest it buys coin with 99% of the money, which stands for a treasury that is in the coin already. The setting for that is `openingShare`. Leave it out on a real account: then the first check takes the coin and the dollars as they are. After the twelfth payday the strategy does nothing more, and the backtest sells what is left.
-
-**After a restart** it reads the coin and the dollars from the account, and the month it began in from what it saved through the Engine. The Engine keeps that only if the config of the node has a `store`. If it is lost, set `months` to the number of wages left before you start again. Otherwise the strategy counts all twelve once more, and in the middle of the year it can sell all of the coin at once.
+**Entry and exit.** In the first hour of the backtest it buys coin with 99% of the money, which stands for a treasury that is in the coin already. The setting for that is `openingShare`; without it the first check takes the coin and the dollars of the account as they are. After the twelfth payday the strategy does nothing more, and the backtest sells what is left. After a restart it reads the coin and the dollars from the account, and the month it began in from what it saved through the Engine.
 
 **Position size.** In the hour after that purchase, or in the first hour if there is none, and then in the first hour of every day (UTC), it sizes its cash from the last close:
 
@@ -121,14 +119,11 @@ The settings are in the `payload` of `backtest.json`. The wages stand in two pla
 
 ## Assumptions and limits
 
-- **It has run in backtests, and for a few minutes [on live prices](STUDY.md#on-live-prices) with simulated fills.** It has never traded real money.
-- **It protects only while it runs.** It leaves no order at the venue. If the program or the prices stop, or the answer to an order gets lost, nothing is sold. On a real account set `reconciliationInterval` in the config of the node, so that the Engine asks the venue again.
-- **It takes all of the coin and all of the USDT in its account for the treasury.** Give it an account of its own.
-- **Wages are due at 00:00 UTC on the first of the month.** In the backtest the venue module `floorkeeper.monthlyCharge` in this folder takes them, also when the money is gone. On a live venue nobody does. Take each wage out yourself on the last day of the month, after the check at 00:00 UTC and its sale. If you take it earlier, the strategy sells coin for up to about twice the wage. If it is still there at 00:00 UTC on the first, the strategy takes it for paid, and can buy coin for about as much.
+- **It has never traded real money.** It has run in backtests, and for a few minutes [on live prices](STUDY.md#on-live-prices) with simulated fills. What to know [before a real account](STUDY.md#before-a-real-account) is in STUDY.md.
+- **It protects only while it runs.** It leaves no order at the venue. If the program or the prices stop, nothing is sold.
+- **Wages are due at 00:00 UTC on the first of the month.** In the backtest the venue module `floorkeeper.monthlyCharge` in this folder takes them, also when the money is gone. On a live venue nobody does: you have to take each wage out yourself.
 - **A sale can fill below its price.** So the strategy raises 2% more than the next wage, two days ahead, and the next check sells what is still missing, unless it is less than the smallest order of the venue.
-- **A sale goes out all at once, at the market and without a lowest price.** In a thin order book it can fill far below the last close.
 - **A venue can refuse a sale, or cancel what its order book cannot take.** Then the strategy checks again with every candle until the sale is done. A refused purchase waits for the next day.
-- **On Gate and Bitget it would sell and never buy back.** The spot clients of the Engine for these two refuse a market purchase that is sized in coin.
 - **A fall of more than half from one check to the next can cost wages.** The deepest among the ten coins was 48%, LINK on 13 March 2020. By the formula, a treasury with a cushion of 1.25 could still pay 97% of the wages left after a fall of 60%. A fall that is over by the next check costs nothing: an account without debt is not liquidated.
 - **The guard cannot create money.** With less than 1.02 times the wages it sells all of the coin at the first check. After a deep fall most of the treasury is cash, and a recovery comes too late for the coin that was sold.
 - **Dollars earn nothing** while they wait for a payday, and 1 USDT counts as one dollar.

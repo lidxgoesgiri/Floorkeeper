@@ -126,9 +126,19 @@ check 2026-12-25T22:08Z coin 61.4423 cash 53519.96 wages left 120000 cushion 1.2
 
 Gate's order book took 33.5577 ETH of the first sale, between 1597.67 and 1598.89 USDT, and the simulated venue cancelled the rest. So the strategy checked again a minute later. That sale was filled in full, between 1597.94 and 1599.06 USDT.
 
-Every 30 seconds, and when it stops, the node saves in the folder of `store` in which month the strategy began and when it last checked. It reads both back when it starts. The run above was stopped and started again, and did not sell a third time. With this config the simulated account itself does not go on after a stop. Delete its folder, `state/sandbox`, and it begins with 95 ETH and no dollars once more. The strategy remembers the check of that day, so its next sale comes at midnight UTC.
+Every 30 seconds, and when it stops, the node saves in the folder of `store` in which month the strategy began and when it last checked. It reads both back when it starts. The run above was stopped and started again, and did not sell a third time. With this config the node does not start a second time while the folder of the simulated account, `state/sandbox`, is there, so delete that one first. The account then begins with 95 ETH and no dollars once more. The strategy remembers the check of that day, and its next sale comes at midnight UTC.
 
-Nobody takes the wages out there. On a real account you have to do it yourself, as the README says under its limits.
+## Before a real account
+
+Nobody has done this yet. The list comes from the source of the Engine, release 1.0.1, and from runs with the simulated account.
+
+- **Use the spot market of Binance.** On Gate and Bitget the strategy would sell and never buy back: the spot clients of the Engine for these two refuse a market purchase that is sized in coin. OKX refuses every order, unless the `payload` says `"useHyphensInClientOrderIds": false`.
+- **Give it an account of its own,** and leave `openingShare` out. It takes all of the coin and all of the USDT there for the treasury.
+- **Start the node again every day shortly before 00:00 UTC,** with a `store` in its config. Only a start reads the account. After that the node hears of changes, and can miss one when the connection breaks. A start also ends two states in which nothing is sold: the strategy waits for an order whose answer got lost, or an error has stopped it while the node runs on (`handler threw` in the log).
+- **Never let the Engine close its position.** Leave `closePositionsOnStop` out of the config, and use neither `flatten` nor `--on-loss-limit flatten`. The Engine books the sale of coin that was there before the start as a short position. To close it, it buys the coin back with the money for the wages, as it did with the simulated account. For the same reason `--max-loss` takes a rise of the coin for a loss.
+- **Take each wage out yourself** on the last day of the month, after the check at 00:00 UTC and its sale. If you take it earlier, the strategy sells coin for up to about twice the wage. If it is still there at 00:00 UTC on the first, the strategy takes it for paid, and can spend it on coin.
+- **Keep the file that says when the year began,** `state/PayrollGuard-001.json` in the folder of `store`. While it is there, leave `months` as it is. If it is lost, set `months` to the number of wages left. Otherwise the strategy counts all twelve once more, and in the middle of the year it can sell all of the coin at once. Delete the file before a new year: after the last payday the strategy does nothing more.
+- **Mind the size of a sale.** It goes out all at once, at the market and without a lowest price, so in a thin order book it can fill far below the last close. A sale larger than the venue takes in one order is refused, and the strategy does not split it.
 
 ## Notes
 
