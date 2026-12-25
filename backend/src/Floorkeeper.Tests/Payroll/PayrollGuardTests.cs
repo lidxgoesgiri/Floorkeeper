@@ -99,14 +99,15 @@ public sealed class PayrollGuardTests
     [Fact]
     public async Task A_restart_changes_nothing()
     {
-        // The 25 hours between two restarts move through the day and through the month, across both paydays.
+        // The 23 hours between two restarts move through the day and through the month, across both paydays. The second restart is after
+        // the fall and before the next check: a strategy that forgot the last check would sell at once.
         using SyntheticMarket market = new();
         await FallOnTheSecondDayAsync(market);
         string config = Config(market, closeAtEnd: false);
         List<string> orders = Orders(await RunAsync(config));
 
         Assert.Equal(4, orders.Count);
-        await Assert.AllAsync(Enumerable.Range(0, 31), async time => Assert.Equal(orders, Orders(await RestartAsync(config, afterHours: 25 * time))));
+        await Assert.AllAsync(Enumerable.Range(0, 33), async time => Assert.Equal(orders, Orders(await RestartAsync(config, afterHours: 23 * time))));
     }
 
     [Fact]

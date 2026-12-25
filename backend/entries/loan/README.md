@@ -2,7 +2,7 @@
 
 You hold bitcoin and need half of its value in dollars. You can sell half of the coin, or borrow against all of it. If you borrow and the price falls far enough, the lender sells your coin. This strategy opens such a loan, with the Engine's margin account as the lender, and guards it. Every four hours it sizes a short in the perpetual contract, so that if the coin and the contract both fell by half before the next check, the loan would still be open.
 
-**Who it is for:** somebody who expects the coin to stand at least half higher in a year. For 35 of the 71 loans below it did, and in 34 of those the guarded loan left more than selling half of the coin. In the other 36, selling half left more every time.
+**Who it is for:** somebody who borrows because they expect the coin to rise by half or more in a year, and wants to lose less if it falls instead. Without such a rise, selling half of the coin left more than this strategy in every Bitcoin loan below.
 
 ![Bitcoin from October 2025 to September 2026. Without the guard the lender sells on 3 February 2026. With the guard the liquidation price moves down with bitcoin and is never reached.](chart.svg)
 
@@ -21,19 +21,25 @@ The lender sold two of the three loans without the guard and none with it. Selli
 - **When the coin rises, the short loses money.** In the last row bitcoin nearly triples, and the short costs most of the difference. The rest is coin that the strategy sold to free margin.
 - **When the short costs more than 0.5% a day in funding, the strategy sells coin instead,** and does not buy it back. The Solana loan sold almost half of its coin that way on 9 November 2022, and its drawdown became deeper than without the guard.
 
-Three examples can be picked to look good, so the same Bitcoin loan is also opened in every month from February 2020 to December 2025. Money left is a share of your own 10,000 USDT. One loan in ten ended at or below the worst tenth.
+Three examples can be picked to look good, so the same Bitcoin loan is also opened in every month from February 2020 to December 2025. The table shows what was left after a year, as a multiple of your own money.
 
-| 71 Bitcoin loans | Sold by the lender | Mean | Median | Worst tenth | Worst | Maximum drawdown, median (deepest) |
-|---|---|---|---|---|---|---|
-| Without the guard | 25 | 2.38 | 1.67 | 0.23 | 0.02 | 61.6% (98.1%) |
-| With the guard | 0 | 2.27 | 1.43 | 0.47 | 0.24 | 54.5% (79.8%) |
-| No loan, half the coin sold | 0 | 1.82 | 1.48 | 0.54 | 0.30 | 47.6% (74.4%) |
+| 71 Bitcoin loans | Without the guard | With the guard | No loan, half the coin sold |
+|---|---|---|---|
+| Sold by the lender | 25 | 0 | 0 |
+| Median when bitcoin rose by half or more (35 loans) | 3.35 | 2.73 | 2.33 |
+| Median when it rose by less (7 loans) | 1.52 | 1.25 | 1.29 |
+| Median when it fell (29 loans) | 0.25 | 0.61 | 0.70 |
+| Median of all 71 | 1.67 | 1.43 | 1.48 |
+| Mean | 2.38 | 2.27 | 1.82 |
+| One loan in ten left at most | 0.23 | 0.47 | 0.54 |
+| The worst loan left | 0.02 | 0.24 | 0.30 |
+| Maximum drawdown, median (deepest) | 61.6% (98.1%) | 54.5% (79.8%) | 47.6% (74.4%) |
 
-Of the 25 loans that the lender sold, the guard left more money in 24. Of the other 46 it left more in 6. Selling half of the coin left more than the guarded loan in 23 of those 25, and had the smaller drawdown in all 71.
+When bitcoin rose by half or more, the guarded loan left more than selling half of the coin in 34 of 35 loans. When it fell, it left more than the loan without the guard in 28 of 29. Selling half left more than the guarded loan in all 36 loans without such a rise, and had the smaller drawdown in all 71.
 
-The settings were chosen on these same prices, so this is not a test on unseen ones. The nearest thing to one: by the end of 2022 bitcoin had never fallen by more than 38% in four hours, and a guard set for 40% instead of 50% keeps all 36 loans opened since 2023 from being sold, against 8 sold without it. [STUDY.md](STUDY.md#how-the-settings-were-chosen) says how the settings were chosen.
+The settings were [chosen on these same prices](STUDY.md#how-the-settings-were-chosen), so this is not a test on unseen ones. The nearest thing to one: from 2020 to 2022 bitcoin fell by at most 38% in four hours, and a guard set for 40% instead of 50% keeps all 36 loans opened since 2023 from being sold, against 8 sold without it.
 
-**This entry is meant for bitcoin.** On smaller coins the guard breaks. Of 687 loans on ten coins, 386 were liquidated without the guard and 81 with it, and 75 ended below zero with it instead of 35: the coin no longer covered the loan. 71 of the 81 went in one hour on 10 October 2025, when six coins fell by 53% to 68% between two checks. [STUDY.md](STUDY.md) shows all ten.
+**This entry is meant for bitcoin.** On smaller coins the guard breaks. Of 687 loans on [ten coins](STUDY.md), 386 were liquidated without the guard and 81 with it, and 75 ended below zero with it instead of 35: the coin no longer covered the loan. 71 of the 81 went in one hour on 10 October 2025, when six coins fell by 53% to 68% between two checks.
 
 ## Run it
 
