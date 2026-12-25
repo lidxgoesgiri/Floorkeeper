@@ -20,7 +20,7 @@ public sealed class PayrollGuard : FloorStrategy<PayrollGuardConfig>
     private UnixNanos? _firstBar;
 
     public PayrollGuard(PayrollGuardConfig config)
-        : base(config)
+        : base(config, config.Bars.MarketKey)
     {
         config.Validate();
         _checks = new CheckClock(config.CheckEveryHours);
@@ -33,16 +33,32 @@ public sealed class PayrollGuard : FloorStrategy<PayrollGuardConfig>
         SubscribeBars(Config.Bars);
     }
 
+    protected override IDictionary<string, byte[]> OnSave() => ToState(new Memory(_firstBar, _checks.LastCheck));
+
+    protected override void OnLoad(IDictionary<string, byte[]> state)
+    {
+        if (FromState<Memory>(state) is { } memory)
+        {
+            _firstBar = memory.FirstBar;
+            _checks.LastCheck = memory.LastCheck;
+        }
+    }
+
     protected override void OnBar(Bar bar)
     {
         if (_firstBar is not { } firstBar)
         {
             _firstBar = bar.EventTime;
-            Send(_coin, OrderSide.Buy, FloorRule.RoundDown(Balance() * Config.OpeningShare / bar.Close.Value, _coin.SizeIncrement.Value));
+            // The saved state can be lost, the coin cannot: a strategy that already holds it does not buy it again. It then counts the
+            // months from here, so it keeps cash for more wages than are left.
+            if (Holding(_coin, bar.Close).Quantity == 0m)
+            {
+                Send(_coin, OrderSide.Buy, FloorRule.RoundDown(Balance() * Config.OpeningShare / bar.Close.Value, _coin.SizeIncrement.Value));
+            }
         }
         else if (_checks.IsDue(bar.EventTime) && !IsAnOrderWorking())
         {
-            _checks.MarkDone(bar.EventTime);
+            _checks.LastCheck = bar.EventTime;
             Check(bar, firstBar);
         }
     }
@@ -83,4 +99,7 @@ public sealed class PayrollGuard : FloorStrategy<PayrollGuardConfig>
         decided.Needed,
         Math.Max(-decided.Order, 0m),
         Math.Max(decided.Order, 0m));
+
+    /// <summary>What a restarted strategy has to know: when the first month began, and when it last looked.</summary>
+    private sealed record Memory(UnixNanos? FirstBar, UnixNanos? LastCheck);
 }

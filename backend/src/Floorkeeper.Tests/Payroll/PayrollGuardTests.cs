@@ -97,6 +97,31 @@ public sealed class PayrollGuardTests
     }
 
     [Fact]
+    public async Task A_restart_changes_nothing()
+    {
+        // The 23 hours between two restarts move through the day and through the month, across both paydays. The second restart is after
+        // the fall and before the next check: a strategy that forgot the last check would sell at once.
+        using SyntheticMarket market = new();
+        await FallOnTheSecondDayAsync(market);
+        string config = Config(market, closeAtEnd: false);
+        List<string> orders = Orders(await RunAsync(config));
+
+        Assert.Equal(4, orders.Count);
+        await Assert.AllAsync(Enumerable.Range(0, 33), async time => Assert.Equal(orders, Orders(await RestartAsync(config, afterHours: 23 * time))));
+    }
+
+    [Fact]
+    public async Task A_restart_that_lost_the_state_finds_the_coin_and_does_not_buy_it_again()
+    {
+        using SyntheticMarket market = new();
+        await FallOnTheSecondDayAsync(market);
+
+        BacktestResult result = await RestartAsync(Config(market, closeAtEnd: false), afterHours: 0, keepState: false);
+
+        Assert.Equal("30 22:00 buy 0.2475", Assert.Single(Orders(result), order => order.Contains("buy", StringComparison.Ordinal)));
+    }
+
+    [Fact]
     public async Task A_perpetual_market_stops_the_run()
     {
         using SyntheticMarket market = new();
@@ -155,6 +180,14 @@ public sealed class PayrollGuardTests
         BacktestResult result = await engine.RunAsync(config);
         Assert.Empty(engine.Errors);
         Assert.Empty(result.FaultedStrategies);
+        return result;
+    }
+
+    private static async Task<BacktestResult> RestartAsync(string config, int afterHours, bool keepState = true)
+    {
+        using EngineRun engine = new();
+        BacktestResult result = await engine.RunWithRestartAsync(config, UnixNanos.Parse("2025-10-30T22:00:00Z").Add(TimeSpan.FromHours(afterHours)), keepState);
+        Assert.Empty(engine.Errors);
         return result;
     }
 

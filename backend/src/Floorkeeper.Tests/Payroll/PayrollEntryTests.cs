@@ -39,7 +39,7 @@ public sealed class PayrollEntryTests
         string[] shown = [.. File.ReadLines($"{Folder()}/README.md")
             .Where(line => line.EndsWith($"`tables/{name}-summary.csv` |", StringComparison.Ordinal) && !line.Contains('%', StringComparison.Ordinal))];
         Assert.NotEmpty(shown);
-        Assert.All(shown, row => Assert.Equal(treasury, row.Split('|')[2].Trim()));
+        Assert.All(shown, row => Assert.Equal($"{treasury} times the wages", row.Split('|')[2].Trim()));
     }
 
     /// <summary>Added up from the trades, because the account of the Engine could also have lent what the cash did not cover.</summary>
