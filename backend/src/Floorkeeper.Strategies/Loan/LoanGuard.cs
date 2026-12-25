@@ -17,12 +17,12 @@ namespace Floorkeeper.Strategies.Loan;
 public sealed class LoanGuard : FloorStrategy<LoanGuardConfig>
 {
     private readonly CheckClock _checks;
-    private readonly Queue<FundingRateUpdate> _funding = new();
     private CurrencyPair _spot = null!;
     private CryptoPerpetual _perp = null!;
     private Bar _spotBar;
     private Bar _perpBar;
     private bool _opened;
+    private Queue<FundingRateUpdate> _funding = new();
 
     public LoanGuard(LoanGuardConfig config)
         : base(config, config.SpotBars.MarketKey, config.PerpBars.MarketKey)
@@ -57,10 +57,7 @@ public sealed class LoanGuard : FloorStrategy<LoanGuardConfig>
         {
             _opened = memory.Opened;
             _checks.LastCheck = memory.LastCheck;
-            foreach (FundingRateUpdate update in memory.Funding)
-            {
-                _funding.Enqueue(update);
-            }
+            _funding = new Queue<FundingRateUpdate>(memory.Funding);
         }
     }
 

@@ -79,25 +79,24 @@ public sealed class LoanEntryTests
 
         Assert.All(rose[false], loan => Assert.True(Growth(loan.NoLoan) > Growth(loan.With), loan.With[1]));
         Assert.All(loans, loan => Assert.True(Drawdown(loan.NoLoan) < Drawdown(loan.With), loan.With[1]));
-        Assert.Contains(
-            $"When bitcoin rose by half or more, the guarded loan left more than selling half of the coin in {rose[true].Count(loan => Growth(loan.With) > Growth(loan.NoLoan))} of {rose[true].Count()} loans. "
+        AssertReadmeSays(
+            $"When bitcoin rose by half or more, the guarded loan left more than selling half of the coin in {rose[true].Count(loan => Growth(loan.With) > Growth(loan.NoLoan))} of {rose[true].Count()} loans, "
+            + $"and less than the loan without the guard in {rose[true].Count(loan => Growth(loan.With) < Growth(loan.Without))}. "
             + $"When it fell, it left more than the loan without the guard in {fell.Count(loan => Growth(loan.With) > Growth(loan.Without))} of {fell.Length}. "
-            + $"Selling half left more than the guarded loan in all {rose[false].Count()} loans without such a rise, and had the smaller drawdown in all {loans.Length}.",
-            File.ReadAllText($"{Folder()}/README.md"),
-            StringComparison.Ordinal);
+            + $"Selling half left more than the guarded loan in all {rose[false].Count()} loans without such a rise, and had the smaller drawdown in all {loans.Length}.");
     }
 
     /// <summary>A guard set from the prices up to 2022, on the loans opened after them.</summary>
     [Fact]
     public void README_says_how_a_guard_set_from_older_prices_did()
     {
-        string[] with = Rows("btc-worst-drop-40-summary", "BTC since 2023,guard,").Single(), without = Rows("btc-worst-drop-40-summary", "BTC since 2023,none,").Single();
+        ILookup<string, string[]> loans = Rows("btc-worst-drop-40", "BTC,").Where(row => string.CompareOrdinal(row[1], "2023") > 0).ToLookup(row => row[2]);
+        string[] sold = [.. loans["none"].Select(row => row[3]).Where(time => time.Length > 0)];
 
-        Assert.Equal("0", with[3]);
-        Assert.Contains(
-            $"a guard set for 40% instead of 50% keeps all {with[2]} loans opened since 2023 from being sold, against {without[3]} sold without it.",
-            File.ReadAllText($"{Folder()}/README.md"),
-            StringComparison.Ordinal);
+        Assert.All(loans["guard"], row => Assert.Empty(row[3]));
+        AssertReadmeSays(
+            $"a guard set for 40% instead of 50% keeps all {loans["guard"].Count()} loans opened since 2023 from being sold. "
+            + $"Without a guard {sold.Length} were sold, {sold.Count(time => time.StartsWith("2026-02-0", StringComparison.Ordinal))} of them in the first week of February 2026.");
     }
 
     /// <summary>The page is about Bitcoin and says in one sentence how the other coins did.</summary>
@@ -105,12 +104,18 @@ public sealed class LoanEntryTests
     public void README_says_how_all_coins_did()
     {
         string[] with = Rows("loans-summary", "all coins,guard,").Single(), without = Rows("loans-summary", "all coins,none,").Single();
+        string[][] sold = [.. Rows("loans", "").Where(row => row[2] == "guard" && row[3].Length > 0)];
+        int fell = sold.Count(row => row[3].StartsWith("2025-10-10", StringComparison.Ordinal));
+        string[] worst = sold.MinBy(Money)!;
 
-        Assert.Contains(
-            $"Of {with[2]} loans on [ten coins](STUDY.md), {without[3]} were liquidated without the guard and {with[3]} with it, and {with[4]} ended below zero with it instead of {without[4]}",
-            File.ReadAllText($"{Folder()}/README.md"),
-            StringComparison.Ordinal);
+        Assert.Equal(("ETH", "2020-02"), (worst[0], worst[1]));
+        AssertReadmeSays(string.Create(
+            CultureInfo.InvariantCulture,
+            $"Of {with[2]} loans on [ten coins](STUDY.md), {without[3]} were liquidated without the guard and {with[3]} with it, and {with[4]} ended below zero with it instead of {without[4]}: the coin no longer covered the loan. The worst, on Ethereum, left a debt of {-Money(worst):N0} USDT."));
+        AssertReadmeSays($"Falls ended {fell} of the {with[2]} guarded loans, spikes {sold.Length - fell}");
     }
+
+    private static void AssertReadmeSays(string sentence) => Assert.Contains(sentence, File.ReadAllText($"{Folder()}/README.md"), StringComparison.Ordinal);
 
     /// <summary>The loan of every month without the guard, with it, and with half of the coin sold instead. The last one grows as bitcoin does, less the fees.</summary>
     private static (string[] Without, string[] With, string[] NoLoan)[] AllBitcoinLoans()

@@ -38,6 +38,8 @@ internal sealed class EngineRun : ILoggerFactory, ILogger
         engine.ModuleHost.AddStrategy(started);
         if (keepState)
         {
+            // A node that keeps its state on disk loads it twice: from the disk, and again when the strategies start.
+            started.Load();
             started.Load();
         }
 
