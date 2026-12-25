@@ -32,7 +32,8 @@ public static class PayrollPlan
         }
         else if (rules.Guard && view.DueWithin48Hours == 0m && -gap > rules.RebuyBand * view.WagesLeft)
         {
-            order = FloorRule.RoundDown(-gap / (view.Close * (1m + rules.FeeReserve)), step);
+            // A purchase can fill above its price as well, and a venue refuses one that the cash does not cover.
+            order = FloorRule.RoundDown(Math.Min(-gap, view.Cash / rules.SafetyLine) / (view.Close * (1m + rules.FeeReserve)), step);
         }
 
         return new PayrollOrder(order, needed, cushion);

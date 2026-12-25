@@ -73,7 +73,7 @@ public sealed class PayrollEntryTests
                 page);
         }
 
-        Row("Ran out of money before the last wage", _ => true, rows => rows.Count(IsShort).ToString(CultureInfo.InvariantCulture));
+        Row("Ran out of money before all wages were paid", _ => true, rows => rows.Count(IsShort).ToString(CultureInfo.InvariantCulture));
         Row("Median when ether rose by half or more ({0} treasuries)", treasury => treasury.Ether >= 1.5m, rows => Text(Middle(rows.Select(Share))));
         Row("Median when it rose by less ({0} treasuries)", treasury => treasury.Ether is >= 1m and < 1.5m, rows => Text(Middle(rows.Select(Share))));
         Row("Median when it fell ({0} treasuries)", treasury => treasury.Ether < 1m, rows => Text(Middle(rows.Select(Share))));
@@ -91,31 +91,39 @@ public sealed class PayrollEntryTests
         Treasury[] all = EtherTreasuries();
         Treasury[] rose = [.. all.Where(treasury => treasury.Ether >= 1.5m)], fell = [.. all.Where(treasury => treasury.Ether < 1m)], others = [.. all.Except(rose)];
 
-        AssertReadmeSays($"Without such a rise, turning all the wages into dollars on the first day left more in {others.Count(treasury => Money(treasury.Dollars) > Money(treasury.With))} of the {others.Length} treasuries below.");
+        AssertReadmeSays($"Without such a rise the simplest plan, all wages in dollars on the first day, left more than the guard in {others.Count(treasury => Money(treasury.Dollars) > Money(treasury.With))} of the {others.Length} treasuries below.");
         AssertReadmeSays(
             $"When ether rose by half or more, the guard left more than the dollars in {rose.Count(treasury => Money(treasury.With) > Money(treasury.Dollars))} of {rose.Length} treasuries, "
             + $"and less than no guard in {All(rose.Count(treasury => Money(treasury.With) < Money(treasury.Without)), rose)}. "
             + $"When it fell, the guard left more than no guard in {fell.Count(treasury => Money(treasury.With) > Money(treasury.Without))} of {fell.Length}, "
-            + $"and less than the dollars in {All(fell.Count(treasury => Money(treasury.With) < Money(treasury.Dollars)), fell)}.");
+            + $"and less than the dollars in {All(fell.Count(treasury => Money(treasury.With) < Money(treasury.Dollars)), fell)}. "
+            + $"In none of the {all.Length} did the guard leave the most.");
+        Assert.DoesNotContain(all, treasury => Money(treasury.With) >= Math.Max(Money(treasury.Without), Money(treasury.Dollars)));
 
         decimal More(Treasury treasury) => Money(treasury.With) - Money(treasury.Dollars);
         Treasury[] early = [.. all.Where(treasury => string.CompareOrdinal(treasury.Opened, "2021") < 0)], later = [.. all.Where(treasury => string.CompareOrdinal(treasury.Opened, "2023") > 0)];
         Assert.InRange(early.Sum(More) / all.Sum(More), 0.95m, 1m);
         AssertReadmeSays(
-            $"Nearly all of its higher mean comes from the {early.Length} treasuries opened in 2020; "
+            $"Nearly all of its lead over the dollars in the mean comes from the {early.Length} treasuries opened in 2020; "
             + $"for those opened since 2023 the means are {Text(later.Average(treasury => Share(treasury.With)))} and {Text(later.Average(treasury => Share(treasury.Dollars)))}.");
+
+        Treasury[] deeper = [.. all.Where(treasury => Drawdown(treasury.With) > Drawdown(treasury.Without))];
+        AssertReadmeSays(
+            $"The drawdown was deeper with the guard than without it in {deeper.Length} of the {all.Length}, "
+            + $"and {deeper.Count(treasury => treasury.Ether > 1m)} of these were years in which ether rose");
     }
 
-    /// <summary>The guard is what a step up from the falls before 2023 gives. These treasuries were opened after them.</summary>
+    /// <summary>The years without a crash like the one of March 2020, which the setting was made for.</summary>
     [Fact]
-    public void README_says_how_the_guard_did_after_the_falls_it_was_set_from()
+    public void README_says_how_the_guard_did_since_2023()
     {
         Treasury[] later = [.. EtherTreasuries().Where(treasury => string.CompareOrdinal(treasury.Opened, "2023") > 0)];
 
         Assert.DoesNotContain(later, treasury => IsShort(treasury.With));
         AssertReadmeSays(
-            $"With it all {later.Length} treasuries opened since 2023 paid every wage, and without a guard {later.Count(treasury => IsShort(treasury.Without))} of them ran out of money. "
-            + $"It also left {later.Count(treasury => Money(treasury.With) < Money(treasury.Without))} of the {later.Length} with less than no guard did.");
+            $"All {later.Length} treasuries opened since 2023 paid every wage with the guard, and {later.Count(treasury => IsShort(treasury.Without))} of them ran out of money without it. "
+            + $"The guard left less than no guard in {later.Count(treasury => Money(treasury.With) < Money(treasury.Without))} of the {later.Length}, "
+            + $"and less than the dollars in {later.Count(treasury => Money(treasury.With) < Money(treasury.Dollars))}.");
     }
 
     /// <summary>The page is about ether and says in one sentence how all coins did.</summary>
@@ -124,7 +132,22 @@ public sealed class PayrollEntryTests
     {
         string[] with = Summary("guard"), without = Summary("none");
 
-        AssertReadmeSays($"On [ten coins](STUDY.md) the guard paid every wage in {(with[4] == "0" ? "all " : "")}{with[2]} treasuries. Without it {without[4]} of them ran out of money.");
+        AssertReadmeSays($"On [ten coins](STUDY.md) the guard paid every wage in {(with[4] == "0" ? "all " : "")}{with[2]} treasuries, after its rules had been changed until it did. Without it {without[4]} of them ran out of money.");
+    }
+
+    /// <summary>The Engine cannot close the largest treasuries, and they move every average they are in.</summary>
+    [Fact]
+    public void STUDY_says_how_much_of_the_money_is_in_a_few_treasuries()
+    {
+        string[][] rows = [.. File.ReadLines($"{Folder()}/tables/payrolls-125.csv").Skip(1).Select(row => row.Split(','))];
+        static bool IsTooLarge(string[] row) => row[Array.IndexOf(RunTable.Header.Split(','), "open_at_end")] == "yes";
+        string InLarge(string setting) => $"{100m * rows.Where(row => row[2] == setting && IsTooLarge(row)).Sum(Money) / rows.Where(row => row[2] == setting).Sum(Money):0}%";
+
+        Assert.Contains(
+            $"67 of the {rows.Length / 2} grew too large to be sold in an hour, and they hold {InLarge("none")} of all the money left without the guard and {InLarge("guard")} with it.",
+            File.ReadAllText($"{Folder()}/STUDY.md"),
+            StringComparison.Ordinal);
+        Assert.Equal(67, rows.Where(IsTooLarge).DistinctBy(row => (row[0], row[1])).Count());
     }
 
     /// <summary>Added up from the trades, so the count does not rest on the balance the Engine reports.</summary>
@@ -155,7 +178,7 @@ public sealed class PayrollEntryTests
     /// <summary>The ether treasury of every month: without the guard, with it, and with all wages in dollars from the first day.</summary>
     private static Treasury[] EtherTreasuries()
     {
-        Dictionary<string, string[]> without = Ether("payrolls-125", "none"), with = Ether("payrolls-125", "guard"), dollars = Ether("eth-worst-drop-100", "guard");
+        Dictionary<string, string[]> without = Ether("payrolls-125", "none"), with = Ether("payrolls-125", "guard"), dollars = Ether("eth-wages-in-dollars", "guard");
         // Without wages to pay, the treasury grows as ether does, less the fees.
         Dictionary<string, string[]> alone = Ether("eth-no-wages", "none");
         return [.. without.Keys.Select(month => new Treasury(month, Share(alone[month]), without[month], with[month], dollars[month]))];

@@ -36,7 +36,7 @@ public sealed class ChartTests
             StringComparison.Ordinal);
     }
 
-    /// <summary>The two moments of the picture: the red line crosses the wages still to pay, and then zero. The blue one never does.</summary>
+    /// <summary>The two moments of the picture: the red line crosses the wages still to pay for the first time, and then zero. The blue one never does.</summary>
     [Fact]
     public void README_says_when_the_treasury_no_longer_covers_the_wages()
     {
@@ -50,7 +50,7 @@ public sealed class ChartTests
         Assert.Contains(
             string.Create(
                 CultureInfo.InvariantCulture,
-                $"Without the guard it is worth less than those wages from {Days("without").First(day => day.Money < WagesLeft(day.Day)).Day:d MMMM yyyy} and empty on {Days("without").First(day => day.Money < 0).Day:d MMMM yyyy}. With the guard it covers them on every day."),
+                $"Without the guard it is worth less than those wages for the first time on {Days("without").First(day => day.Money < WagesLeft(day.Day)).Day:d MMMM yyyy}, and empty on {Days("without").First(day => day.Money < 0).Day:d MMMM yyyy}. With the guard it covers them on every day."),
             EntryFiles.Read("payroll/README.md"),
             StringComparison.Ordinal);
     }

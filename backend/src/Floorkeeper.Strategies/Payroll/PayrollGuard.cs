@@ -2,6 +2,7 @@ using System.Globalization;
 using Bytex.Core.Model;
 using Bytex.Core.Model.Accounts;
 using Bytex.Core.Model.Data;
+using Bytex.Core.Model.Events;
 using Bytex.Core.Model.Instruments;
 using Bytex.Core.Model.Primitives;
 using Floorkeeper.Strategies.Floor;
@@ -20,8 +21,11 @@ public sealed class PayrollGuard : FloorStrategy<PayrollGuardConfig>
     private CurrencyPair _coin = null!;
     private UnixNanos? _firstBar;
 
+    /// <summary>What the last check decided to sell and has not been sold yet.</summary>
+    private decimal _toSell;
+
     public PayrollGuard(PayrollGuardConfig config)
-        : base(config, config.Bars.MarketKey)
+        : base(config)
     {
         config.Validate();
         _checks = new CheckClock(config.CheckEveryHours);
@@ -30,11 +34,11 @@ public sealed class PayrollGuard : FloorStrategy<PayrollGuardConfig>
     protected override void OnStart()
     {
         _coin = Cache.Instrument(Config.Bars.MarketKey) as CurrencyPair
-            ?? throw new InvalidOperationException("PayrollGuard: 'bars' must name a spot market.");
+            ?? throw new InvalidOperationException("PayrollGuard: 'bars' must name a spot market that this run has loaded.");
         SubscribeBars(Config.Bars);
     }
 
-    protected override IDictionary<string, byte[]> OnSave() => ToState(new Memory(_firstBar, _checks.LastCheck));
+    protected override IDictionary<string, byte[]> OnSave() => ToState(new Memory(_firstBar, _toSell > 0m ? null : _checks.LastCheck));
 
     protected override void OnLoad(IDictionary<string, byte[]> state)
     {
@@ -47,20 +51,34 @@ public sealed class PayrollGuard : FloorStrategy<PayrollGuardConfig>
 
     protected override void OnBar(Bar bar)
     {
-        if (_firstBar is not { } firstBar)
+        // After a restart that lost the saved state the months count from here, so the strategy keeps cash for more wages than are left.
+        bool isFirst = _firstBar is null;
+        UnixNanos firstBar = _firstBar ??= bar.EventTime;
+        if (isFirst && Config.OpeningShare > 0m && Balance(_coin.BaseCurrency!) == 0m)
         {
-            _firstBar = bar.EventTime;
-            // Coin that is there already is the treasury, also after a restart that lost the saved state. The months then count from here,
-            // so the strategy keeps cash for more wages than are left.
-            if (Balance(_coin.BaseCurrency!) == 0m)
-            {
-                Send(_coin, OrderSide.Buy, FloorRule.RoundDown(Balance(_coin.QuoteCurrency) * Config.OpeningShare / bar.Close.Value, _coin.SizeIncrement.Value));
-            }
+            Send(_coin, OrderSide.Buy, FloorRule.RoundDown(Balance(_coin.QuoteCurrency) * Config.OpeningShare / bar.Close.Value, _coin.SizeIncrement.Value));
         }
-        else if (_checks.IsDue(bar.EventTime) && !IsAnOrderWorking())
+        else if ((_checks.IsDue(bar.EventTime) || _toSell > 0m) && !IsAnOrderWorking())
         {
+            // A sale that a venue refused or cancelled is still open here, and a new check decides on it.
             _checks.LastCheck = bar.EventTime;
             Check(bar, firstBar);
+        }
+    }
+
+    /// <summary>
+    /// The Engine books a sale of coin that was there before the start as a short position, and cuts the next sale to the size of that
+    /// position. So when a sale has filled, what was cut off goes out after it.
+    /// </summary>
+    protected override void OnOrderFilled(OrderFilled e)
+    {
+        if (e.OrderSide == OrderSide.Sell)
+        {
+            _toSell -= e.LastQty.Value;
+            if (!IsAnOrderWorking())
+            {
+                Send(_coin, OrderSide.Sell, _toSell);
+            }
         }
     }
 
@@ -81,8 +99,15 @@ public sealed class PayrollGuard : FloorStrategy<PayrollGuardConfig>
             DueWithin48Hours: MonthCalendar.Due(firstBar, paid + 1) <= bar.EventTime.Add(TimeSpan.FromHours(48)) ? Config.Wage : 0m);
 
         PayrollOrder decided = PayrollPlan.Decide(view, Config, _coin.SizeIncrement.Value);
+        if (Math.Abs(decided.Order) * bar.Close.Value < _coin.MinNotional?.Amount)
+        {
+            // A venue refuses an order this small. The next wage is raised with more than that on top.
+            decided = decided with { Order = 0m };
+        }
+
         Report(bar.EventTime, view, decided);
-        Send(_coin, OrderSide.Sell, -decided.Order);
+        _toSell = Math.Max(-decided.Order, 0m);
+        Send(_coin, OrderSide.Sell, _toSell);
         Send(_coin, OrderSide.Buy, decided.Order);
     }
 

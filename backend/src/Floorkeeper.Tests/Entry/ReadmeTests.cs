@@ -24,7 +24,12 @@ public sealed partial class ReadmeTests
             }
             else
             {
-                decimal value = field.ValueKind == JsonValueKind.Array ? field.GetArrayLength() : field.GetDecimal();
+                decimal value = field.ValueKind switch
+                {
+                    JsonValueKind.Array => field.GetArrayLength(),
+                    JsonValueKind.String => decimal.Parse(field.GetString()!.Split(' ')[0], CultureInfo.InvariantCulture), // Money: an amount and its currency.
+                    _ => field.GetDecimal(),
+                };
                 amounts.Add(Math.Abs(value)); // A sentence says how much is short, without the sign.
                 Assert.Equal((row[0], Number().Replace(row[1], shown => Like(shown.Value, value))), (row[0], row[1]));
             }
