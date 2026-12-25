@@ -12,7 +12,7 @@ The [README](README.md) is about a treasury in ether. Here the same treasury is 
 | all coins | 1.50 times the wages | 695 | 152 → 0 | 2.80 → 2.31 | 0.40 → 0.31 | -0.14 → 0.03 | 34.1 | `tables/payrolls-150-summary.csv` |
 | all coins | 2.00 times the wages | 695 | 66 → 0 | 3.14 → 2.99 | 0.58 → 0.53 | 0.00 → 0.04 | 19.9 | `tables/payrolls-200-summary.csv` |
 
-A tenth of the treasuries ended at or below the *worst tenth*. *Better off percent* is the share of treasuries that the guard left with more money: with 1.25 times the wages 59% ended with less than they had without it, with 2.00 times 79%. The means of the groups with other coins are mostly about a few treasuries: with 1.25 times the wages 67 of the 695 grew too large to be sold in an hour, and they hold 73% of all the money left without the guard and 65% with it. Every coin has its own row in the summaries, and every run in the tables they were made from.
+A tenth of the treasuries ended at or below the *worst tenth*. *Better off percent* is the share of treasuries that the guard left with more money: with 1.25 times the wages 59% ended with less than they had without it, with 2.00 times 79%. The means of the groups with other coins are mostly about a few treasuries: with 1.25 times the wages 67 of the 695 grew too large to be sold in an hour, and they hold 73% of all the money left without the guard and 71% with it. Every coin has its own row in the summaries, and every run in the tables they were made from.
 
 ## Other settings
 
@@ -79,11 +79,11 @@ dotnet run --project $entry/Floorkeeper.Tool -- verify --expected $entry/compare
 
 ## How the settings were chosen
 
-- **On these same prices.** So none of these tables is a test on prices that the rules had not seen.
+- **On these same prices.** So none of these tables is a test on prices that the rules had not seen. The counts below that no table shows come from runs with earlier rules, which are not in this folder.
 - **50%.** A first model on daily closes compared falls from 20% to 70%. On bitcoin with 1.25 times the wages, a guard set for 20% ran out of money in 5 of 71 treasuries, one set for 30% in 3, and from 40% on in none. The model then took fourteen coins. There a guard set for 50% ran out of money only in years with a day that was worse than that. Three coins had one: MATIC on 12 March 2020 (52%), LUNA in May 2022 (all of its value) and FTT on 8 November 2022 (75%). With 1.50 times the wages that was 21 of 883 treasuries, and 222 without a guard. These three coins are not in the tables here, and neither is the fourteenth, DOT, which fell by 38% at most. That model is not in this folder; what can be repeated are the tables for 40% and 60%.
 - **50% is also the first round number** above the deepest fall from one check to the next that the ten coins had: 48%, LINK, from 3.82 USDT on 12 March 2020 to 1.99 USDT a day later. Ether fell by 45% on the same day, from 194.61 to 107.82 USDT. Since 2023 the deepest was 27%, AVAX on 11 October 2025.
 - **1.02.** The first model had no margin. The rule leaves gaps of up to 1% of the wages left alone, and with a low setting that was enough to miss a wage. 1.02 was tried next, and no other value.
-- **The first check** an hour after the purchase came in because of one treasury out of 695, XRP from February 2021. By the first midnight the price was 21% below the purchase, and the treasury did not recover from that.
+- **The first check** an hour after the purchase came in because of one treasury out of 695, XRP from February 2021. By the first midnight the price had fallen by 22%, and the treasury did not recover from that.
 - **Two days before a payday.** At first the strategy raised one wage, one day ahead. Sales fill a little below the close, so 632 of 695 treasuries were short of cash on some payday. With 1.02 wages it was still 60 of all the treasuries in the three tables, by at most an eighth of a wage. Two days ahead, with nothing bought back in those days, it was none.
 - **One check a day.** A check once a week, and one that acts a day late, were tried on bitcoin only. They paid every wage as well.
 - **The bands** of 1% and 10% were not compared with others.
@@ -126,19 +126,18 @@ check 2026-12-25T22:08Z coin 61.4423 cash 53519.96 wages left 120000 cushion 1.2
 
 Gate's order book took 33.5577 ETH of the first sale, between 1597.67 and 1598.89 USDT, and the simulated venue cancelled the rest. So the strategy checked again a minute later. That sale was filled in full, between 1597.94 and 1599.06 USDT.
 
-Every 30 seconds, and when it stops, the node saves in the folder of `store` in which month the strategy began and when it last checked. It reads both back when it starts. The run above was stopped and started again, and did not sell a third time. The simulated account does not start again from its own folder, `state/sandbox`, so delete that one first.
+Every 30 seconds, and when it stops, the node saves in the folder of `store` in which month the strategy began and when it last checked. It reads both back when it starts. The run above was stopped and started again, and did not sell a third time. With this config the simulated account itself does not go on after a stop. Delete its folder, `state/sandbox`, and it begins with 95 ETH and no dollars once more. The strategy remembers the check of that day, so its next sale comes at midnight UTC.
 
 Nobody takes the wages out there. On a real account you have to do it yourself, as the README says under its limits.
 
 ## Notes
 
 - If the backtest stops with `No venue behaviour called 'floorkeeper.monthlyCharge'`, the plugin has not been built: step 2 of the README.
-- The strategy takes all of the coin and all of the USDT in its account for the treasury. Give it an account of its own.
 - The log shows the numbers behind every order, in a backtest too: `check 2025-10-01T02:00Z coin 35.7965 cash 1281.28 wages left 120000 cushion 1.2525 cash needed 94498.35: sell 22.3919 coin, buy 0 coin`.
 - Within a day coins fell further and had come back by the next check, AVAX by 70% on 10 October 2025.
 - Of a coin that dies in a day only the cash remains. In the run of 2025 it covers 79% of the wages after the first check.
 - Some treasuries grew too large to be sold within a tenth of the last hour's volume, with the guard or without it: 67, 82 and 107 in the three tables. They count at the last price and are marked `open_at_end`.
-- The purchase that opens a treasury can fill above the close. In 55 of the 695 it took more than the 150,000 USDT, by 2.6% at most, and the first check an hour later sold coin for it.
+- The purchase that opens a treasury can fill above the close, and so take a little more than the 150,000 USDT. With a thin coin it also takes longer than an hour, more than six days with DOGE in April 2020. The first check comes after it and sells coin for what is missing.
 - A backtest that starts with coin needs `"closePositionsAtEnd": false`. Otherwise the Engine ends it with `Stop and close could not finish with the available prices and liquidity`.
 - The Engine cuts a sale of coin from before the start to the size of what has been sold so far. The strategy sends the rest as soon as the first part has filled, so one check can have more than one order.
 - Price and size steps are those of today for all years.

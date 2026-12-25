@@ -91,13 +91,14 @@ public sealed class PayrollEntryTests
         Treasury[] all = EtherTreasuries();
         Treasury[] rose = [.. all.Where(treasury => treasury.Ether >= 1.5m)], fell = [.. all.Where(treasury => treasury.Ether < 1m)], others = [.. all.Except(rose)];
 
+        static bool IsSecond(Treasury treasury) => Money(treasury.With) > Math.Min(Money(treasury.Without), Money(treasury.Dollars));
         AssertReadmeSays($"Without such a rise the simplest plan, all wages in dollars on the first day, left more than the guard in {others.Count(treasury => Money(treasury.Dollars) > Money(treasury.With))} of the {others.Length} treasuries below.");
         AssertReadmeSays(
             $"When ether rose by half or more, the guard left more than the dollars in {rose.Count(treasury => Money(treasury.With) > Money(treasury.Dollars))} of {rose.Length} treasuries, "
             + $"and less than no guard in {All(rose.Count(treasury => Money(treasury.With) < Money(treasury.Without)), rose)}. "
             + $"When it fell, the guard left more than no guard in {fell.Count(treasury => Money(treasury.With) > Money(treasury.Without))} of {fell.Length}, "
             + $"and less than the dollars in {All(fell.Count(treasury => Money(treasury.With) < Money(treasury.Dollars)), fell)}. "
-            + $"In none of the {all.Length} did the guard leave the most.");
+            + $"In none of the {all.Length} did the guard leave the most: it came second in {all.Count(IsSecond)} of them and last in {all.Count(treasury => !IsSecond(treasury))}.");
         Assert.DoesNotContain(all, treasury => Money(treasury.With) >= Math.Max(Money(treasury.Without), Money(treasury.Dollars)));
 
         decimal More(Treasury treasury) => Money(treasury.With) - Money(treasury.Dollars);
@@ -140,14 +141,15 @@ public sealed class PayrollEntryTests
     public void STUDY_says_how_much_of_the_money_is_in_a_few_treasuries()
     {
         string[][] rows = [.. File.ReadLines($"{Folder()}/tables/payrolls-125.csv").Skip(1).Select(row => row.Split(','))];
-        static bool IsTooLarge(string[] row) => row[Array.IndexOf(RunTable.Header.Split(','), "open_at_end")] == "yes";
-        string InLarge(string setting) => $"{100m * rows.Where(row => row[2] == setting && IsTooLarge(row)).Sum(Money) / rows.Where(row => row[2] == setting).Sum(Money):0}%";
+        int openAtEnd = Array.IndexOf(RunTable.Header.Split(','), "open_at_end");
+        // Too large without the guard or with it: both runs of the treasury count, or the two shares would be about different treasuries.
+        HashSet<(string Coin, string Opened)> large = [.. rows.Where(row => row[openAtEnd] == "yes").Select(row => (row[0], row[1]))];
+        string InLarge(string setting) => $"{100m * rows.Where(row => row[2] == setting && large.Contains((row[0], row[1]))).Sum(Money) / rows.Where(row => row[2] == setting).Sum(Money):0}%";
 
         Assert.Contains(
-            $"67 of the {rows.Length / 2} grew too large to be sold in an hour, and they hold {InLarge("none")} of all the money left without the guard and {InLarge("guard")} with it.",
+            $"{large.Count} of the {rows.Length / 2} grew too large to be sold in an hour, and they hold {InLarge("none")} of all the money left without the guard and {InLarge("guard")} with it.",
             File.ReadAllText($"{Folder()}/STUDY.md"),
             StringComparison.Ordinal);
-        Assert.Equal(67, rows.Where(IsTooLarge).DistinctBy(row => (row[0], row[1])).Count());
     }
 
     /// <summary>Added up from the trades, so the count does not rest on the balance the Engine reports.</summary>

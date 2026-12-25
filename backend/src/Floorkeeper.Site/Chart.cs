@@ -72,7 +72,7 @@ internal static class Chart
             ["Wages still to pay", "Treasury, no guard", "Treasury, guard on"],
             Text($"""
             <title id="title">What one treasury is worth without the guard and with it, and the wages it still has to pay</title>
-            <desc id="desc">The wages still to pay go down from {Left(start):N0} USDT to nothing in {paydays.Length} steps. Without the guard the treasury is worth less than those wages for the first time on {Midnight(tooLittle):d MMMM yyyy}, is empty on {Midnight(empty):d MMMM yyyy} and ends {-bare[^1]:N0} USDT short. With the guard it covers them on every day, and {guarded[^1]:N0} USDT are left.</desc>
+            <desc id="desc">The treasury at every midnight UTC. The wages still to pay go down from {Left(start):N0} USDT to nothing in {paydays.Length} steps. Without the guard the treasury is worth less than those wages for the first time on {Midnight(tooLittle):d MMMM yyyy}, is empty on {Midnight(empty):d MMMM yyyy} and ends {-bare[^1]:N0} USDT short. With the guard it covers them on every day, and {guarded[^1]:N0} USDT are left.</desc>
             """),
             "With the guard the money outlasts the wages",
             Text($"USDT, treasury in ether opened on {start:d MMMM yyyy}"),

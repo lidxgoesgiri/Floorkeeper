@@ -99,7 +99,8 @@ public sealed class PayrollGuard : FloorStrategy<PayrollGuardConfig>
             DueWithin48Hours: MonthCalendar.Due(firstBar, paid + 1) <= bar.EventTime.Add(TimeSpan.FromHours(48)) ? Config.Wage : 0m);
 
         PayrollOrder decided = PayrollPlan.Decide(view, Config, _coin.SizeIncrement.Value);
-        if (Math.Abs(decided.Order) * bar.Close.Value < _coin.MinNotional?.Amount)
+        decimal size = Math.Abs(decided.Order);
+        if (size < _coin.MinQuantity?.Value || size * bar.Close.Value < _coin.MinNotional?.Amount)
         {
             // A venue refuses an order this small. The next wage is raised with more than that on top.
             decided = decided with { Order = 0m };

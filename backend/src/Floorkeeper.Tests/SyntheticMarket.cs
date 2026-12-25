@@ -35,6 +35,9 @@ internal sealed class SyntheticMarket : IDisposable
     /// <summary>The smallest order in dollars that the spot market takes, if it has such a limit.</summary>
     public decimal? SmallestOrder { get; init; }
 
+    /// <summary>The smallest order in BTC that the spot market takes, if it has such a limit.</summary>
+    public decimal? SmallestQuantity { get; init; }
+
     /// <summary>What a long perpetual position pays a short one, by time; negative when the short pays.</summary>
     public IReadOnlyList<(string Time, decimal Rate)> Funding { get; init; } = [];
 
@@ -83,6 +86,7 @@ internal sealed class SyntheticMarket : IDisposable
         MakerFee = 0.001m,
         TakerFee = 0.001m,
         MinNotional = SmallestOrder is { } dollars ? new Money(dollars, Currency.FromCode("USDT")) : null,
+        MinQuantity = SmallestQuantity is { } coin ? new Quantity(coin, 5) : null,
     });
 
     private CryptoPerpetual Perp() => new(new InstrumentSpec
