@@ -24,6 +24,7 @@ public sealed class PayrollPlanTests
         no cash, small gap          | 1 10      2039.08 0            10000  0     | 2.035002 49.9816      0
         cash below zero, small gap  | 1 10      2039.08 -1           10000  0     | 2.034902 50.9816      -0.0256
         nothing left to sell        | 1 0       1000.00 5000         10000  0     | 0.5      10200        0
+        less than a step stays      | 1 1.00005 1000.00 0            10000  10000 | 0.099805 10200        -1
         no guard, payday            | 0 35.7965 3790.00 1281.278283  120000 10000 | -        10200        -2.3580
         no guard, coin runs out     | 0 1       1000.00 0            10000  10000 | -        10200        -1
         no guard, not yet due       | 0 35.7965 3790.00 1281.278283  120000 0     | -        0            0

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Bytex.Core.Model;
+using Bytex.Core.Model.Accounts;
 using Bytex.Core.Model.Data;
 using Bytex.Core.Model.Instruments;
 using Bytex.Core.Model.Primitives;
@@ -49,11 +50,11 @@ public sealed class PayrollGuard : FloorStrategy<PayrollGuardConfig>
         if (_firstBar is not { } firstBar)
         {
             _firstBar = bar.EventTime;
-            // The saved state can be lost, the coin cannot: a strategy that already holds it does not buy it again. It then counts the
-            // months from here, so it keeps cash for more wages than are left.
-            if (Holding(_coin, bar.Close).Quantity == 0m)
+            // Coin that is there already is the treasury, also after a restart that lost the saved state. The months then count from here,
+            // so the strategy keeps cash for more wages than are left.
+            if (Balance(_coin.BaseCurrency!) == 0m)
             {
-                Send(_coin, OrderSide.Buy, FloorRule.RoundDown(Balance() * Config.OpeningShare / bar.Close.Value, _coin.SizeIncrement.Value));
+                Send(_coin, OrderSide.Buy, FloorRule.RoundDown(Balance(_coin.QuoteCurrency) * Config.OpeningShare / bar.Close.Value, _coin.SizeIncrement.Value));
             }
         }
         else if (_checks.IsDue(bar.EventTime) && !IsAnOrderWorking())
@@ -72,21 +73,23 @@ public sealed class PayrollGuard : FloorStrategy<PayrollGuardConfig>
             return;
         }
 
-        (decimal coin, decimal profit) = Holding(_coin, bar.Close);
         PayrollView view = new(
-            Coin: coin,
+            Coin: Balance(_coin.BaseCurrency!),
             Close: bar.Close.Value,
-            Cash: Balance() + profit - (coin * bar.Close.Value),
+            Cash: Balance(_coin.QuoteCurrency),
             WagesLeft: (Config.Months - paid) * Config.Wage,
             DueWithin48Hours: MonthCalendar.Due(firstBar, paid + 1) <= bar.EventTime.Add(TimeSpan.FromHours(48)) ? Config.Wage : 0m);
 
         PayrollOrder decided = PayrollPlan.Decide(view, Config, _coin.SizeIncrement.Value);
         Report(bar.EventTime, view, decided);
-        Send(_coin, OrderSide.Sell, -decided.Order, reduceOnly: true);
+        Send(_coin, OrderSide.Sell, -decided.Order);
         Send(_coin, OrderSide.Buy, decided.Order);
     }
 
-    private decimal Balance() => Account(_coin).BalanceTotal(_coin.QuoteCurrency)!.Value.Amount;
+    /// <summary>The coin and the dollars are two balances of a cash account, whoever put them there.</summary>
+    private decimal Balance(Currency currency) =>
+        (Portfolio.Account(_coin.Venue) as CashAccount ?? throw new InvalidOperationException("PayrollGuard: the venue must have a cash account."))
+        .BalanceTotal(currency)?.Amount ?? 0m;
 
     private void Report(UnixNanos now, in PayrollView view, in PayrollOrder decided) => Log.Log(
         decided.Order != 0m ? LogLevel.Information : LogLevel.Debug,

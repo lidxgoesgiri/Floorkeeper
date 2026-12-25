@@ -3,6 +3,7 @@ using Bytex.Core.Model;
 using Bytex.Core.Model.Accounts;
 using Bytex.Core.Model.Data;
 using Bytex.Core.Model.Instruments;
+using Bytex.Core.Model.Positions;
 using Bytex.Core.Model.Primitives;
 using Floorkeeper.Strategies.Floor;
 using Microsoft.Extensions.Logging;
@@ -96,13 +97,13 @@ public sealed class LoanGuard : FloorStrategy<LoanGuardConfig>
     private void Open()
     {
         _opened = true;
-        decimal value = Account(_spot).BalanceTotal(_spot.QuoteCurrency)!.Value.Amount / (1m - Config.OpeningLtv);
+        decimal value = Account().BalanceTotal(_spot.QuoteCurrency)!.Value.Amount / (1m - Config.OpeningLtv);
         Send(_spot, OrderSide.Buy, FloorRule.RoundDown(value / _spotBar.Close.Value, _spot.SizeIncrement.Value));
     }
 
     private void Check(UnixNanos now)
     {
-        MarginAccount account = Account(_spot);
+        MarginAccount account = Account();
         (decimal coin, decimal coinProfit) = Holding(_spot, _spotBar.Close);
         (decimal perp, decimal perpProfit) = Holding(_perp, _perpBar.Close);
         LoanView view = new(
@@ -124,6 +125,15 @@ public sealed class LoanGuard : FloorStrategy<LoanGuardConfig>
         Send(_perp, OrderSide.Sell, orders.SellPerp);
         Send(_perp, OrderSide.Buy, orders.BuyPerp, reduceOnly: true);
         Send(_spot, OrderSide.Sell, orders.SellCoin, reduceOnly: true);
+    }
+
+    private MarginAccount Account() =>
+        Portfolio.Account(_spot.Venue) as MarginAccount ?? throw new InvalidOperationException("LoanGuard: the venue must have a margin account.");
+
+    private (decimal Quantity, decimal Profit) Holding(Instrument instrument, Price price)
+    {
+        IReadOnlyList<Position> positions = Cache.PositionsOpen(marketKey: instrument.Id, strategyId: StrategyId);
+        return (positions.Sum(position => position.SignedQuantity), positions.Sum(position => position.UnrealizedPnl(price).Amount));
     }
 
     private decimal FundingSince(UnixNanos from)

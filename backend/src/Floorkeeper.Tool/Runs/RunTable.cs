@@ -83,7 +83,8 @@ internal static class RunTable
             return Failed(key, closed.Failure!);
         }
 
-        CurrencyStatistics money = result.Currencies.Single();
+        // The money comes first. After it a cash account lists its coin, which is already in the equity of the money.
+        CurrencyStatistics money = result.Currencies[0];
         UnixNanos? liquidated = result.Liquidations.FirstOrDefault()?.Timestamp;
         IReadOnlyList<EquityPoint> equity = result.EquityCurves[money.Currency];
         UnixNanos? belowZero = equity.FirstOrDefault(point => point.Equity < 0m)?.Timestamp;

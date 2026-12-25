@@ -7,7 +7,8 @@ namespace Floorkeeper.Tests.Repo;
 /// <summary>
 /// The numbers of the page, from two made-up entries on the same prices: 100, then 62 from 31 October 12:00 on, with a moment at 50 an
 /// hour later. Every figure below was worked out by hand: 0.1% of a coin trade and 0.05% of a perpetual trade go to the venue, a month
-/// costs 10, and the lender sells when what is owed is more than 80% of what the coin is worth.
+/// costs 10, and the lender sells when what is owed is more than 80% of what the coin is worth. The payroll has a cash account: six coins
+/// are bought there with the guard, and nine without it.
 /// </summary>
 public sealed class PageDataTests : IAsyncLifetime
 {
@@ -23,8 +24,8 @@ public sealed class PageDataTests : IAsyncLifetime
     public async Task InitializeAsync()
     {
         await _market.WriteAsync("2025-10-30T01:00:00Z", [.. Enumerable.Repeat(100m, 35), .. Enumerable.Repeat(62m, 37)]);
-        await WriteEntryAsync("loan", "2025-10-31T01:00:00Z", "2025-11-01T00:00:00Z", checkEveryHours: 4);
-        await WriteEntryAsync("payroll", "2025-10-30T01:00:00Z", "2025-11-02T00:00:00Z", checkEveryHours: 24);
+        await WriteEntryAsync("loan", "2025-10-31T01:00:00Z", "2025-11-01T00:00:00Z", 4, "\"guard\": true, \"size\": 20", "\"guard\": false, \"size\": 20");
+        await WriteEntryAsync("payroll", "2025-10-30T01:00:00Z", "2025-11-02T00:00:00Z", 24, "\"size\": 6", "\"size\": 9");
         await WriteAsync("loan/tables/loans.csv", """
             coin,opened,setting,liquidated_at,below_zero_at,ending_balance,orders,short_cuts,coin_sales,refused,funding,charges,max_drawdown_percent,open_at_end,failure
             BTC,2025-09,guard,2025-10-31T14:00:00Z,2025-10-31T14:00:00Z,-5.25,3,0,0,0,0.00,0.00,100.53,,
@@ -84,10 +85,10 @@ public sealed class PageDataTests : IAsyncLifetime
         Assert.Equal(
             """
             {"start":"2025-10-30T01:00:00Z","end":"2025-11-02T00:00:00Z","wage":10,
-            "money":[998,997,608,607],
-            "without":[998,998,227,227],
+            "money":[999,999,761,761],
+            "without":[999,999,647,647],
             "paydays":["2025-11-01T00:00:00Z"],
-            "left":606.79,"leftWithout":226.76}
+            "left":761.03,"leftWithout":646.54}
             """.ReplaceLineEndings("") + "\n",
             await File.ReadAllTextAsync($"{Output}/payroll.json"));
     }
@@ -104,22 +105,26 @@ public sealed class PageDataTests : IAsyncLifetime
     }
 
     /// <summary>The config, and the results of the run with the guard and without it, where an entry keeps them.</summary>
-    private async Task WriteEntryAsync(string entry, string start, string end, int checkEveryHours)
+    private async Task WriteEntryAsync(string entry, string start, string end, int checkEveryHours, string with, string without)
     {
+        bool isLoan = entry == "loan";
+        string perp = $$"""
+            { "catalogPath": "{{_market.Archive}}", "dataKind": "bars", "candleSeries": "{{SyntheticMarket.PerpBars}}" },
+            { "catalogPath": "{{_market.Archive}}", "dataKind": "funding", "marketKey": "bx-market:v2/BINANCE/BTCUSDT-PERP" },
+            """;
         string Config(string payload) => $$"""
             {
               "engine": { "runId": "page-test" },
               "venues": [
                 {
-                  "venue": "BINANCE", "omsType": "netting", "accountType": "margin",
-                  "startingBalances": ["1000 USDT"], "defaultLeverage": 100, "barExecution": "ohlcPath", "barVolumeShare": 0.10,
-                  "modules": [ { "name": "floorkeeper.monthlyCharge", "parameters": { "amount": "10", "currency": "USDT", "months": "1", "onlyWhileOpen": "{{(entry == "loan" ? "true" : "false")}}", "label": "page" } } ]
+                  "venue": "BINANCE", "omsType": "netting", "accountType": {{(isLoan ? "\"margin\", \"defaultLeverage\": 100" : "\"cash\"")}},
+                  "startingBalances": ["1000 USDT"], "barExecution": "ohlcPath", "barVolumeShare": 0.10,
+                  "modules": [ { "name": "floorkeeper.monthlyCharge", "parameters": { "amount": "10", "currency": "USDT", "months": "1", "onlyWhileOpen": "{{(isLoan ? "true" : "false")}}", "label": "page" } } ]
                 }
               ],
               "data": [
-                { "catalogPath": "{{_market.Archive}}", "dataKind": "bars", "candleSeries": "{{SyntheticMarket.PerpBars}}" },
-                { "catalogPath": "{{_market.Archive}}", "dataKind": "bars", "candleSeries": "{{SyntheticMarket.SpotBars}}" },
-                { "catalogPath": "{{_market.Archive}}", "dataKind": "funding", "marketKey": "bx-market:v2/BINANCE/BTCUSDT-PERP" }
+                {{(isLoan ? perp : "")}}
+                { "catalogPath": "{{_market.Archive}}", "dataKind": "bars", "candleSeries": "{{SyntheticMarket.SpotBars}}" }
               ],
               "strategies": [
                 { "providerId": "bytex.importable", "name": "Floorkeeper.Tests.Tool.ScriptedStrategy", "payload": { "strategyId": "Scripted-001", {{payload}} } }
@@ -138,8 +143,8 @@ public sealed class PageDataTests : IAsyncLifetime
 
             """);
         await WriteAsync($"{entry}/backtest.json", Config($"\"checkEveryHours\": {checkEveryHours}"));
-        await WriteAsync($"{entry}/result.json", ReportWriter.ToJson(await engine.RunAsync(Config("\"guard\": true, \"size\": 20"))));
-        await WriteAsync($"{entry}/compare/btc-no-guard/result.json", ReportWriter.ToJson(await engine.RunAsync(Config("\"guard\": false, \"size\": 20"))));
+        await WriteAsync($"{entry}/result.json", ReportWriter.ToJson(await engine.RunAsync(Config(with))));
+        await WriteAsync($"{entry}/compare/btc-no-guard/result.json", ReportWriter.ToJson(await engine.RunAsync(Config(without))));
         Assert.Empty(engine.Errors);
     }
 

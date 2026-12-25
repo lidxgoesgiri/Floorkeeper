@@ -19,14 +19,14 @@ internal sealed record RunResult(
     IReadOnlyList<LiquidationReportRow> Liquidations,
     IReadOnlyList<ModuleChargeReportRow> ModuleCharges)
 {
-    /// <summary>The totals of the run.</summary>
-    public CurrencyStatistics Totals => Currencies.Single();
+    /// <summary>The totals of the run in money, which comes before the coin of a cash account.</summary>
+    public CurrencyStatistics Totals => Currencies[0];
 
     public static RunResult Read(string path) =>
         JsonSerializer.Deserialize<RunResult>(File.ReadAllText(path), BytexJson.Options) ?? throw new UsageException($"{path} is empty.");
 
     /// <summary>The money of the account: what everything it holds is worth, less what it owes.</summary>
-    public decimal Money(UnixNanos at) => EquityCurves.Values.Single().Last(point => point.Timestamp <= at).Equity;
+    public decimal Money(UnixNanos at) => EquityCurves[Totals.Currency.Code].Last(point => point.Timestamp <= at).Equity;
 
     /// <summary>What is held of a market; below zero for a short position.</summary>
     public decimal Held(MarketKey market, UnixNanos at) =>
