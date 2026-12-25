@@ -172,11 +172,18 @@ public sealed class PayrollGuardTests
         AssertCashBeforeEveryPayday(result, hours: 1, atLeast: 10_200m, money: 0m);
     }
 
-    [Fact]
-    public async Task A_gap_smaller_than_the_smallest_order_is_left_open()
+    [Theory]
+    [InlineData("dollars")]
+    [InlineData("coin")]
+    public async Task A_gap_smaller_than_the_smallest_order_is_left_open(string limitIn)
     {
         // The sale for the first wage fills a little low, so 3 of 10,200 dollars are missing. Selling for them would be refused every hour.
-        using SyntheticMarket market = new() { SmallestOrder = 5m, Dips = [("2025-10-30T00:00:00Z", 99_734m)] };
+        using SyntheticMarket market = new()
+        {
+            SmallestOrder = limitIn == "dollars" ? 5m : null,
+            SmallestQuantity = limitIn == "coin" ? 0.00005m : null,
+            Dips = [("2025-10-30T00:00:00Z", 99_734m)],
+        };
         await market.WriteAsync("2025-10-28T22:00:00Z", Hours(76, 100_000m));
 
         BacktestResult result = await RunAsync(Config(market, guard: false, closeAtEnd: false));
