@@ -40,7 +40,7 @@ internal static class PageData
         double? Floor(RunResult result, UnixNanos at) =>
             result.Held(spot, at) is > 0m and decimal coin ? Round(((coin * Price(at)) - result.Money(at)) / mayBeOwed / coin) : null;
 
-        IReadOnlyList<string[]> table = CsvFile.Read($"{entry}/tables/loans.csv", RunTable.Header);
+        IReadOnlyList<string[]> table = CsvFile.Read($"{entry}/tables/loans.csv", RunTable.Header(run.IsCash));
         return new
         {
             start = run.Start.ToDateTimeUtc(),
@@ -67,7 +67,7 @@ internal static class PageData
                 string[] bare = loan.Single(row => row[2] == "none"), guarded = loan.Single(row => row[2] == "guard");
                 return new object[] { loan.Key.Coin, loan.Key.Opened, bare[3], Dollars(bare[5]), guarded[3], Dollars(guarded[5]) };
             }),
-            noLoan = CsvFile.Read($"{entry}/tables/no-loan.csv", RunTable.Header).Where(row => $"{row[0]}USDT" == run.Symbol && row[2] == "guard").Select(row => Dollars(row[5])),
+            noLoan = CsvFile.Read($"{entry}/tables/no-loan.csv", RunTable.Header(run.IsCash)).Where(row => $"{row[0]}USDT" == run.Symbol && row[2] == "guard").Select(row => Dollars(row[5])),
             october = await OctoberAsync(run, table, step),
         };
     }

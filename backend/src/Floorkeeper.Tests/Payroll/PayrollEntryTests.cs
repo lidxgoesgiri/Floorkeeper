@@ -37,7 +37,7 @@ public sealed class PayrollEntryTests
     public void Tables_are_named_after_the_money_in_them(string name, string treasury)
     {
         decimal money = RunFile.Read($"{Folder()}/backtest.json").StartingBalance;
-        int charges = Array.IndexOf(RunTable.Header.Split(','), "charges");
+        int charges = Array.IndexOf(RunTable.Header(isCash: true).Split(','), "charges");
 
         Assert.All(File.ReadLines($"{Folder()}/tables/{name}.csv").Skip(1), row => Assert.Equal(treasury, Ratio(money, -Number(row.Split(',')[charges]))));
         string[] shown = [.. File.ReadLines($"{Folder()}/STUDY.md")
@@ -141,7 +141,7 @@ public sealed class PayrollEntryTests
     public void STUDY_says_how_much_of_the_money_is_in_a_few_treasuries()
     {
         string[][] rows = [.. File.ReadLines($"{Folder()}/tables/payrolls-125.csv").Skip(1).Select(row => row.Split(','))];
-        int openAtEnd = Array.IndexOf(RunTable.Header.Split(','), "open_at_end");
+        int openAtEnd = Array.IndexOf(RunTable.Header(isCash: true).Split(','), "open_at_end");
         // Too large without the guard or with it: both runs of the treasury count, or the two shares would be about different treasuries.
         HashSet<(string Coin, string Opened)> large = [.. rows.Where(row => row[openAtEnd] == "yes").Select(row => (row[0], row[1]))];
         string InLarge(string setting) => $"{100m * rows.Where(row => row[2] == setting && large.Contains((row[0], row[1]))).Sum(Money) / rows.Where(row => row[2] == setting).Sum(Money):0}%";
@@ -156,6 +156,21 @@ public sealed class PayrollEntryTests
     [Fact]
     public void README_counts_the_wages_the_cash_covered() => AssertReadmeSays(
         $"Without the guard the treasury of the picture paid {Covered("compare/eth-no-guard/result.json")} wages in full, with it {Covered("result.json")}.");
+
+    /// <summary>The same drawdown once more, from the report that the command line of the Engine wrote.</summary>
+    [Theory]
+    [InlineData("result.json", "guard")]
+    [InlineData("compare/eth-no-guard/result.json", "none")]
+    public void The_drawdown_without_wages_follows_from_the_equity_curve(string file, string setting)
+    {
+        JsonNode result = JsonNode.Parse(File.ReadAllText($"{Folder()}/{file}"))!;
+        (long Time, decimal Amount)[] Points(JsonNode? list, string amount) => [.. list!.AsArray().Select(point => (point!["timestamp"]!.GetValue<long>(), point[amount]!.GetValue<decimal>()))];
+        (long Time, decimal Amount)[] wages = Points(result["moduleCharges"], "amount");
+        decimal[] worth = [.. Points(result["equityCurves"]!["USDT"], "equity").Select(point => point.Amount - wages.Where(wage => wage.Time <= point.Time).Sum(wage => wage.Amount))];
+        decimal deepest = Enumerable.Range(0, worth.Length).Max(i => 1m - (worth[i] / worth.Take(i + 1).Append(_treasury).Max()));
+
+        Assert.Equal(Text(deepest * 100m), Text(DrawdownWithoutWages(Ether("payrolls-125", setting)["2025-10"])));
+    }
 
     private static string Covered(string file)
     {
