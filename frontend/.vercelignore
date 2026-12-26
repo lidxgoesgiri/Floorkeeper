@@ -1,0 +1,13 @@
+# Only what the build reads is uploaded
+/*
+!/app
+!/data
+!/drawing
+!/lib
+!/scenes
+!/sections
+!/next.config.ts
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+.env*
