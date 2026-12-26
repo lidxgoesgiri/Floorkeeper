@@ -7,7 +7,7 @@ Floorkeeper keeps a floor under money that sits in a coin, with one risk setting
 
 Everything runs as a backtest; nothing here trades real money.
 
-**Status:** both strategies are complete. Their rules, assumptions and limits are in the README of [the loan](backend/entries/loan/README.md) and of [the payroll](backend/entries/payroll/README.md). [`frontend/`](frontend/README.md) is a page to look through the results and to draw a crash yourself; build it to open it, it is not hosted yet.
+**Status:** both strategies are complete. Their rules, assumptions and limits are in the README of [the loan](backend/entries/loan/README.md) and of [the payroll](backend/entries/payroll/README.md). [floorkeeper.vercel.app](https://floorkeeper.vercel.app) is a page to look through the results and to draw a crash yourself; it is built from [`frontend/`](frontend/README.md).
 
 ## Three loans on real prices
 
