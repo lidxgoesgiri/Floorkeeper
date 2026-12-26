@@ -63,9 +63,10 @@ dotnet run --project src/Floorkeeper.Tool -c Release -- verify --expected entrie
 | `payrolls-150` | `strategy.wage` and `charge.amount` are 8333.33, so it is 1.50 times the wages |
 | `payrolls-200` | `strategy.wage` and `charge.amount` are 6250, so it is 2.00 times the wages |
 | `eth-worst-drop-40`, `-60` | `strategy.worstDrop` is 0.40 or 0.60 instead of 0.50; Ether only |
+| `eth-checks-hourly` | `strategy.checkEveryHours` is 1 instead of 24; Ether only |
 | `eth-wages-in-dollars` | `strategy.worstDrop` and `strategy.safetyLine` are 1: every wage is held in dollars from the first day, and nothing more; Ether only |
 | `eth-no-wages` | `strategy.wage` and `charge.amount` are 0.01: the same money in ether with next to nothing to pay; Ether only |
-| `test-payrolls-125`, `test-wages-in-dollars`, `test-no-wages` | the same three for the 20 coins of `test-coins.csv` |
+| `test-payrolls-125`, `test-checks-hourly`, `test-wages-in-dollars`, `test-no-wages` | the same four for the 20 coins of `test-coins.csv` |
 
 ## Numbers of the page
 
@@ -77,7 +78,7 @@ This writes `loan.json` and `payroll.json` from the committed results and tables
 
 ## Entries
 
-A folder in `entries/`, `loan` or `payroll`, is what one strategy contributes to `examples/community/` in the BYTEX repository: a README with its picture, a longer `STUDY.md`, the configs, the results and the tables. This puts it into a clone of that repository, together with the source and the tests, and runs there every command of these pages:
+A folder in `entries/`, `loan` or `payroll`, is what one strategy contributes to `examples/community/` in the BYTEX repository: a README with its picture, longer pages next to it, the configs, the results and the tables. This puts it into a clone of that repository, together with the source and the tests, and runs there every command of these pages:
 
 ```sh
 scripts/export-entry.sh loan ../../bytex
