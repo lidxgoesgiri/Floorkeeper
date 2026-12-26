@@ -53,7 +53,8 @@ export const rest = (page: Page, selector: string) =>
   page.evaluate(async (selector) => {
     const node = document.querySelector(selector)!;
     let seen = '';
-    for (let still = 0; still < 4; ) {
+    // A scene that settles can show the last sign but one for ten frames.
+    for (let still = 0; still < 12; ) {
       await new Promise(requestAnimationFrame);
       still = node.outerHTML === seen ? still + 1 : 0;
       seen = node.outerHTML;
