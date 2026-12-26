@@ -13,6 +13,10 @@ next-env.d.ts
 /frontend/out/
 /frontend/test-results/
 
+# Link to the hosted page, and what the tool behind it downloads
+.vercel/
+.env*
+
 # Market data, built plugins and run reports are produced locally.
 # The patterns are anchored so that source folders named Data are not ignored on Windows.
 /backend/data/

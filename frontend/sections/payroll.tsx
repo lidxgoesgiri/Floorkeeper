@@ -26,7 +26,7 @@ export function Payroll() {
         <p>
           A team puts 150,000 USDT into ether and owes {number(payroll.wage)} USDT of wages on the first of every month. Here the floor is the wages still to pay, and each payday takes
           one step off it. Once a day Floorkeeper keeps enough of the money in dollars to survive a fall of half. All twelve wages get paid. Without it the money runs out after the
-          eighth.
+          eighth. The code is in <a href="https://github.com/BYTEX-TRADE/bytex/pull/5471">a pull request of its own</a>.
         </p>
       </div>
       <div className="track">

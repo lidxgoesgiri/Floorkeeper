@@ -23,6 +23,10 @@ npm test
 
 The tests of the page open the exported files, so build first. They run in the Google Chrome that is installed. `npx playwright test --project=unit` runs only those that need no browser.
 
+## Publishing
+
+The page is at <https://floorkeeper.vercel.app>. In this folder, `vercel deploy --prod` builds and publishes it again. Only the files that `.vercelignore` allows are uploaded; `vercel deploy --dry` lists them and uploads nothing.
+
 ## Folders
 
 | Folder | What it holds |
