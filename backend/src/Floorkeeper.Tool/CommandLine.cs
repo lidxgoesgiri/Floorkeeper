@@ -80,7 +80,8 @@ internal sealed class CommandLine
             throw new UsageException("--parallel needs a whole number above 0.");
         }
 
-        RunFile[] coins = [.. TableArchives(run, InstrumentSheet.Read(run.EntryFolder), options)];
+        IReadOnlyList<InstrumentRow> instruments = InstrumentSheet.Read(run.EntryFolder);
+        RunFile[] coins = [.. TableArchives(run, instruments, options)];
         if (Array.Find(coins, coin => !Directory.Exists(coin.Archive)) is { } missing)
         {
             throw new UsageException($"There is no archive {missing.Archive}. The data command makes it, with --table and the same --config, --to and --symbols.");
@@ -89,13 +90,14 @@ internal sealed class CommandLine
         List<string> rows = [];
         foreach (RunFile coin in coins)
         {
-            IReadOnlyList<string> done = await RunTable.RowsAsync(coin, run.Months.Count(), parallel);
+            bool hasLeft = instruments.Any(row => row.Symbol == coin.Symbol && row.To == coin.Months.Last());
+            IReadOnlyList<string> done = await RunTable.RowsAsync(coin, ParseMonth(options.Require("--to")), run.Months.Count(), hasLeft, parallel);
             await Out.WriteLineAsync($"{coin.Symbol}: {done.Count} runs");
             rows.AddRange(done);
         }
 
         IReadOnlyList<string> summary = TableSummary.Rows(rows, run.StartingBalance);
-        CsvFile.Write(output, RunTable.Header, rows);
+        CsvFile.Write(output, RunTable.Header(run.IsCash), rows);
         CsvFile.Write($"{Path.ChangeExtension(output, null)}-summary.csv", TableSummary.Header, summary);
         await Out.WriteLineAsync(string.Join(Environment.NewLine, summary.Prepend(TableSummary.Header)));
         int wrong = rows.Count(RunTable.IsWrong);
@@ -141,11 +143,11 @@ internal sealed class CommandLine
         string[] symbols = options.Find("--symbols")?.Split(',') ?? [.. instruments.Select(row => row.Symbol).Distinct()];
         foreach (string symbol in symbols)
         {
-            DateOnly from = instruments.FirstOrDefault(row => row.Symbol == symbol)?.From
-                ?? throw new UsageException($"instruments.csv has no {symbol}.");
-            int openings = ((to.Year - from.Year) * 12) + to.Month - from.Month + 1;
-            yield return openings > 0
-                ? run.ForMonths(symbol, from, openings + run.Months.Count() - 1, Path.Join(Path.GetDirectoryName(run.Archive), $"table-{symbol}").Replace('\\', '/'))
+            InstrumentRow coin = instruments.FirstOrDefault(row => row.Symbol == symbol) ?? throw new UsageException($"instruments.csv has no {symbol}.");
+            DateOnly from = coin.From, last = to.AddMonths(run.Months.Count() - 1);
+            last = coin.To < last ? coin.To.Value : last;
+            yield return from <= to
+                ? run.ForMonths(symbol, from, ((last.Year - from.Year) * 12) + last.Month - from.Month + 1, Path.Join(Path.GetDirectoryName(run.Archive), $"table-{symbol}").Replace('\\', '/'))
                 : throw new UsageException($"The table of {symbol} starts in {from:yyyy-MM}.");
         }
     }

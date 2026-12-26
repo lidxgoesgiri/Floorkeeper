@@ -120,8 +120,9 @@ internal sealed class CatalogBuilder
             }
         }
 
-        // The Engine starts a run at the first price it finds and says nothing when that is late.
-        foreach (UnixNanos edge in (UnixNanos[])[run.Start, run.End])
+        // The Engine starts a run at the first price it finds and says nothing when that is late. A coin that has left the venue stops
+        // at some hour of its last month.
+        foreach (UnixNanos edge in TermsOf(feed).To == run.Months.Last() ? (UnixNanos[])[run.Start] : [run.Start, run.End])
         {
             if (!bars.Exists(bar => bar.EventTime == edge))
             {
