@@ -59,6 +59,9 @@ internal sealed class RunFile
     /// <summary>The folder with <c>instruments.csv</c>: the one the config is in, or one above it.</summary>
     public string EntryFolder { get; }
 
+    /// <summary>The coins and the terms they trade under, unless a command names another sheet.</summary>
+    public string InstrumentFile => $"{EntryFolder}/{InstrumentSheet.FileName}";
+
     /// <summary>The first day of every month the bars open in. A bar opens an hour before it closes.</summary>
     public IEnumerable<DateOnly> Months
     {

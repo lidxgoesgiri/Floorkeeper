@@ -6,7 +6,7 @@ using Bytex.Core.Model.Primitives;
 
 namespace Floorkeeper.Tool.Data;
 
-/// <summary>The terms every market trades under, from the <c>instruments.csv</c> of an entry.</summary>
+/// <summary>The terms every market trades under, from the <c>instruments.csv</c> of an entry or another sheet like it.</summary>
 internal static class InstrumentSheet
 {
     public const string FileName = "instruments.csv";
@@ -14,9 +14,8 @@ internal static class InstrumentSheet
     private const string _header = "symbol,market,from,priceStep,sizeStep,marginInit,marginMaint,makerFee,takerFee";
     private const string _toColumn = ",to";
 
-    public static IReadOnlyList<InstrumentRow> Read(string folder)
+    public static IReadOnlyList<InstrumentRow> Read(string path)
     {
-        string path = $"{folder}/{FileName}";
         // A sheet with a coin that has left the venue has one more column.
         string to = File.ReadLines(path).FirstOrDefault() == _header + _toColumn ? _toColumn : "";
         try

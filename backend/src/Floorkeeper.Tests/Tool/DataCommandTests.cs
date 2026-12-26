@@ -382,6 +382,18 @@ public sealed class DataCommandTests : IDisposable
         Assert.Equal((4, UnixNanos.Parse("2025-11-01T01:00:00Z")), (bars.Count, bars[^1].EventTime));
     }
 
+    [Fact]
+    public async Task The_archive_can_be_of_a_coin_from_another_sheet()
+    {
+        string sheet = await File.ReadAllTextAsync($"{Entry}/instruments.csv");
+        await File.WriteAllTextAsync($"{Entry}/others.csv", sheet);
+        await File.WriteAllTextAsync($"{Entry}/instruments.csv", sheet.Replace("BTC", "ETH", StringComparison.Ordinal));
+
+        Assert.Equal((0, ""), await DataAsync(arguments: ["--coins", $"{Entry}/others.csv"]));
+
+        Assert.Equal(3, (await BarsAsync(SyntheticMarket.SpotBars)).Count);
+    }
+
     [Theory]
     [InlineData("--table")]
     [InlineData("--table", "--to", "December")]

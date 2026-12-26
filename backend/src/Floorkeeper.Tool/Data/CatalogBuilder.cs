@@ -101,7 +101,7 @@ internal sealed class CatalogBuilder
 
     private InstrumentRow TermsOf(Feed feed) =>
         _instruments.FirstOrDefault(row => row.Symbol == feed.Symbol && row.IsPerp == feed.IsPerp)
-        ?? throw new UsageException($"{InstrumentSheet.FileName} has no line for {feed.Market}.");
+        ?? throw new UsageException($"The sheet of coins has no line for {feed.Market}.");
 
     private async Task<IEnumerable<IData>> ReadBarsAsync(ArchiveFile[] files, Feed feed, CandleSeries series, RunFile run)
     {
