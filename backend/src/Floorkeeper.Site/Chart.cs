@@ -8,6 +8,9 @@ internal static class Chart
 {
     private const double _left = 52, _right = 588, _top = 84, _bottom = 384;
 
+    /// <summary>The lines in the order of a legend. The dashes tell the last one from the others without its colour.</summary>
+    private static readonly string[] _strokes = ["stroke=\"#191919\"", "stroke=\"#d4380d\"", "stroke=\"#1668c7\"", "stroke=\"#0b8a7a\" stroke-dasharray=\"7 4\""];
+
     /// <summary>Bitcoin, and the price at which the lender sells it.</summary>
     /// <param name="loan">What <see cref="PageData"/> wrote to <c>loan.json</c>.</param>
     public static string Loan(JsonElement loan)
@@ -47,11 +50,11 @@ internal static class Chart
             """));
     }
 
-    /// <summary>The wages still to pay, and what the treasury is worth.</summary>
+    /// <summary>The wages still to pay, and what the treasury is worth: without the guard, with it, and with all wages in dollars from the first day.</summary>
     /// <param name="payroll">What <see cref="PageData"/> wrote to <c>payroll.json</c>: the money at the start and at every midnight after it.</param>
     public static string Payroll(JsonElement payroll)
     {
-        double[] bare = Numbers(payroll.GetProperty("without")), guarded = Numbers(payroll.GetProperty("money"));
+        double[] bare = Numbers(payroll.GetProperty("without")), guarded = Numbers(payroll.GetProperty("money")), dollars = Numbers(payroll.GetProperty("dollars"));
         DateTime start = payroll.GetProperty("start").GetDateTime(), end = payroll.GetProperty("end").GetDateTime();
         DateTime[] paydays = [.. payroll.GetProperty("paydays").EnumerateArray().Select(day => day.GetDateTime())];
         double wage = payroll.GetProperty("wage").GetDouble();
@@ -69,17 +72,18 @@ internal static class Chart
             payroll,
             Y,
             [0, 50, 100, 150],
-            ["Wages still to pay", "Treasury, no guard", "Treasury, guard on"],
+            ["Wages still to pay", "Treasury, no guard", "Treasury, guard on", "Dollars on day one"],
             Text($"""
-            <title id="title">What one treasury is worth without the guard and with it, and the wages it still has to pay</title>
-            <desc id="desc">The treasury at every midnight UTC. The wages still to pay go down from {Left(start):N0} USDT to nothing in {paydays.Length} steps. Without the guard the treasury is worth less than those wages for the first time on {Midnight(tooLittle):d MMMM yyyy}, is empty on {Midnight(empty):d MMMM yyyy} and ends {-bare[^1]:N0} USDT short. With the guard it covers them on every day, and {guarded[^1]:N0} USDT are left.</desc>
+            <title id="title">What one treasury is worth under three plans, and the wages it still has to pay</title>
+            <desc id="desc">The treasury at every midnight UTC. The wages still to pay go down from {Left(start):N0} USDT to nothing in {paydays.Length} steps. Without the guard the treasury is worth less than those wages for the first time on {Midnight(tooLittle):d MMMM yyyy}, is empty on {Midnight(empty):d MMMM yyyy} and ends {-bare[^1]:N0} USDT short. With the guard it covers them on every day, and {guarded[^1]:N0} USDT are left. With all wages in dollars on day one it is {dollars[^1]:N0} USDT.</desc>
             """),
-            "With the guard the money outlasts the wages",
+            Text($"Without the guard the money is gone in {Midnight(empty):MMMM}"),
             Text($"USDT, treasury in ether opened on {start:d MMMM yyyy}"),
             Text($"""
             <path d="{wages}H{_left}Z" fill="#191919" fill-opacity=".07"/>
             <path d="{wages}" fill="none" stroke="#191919" stroke-width="2"/>
             <path d="{Line(bare)}" fill="none" stroke="#d4380d" stroke-width="3" stroke-linejoin="round"/>
+            <path d="{Line(dollars)}" fill="none" {_strokes[3]} stroke-width="3" stroke-linejoin="round"/>
             <path d="{Line(guarded)}" fill="none" stroke="#1668c7" stroke-width="3" stroke-linejoin="round"/>
             <circle cx="{X(empty):0.0}" cy="{Y(bare[empty]):0.0}" r="7" fill="#d4380d" stroke="#fff" stroke-width="2"/>
             <text x="{X(empty) - 14:0.0}" y="{Y(bare[empty]) + 24:0.0}" fill="#191919" text-anchor="end">empty on {Midnight(empty):d MMM yyyy}</text>
@@ -98,8 +102,8 @@ internal static class Chart
         IEnumerable<string> months = new[] { 0, 3, 6, 9 }.Select(month => Text(
             $"""<text x="{Month(month):0.0}" y="{_bottom + 25}" fill="#666" text-anchor="{(month == 0 ? "start" : "middle")}">{start.AddMonths(month):MMM yyyy}</text>"""));
         // The corner that every line leaves empty.
-        IEnumerable<string> names = legend.Zip(["#191919", "#d4380d", "#1668c7"], (name, color) => (name, color)).Select((line, row) => Text(
-            $"""<path d="M300 {_top + 24 + (26 * row)}h26" stroke="{line.color}" stroke-width="3"/><text x="336" y="{_top + 30 + (26 * row)}" fill="#191919">{line.name}</text>"""));
+        IEnumerable<string> names = legend.Zip(_strokes, (name, stroke) => (name, stroke)).Select((line, row) => Text(
+            $"""<path d="M300 {_top + 24 + (26 * row)}h26" {line.stroke} stroke-width="3"/><text x="336" y="{_top + 30 + (26 * row)}" fill="#191919">{line.name}</text>"""));
 
         return Text($"""
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" width="600" height="420" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" role="img" aria-labelledby="title desc">

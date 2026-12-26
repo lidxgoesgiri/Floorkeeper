@@ -75,6 +75,7 @@ internal static class PageData
     private static object Payroll(string entry)
     {
         (RunFile run, RunResult with, RunResult without) = Read(entry);
+        RunResult dollars = RunResult.Read($"{entry}/compare/{Coin(run)}-wages-in-dollars/result.json");
         UnixNanos[] days = [.. Checks(run, Step(run))];
         return new
         {
@@ -83,6 +84,7 @@ internal static class PageData
             wage = Round(-with.ModuleCharges[0].Amount, 2),
             money = days.Select(at => Round(with.Money(at))),
             without = days.Select(at => Round(without.Money(at))),
+            dollars = days.Select(at => Round(dollars.Money(at))),
             paydays = with.ModuleCharges.Select(charge => charge.Timestamp.ToDateTimeUtc()),
             left = Round(with.Totals.EndingBalance, 2),
             leftWithout = Round(without.Totals.EndingBalance, 2),
