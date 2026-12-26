@@ -44,6 +44,7 @@ dotnet run --project src/Floorkeeper.Tool -c Release -- verify --expected entrie
 ```
 
 - Without `--symbols` it takes every coin in `instruments.csv`: 2,406 files (58 MB) for the loan, 805 files (30 MB) for the payroll.
+- `--coins entries/payroll/test-coins.csv` takes the coins of another sheet, with the config as it is: 1,531 files (51 MB) for that one. A coin that has left Binance has its last month with prices in the column `to`.
 - `--parallel 6` works on six months at once; the default is 2.
 - `--set strategy.worstDrop=0.40` changes a setting of the strategy, `charge.<name>` one of the monthly charge, `venue.<name>` one of the venue. Several are separated by commas.
 - `reports/btc.csv` has a row per run and `reports/btc-summary.csv` the averages. `ending_balance`, `funding` and `charges` are in USDT. `short_cuts` and `coin_sales` count what the strategy decided, not what the venue sold in a liquidation.
@@ -64,6 +65,7 @@ dotnet run --project src/Floorkeeper.Tool -c Release -- verify --expected entrie
 | `eth-worst-drop-40`, `-60` | `strategy.worstDrop` is 0.40 or 0.60 instead of 0.50; Ether only |
 | `eth-wages-in-dollars` | `strategy.worstDrop` and `strategy.safetyLine` are 1: every wage is held in dollars from the first day, and nothing more; Ether only |
 | `eth-no-wages` | `strategy.wage` and `charge.amount` are 0.01: the same money in ether with next to nothing to pay; Ether only |
+| `test-payrolls-125`, `test-wages-in-dollars`, `test-no-wages` | the same three for the 20 coins of `test-coins.csv` |
 
 ## Numbers of the page
 

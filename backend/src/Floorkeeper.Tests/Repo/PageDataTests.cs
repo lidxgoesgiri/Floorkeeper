@@ -8,7 +8,7 @@ namespace Floorkeeper.Tests.Repo;
 /// The numbers of the page, from two made-up entries on the same prices: 100, then 62 from 31 October 12:00 on, with a moment at 50 an
 /// hour later. Every figure below was worked out by hand: 0.1% of a coin trade and 0.05% of a perpetual trade go to the venue, a month
 /// costs 10, and the lender sells when what is owed is more than 80% of what the coin is worth. The payroll has a cash account: six coins
-/// are bought there with the guard, and nine without it.
+/// are bought there with the guard, nine without it, and three when all wages are kept in dollars.
 /// </summary>
 public sealed class PageDataTests : IAsyncLifetime
 {
@@ -87,6 +87,7 @@ public sealed class PageDataTests : IAsyncLifetime
             {"start":"2025-10-30T01:00:00Z","end":"2025-11-02T00:00:00Z","wage":10,
             "money":[999,999,761,761],
             "without":[999,999,647,647],
+            "dollars":[1000,1000,876,876],
             "paydays":["2025-11-01T00:00:00Z"],
             "left":761.03,"leftWithout":646.54}
             """.ReplaceLineEndings("") + "\n",
@@ -104,7 +105,7 @@ public sealed class PageDataTests : IAsyncLifetime
         Assert.False(Directory.Exists(Output));
     }
 
-    /// <summary>The config, and the results of the run with the guard and without it, where an entry keeps them.</summary>
+    /// <summary>The config, and the results of the run with the guard and of those it is compared with, where an entry keeps them.</summary>
     private async Task WriteEntryAsync(string entry, string start, string end, int checkEveryHours, string with, string without)
     {
         bool isLoan = entry == "loan";
@@ -145,6 +146,11 @@ public sealed class PageDataTests : IAsyncLifetime
         await WriteAsync($"{entry}/backtest.json", Config($"\"checkEveryHours\": {checkEveryHours}"));
         await WriteAsync($"{entry}/result.json", ReportWriter.ToJson(await engine.RunAsync(Config(with))));
         await WriteAsync($"{entry}/compare/btc-no-guard/result.json", ReportWriter.ToJson(await engine.RunAsync(Config(without))));
+        if (!isLoan)
+        {
+            await WriteAsync($"{entry}/compare/btc-wages-in-dollars/result.json", ReportWriter.ToJson(await engine.RunAsync(Config("\"size\": 3"))));
+        }
+
         Assert.Empty(engine.Errors);
     }
 
