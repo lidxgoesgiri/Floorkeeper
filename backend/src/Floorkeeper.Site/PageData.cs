@@ -34,7 +34,7 @@ internal static class PageData
         MarketKey spot = run.Feeds.First(feed => !feed.IsPerp).Market;
         MarketKey perp = run.Feeds.First(feed => feed.IsPerp).Market;
         // The lender sells when the money left is worth less than the maintenance margin of the coin.
-        decimal mayBeOwed = 1m - InstrumentSheet.Read(entry).First(row => row.Symbol == run.Symbol && !row.IsPerp).MarginMaint;
+        decimal mayBeOwed = 1m - InstrumentSheet.Read(run.InstrumentFile).First(row => row.Symbol == run.Symbol && !row.IsPerp).MarginMaint;
         IReadOnlyList<Bar> bars = await SpotBarsAsync(run.Archive, run.Symbol, run.Start, run.End);
         decimal Price(UnixNanos at) => bars.Last(bar => bar.EventTime <= at).Close.Value;
         double? Floor(RunResult result, UnixNanos at) =>

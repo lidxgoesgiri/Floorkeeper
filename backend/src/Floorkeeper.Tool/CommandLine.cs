@@ -14,9 +14,10 @@ internal sealed class CommandLine
 {
     private const string _usage = """
         Usage:
-          data --config <backtest.json> [--table --to <yyyy-MM> [--symbols <A,B>]] [--record]
-          table --config <backtest.json> --to <yyyy-MM> --out <file.csv> [--symbols <A,B>] [--set <name=value,...>] [--parallel <runs>]
+          data --config <backtest.json> [--table --to <yyyy-MM> [--symbols <A,B>]] [--coins <sheet.csv>] [--record]
+          table --config <backtest.json> --to <yyyy-MM> --out <file.csv> [--symbols <A,B>] [--coins <sheet.csv>] [--set <name=value,...>] [--parallel <runs>]
           verify --expected <file> --actual <file>     two result.json, or two tables
+        The coins come from the instruments.csv of the entry, or from the sheet that --coins names.
         """;
 
     public HttpMessageHandler Http { get; init; } = new SocketsHttpHandler { AllowAutoRedirect = false };
@@ -37,8 +38,8 @@ internal sealed class CommandLine
         {
             await (args.FirstOrDefault() switch
             {
-                "data" => DataAsync(new Options(args[1..], ["--table", "--record"], ["--config", "--to", "--symbols"])),
-                "table" => TableAsync(new Options(args[1..], [], ["--config", "--to", "--out", "--symbols", "--set", "--parallel"])),
+                "data" => DataAsync(new Options(args[1..], ["--table", "--record"], ["--config", "--to", "--symbols", "--coins"])),
+                "table" => TableAsync(new Options(args[1..], [], ["--config", "--to", "--out", "--symbols", "--coins", "--set", "--parallel"])),
                 "verify" => VerifyAsync(new Options(args[1..], [], ["--expected", "--actual"])),
                 _ => throw new UsageException(_usage),
             });
@@ -59,7 +60,7 @@ internal sealed class CommandLine
     private async Task DataAsync(Options options)
     {
         RunFile run = RunFile.Read(options.Require("--config"));
-        IReadOnlyList<InstrumentRow> instruments = InstrumentSheet.Read(run.EntryFolder);
+        IReadOnlyList<InstrumentRow> instruments = InstrumentSheet.Read(Sheet(run, options));
         bool isTable = options.Has("--table");
         Manifest manifest = new($"{run.EntryFolder}/{(isTable ? "tables/" : "")}checksums.csv");
         using BinanceArchive binance = new(Http, RawFolder, RetryPause);
@@ -80,7 +81,7 @@ internal sealed class CommandLine
             throw new UsageException("--parallel needs a whole number above 0.");
         }
 
-        IReadOnlyList<InstrumentRow> instruments = InstrumentSheet.Read(run.EntryFolder);
+        IReadOnlyList<InstrumentRow> instruments = InstrumentSheet.Read(Sheet(run, options));
         RunFile[] coins = [.. TableArchives(run, instruments, options)];
         if (Array.Find(coins, coin => !Directory.Exists(coin.Archive)) is { } missing)
         {
@@ -143,7 +144,7 @@ internal sealed class CommandLine
         string[] symbols = options.Find("--symbols")?.Split(',') ?? [.. instruments.Select(row => row.Symbol).Distinct()];
         foreach (string symbol in symbols)
         {
-            InstrumentRow coin = instruments.FirstOrDefault(row => row.Symbol == symbol) ?? throw new UsageException($"instruments.csv has no {symbol}.");
+            InstrumentRow coin = instruments.FirstOrDefault(row => row.Symbol == symbol) ?? throw new UsageException($"{Sheet(run, options)} has no {symbol}.");
             DateOnly from = coin.From, last = to.AddMonths(run.Months.Count() - 1);
             last = coin.To < last ? coin.To.Value : last;
             yield return from <= to
@@ -151,6 +152,8 @@ internal sealed class CommandLine
                 : throw new UsageException($"The table of {symbol} starts in {from:yyyy-MM}.");
         }
     }
+
+    private static string Sheet(RunFile run, Options options) => options.Find("--coins") ?? run.InstrumentFile;
 
     private static DateOnly ParseMonth(string text) =>
         DateOnly.TryParseExact(text, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly month)

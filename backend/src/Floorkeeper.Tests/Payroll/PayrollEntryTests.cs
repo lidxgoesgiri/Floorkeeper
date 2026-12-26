@@ -152,6 +152,18 @@ public sealed class PayrollEntryTests
             StringComparison.Ordinal);
     }
 
+    /// <summary>Nobody picked the coins of the test: they are the first of the ranking with no reason to be left out.</summary>
+    [Fact]
+    public void STUDY_tests_the_largest_coins_that_were_not_used_before()
+    {
+        string[][] pairs = [.. File.ReadLines($"{Folder()}/tables/volume-2020-01.csv").Skip(1).Select(row => row.Split(','))];
+        string[] coins = [.. pairs.Where(pair => pair[3] is "" or "in the test").Take(20).Select(pair => pair[1][..^"USDT".Length])];
+
+        Assert.Equal(pairs.OrderByDescending(pair => Number(pair[2])), pairs);
+        Assert.Equal(coins, pairs.Where(pair => pair[3] == "in the test").Select(pair => pair[1][..^"USDT".Length]));
+        Assert.Contains($"ranks all {pairs.Length} pairs of that month. The 20 are {string.Join(", ", coins[..^1])} and {coins[^1]}.", File.ReadAllText($"{Folder()}/STUDY.md"), StringComparison.Ordinal);
+    }
+
     /// <summary>Added up from the trades, so the count does not rest on the balance the Engine reports.</summary>
     [Fact]
     public void README_counts_the_wages_the_cash_covered() => AssertReadmeSays(
