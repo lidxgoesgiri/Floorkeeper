@@ -117,7 +117,18 @@ public sealed class LoanEntryTests
         AssertReadmeSays($"Falls ended {fell} of the {with[2]} guarded loans, spikes {sold.Length - fell}");
     }
 
-    private static void AssertReadmeSays(string sentence) => Assert.Contains(sentence, File.ReadAllText($"{Folder()}/README.md"), StringComparison.Ordinal);
+    /// <summary>The test on the years before 2020, by the sheet that was published before the prices were downloaded.</summary>
+    [Fact]
+    public void STUDY_counts_the_loans_of_the_years_before()
+    {
+        string[] loans = Openings($"{Folder()}/test-2017-coins.csv", "2019-01");
+
+        AssertPageSays("STUDY.md", $"That makes {loans.Length} loans, {loans.Count(loan => loan.StartsWith("BTC,", StringComparison.Ordinal))} of them in Bitcoin.");
+    }
+
+    private static void AssertReadmeSays(string sentence) => AssertPageSays("README.md", sentence);
+
+    private static void AssertPageSays(string page, string sentence) => Assert.Contains(sentence, File.ReadAllText($"{Folder()}/{page}"), StringComparison.Ordinal);
 
     /// <summary>The loan of every month without the guard, with it, and with half of the coin sold instead. The last one grows as bitcoin does, less the fees.</summary>
     private static (string[] Without, string[] With, string[] NoLoan)[] AllBitcoinLoans()
