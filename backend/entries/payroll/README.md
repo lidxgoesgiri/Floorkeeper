@@ -12,6 +12,8 @@ The picture is the run submitted here: 150,000 USDT in ether from October 2025, 
 
 When ether rises, the order turns round. Opened in October 2023, before ether rose by 54%, the same treasury ended with 116,076 USDT without the guard, 69,737 with it and 45,786 with dollars on day one.
 
+![The same treasury from October 2023 to September 2024. All three plans pay every wage, and the guard ends between the other two.](chart-2023.svg)
+
 ## Results
 
 The same treasury, opened in every month from February 2020 to December 2025, on Binance prices and after fees. What was left is a share of the 150,000 USDT. Below zero is what was missing.
@@ -75,7 +77,7 @@ The last command prints `match`, or names the first difference. All four take ab
 python3 examples/community/lidxgoesgiri-floorkeeper-payroll/check.py
 ```
 
-This works out the run above and the two it is compared with again, without the Engine and without .NET, and compares every order, wage, hourly balance and total with the `result.json` files. It is one file of plain Python, 3.9 or later. The account, the fills and the rule are written out in it a second time, and it shares no code with the Engine or the strategy. With `--tables` it does the same for all 17096 rows of the 16 tables, from 94 MB of prices, in about three minutes. It has the same author, so it can find a slip in the code or in a table, but not a mistake in the idea.
+This works out all six runs of this folder again, without the Engine and without .NET, and compares every order, wage, hourly balance and total with the `result.json` files. It is one file of plain Python, 3.9 or later. The account, the fills and the rule are written out in it a second time, and it shares no code with the Engine or the strategy. With `--tables` it does the same for all 17096 rows of the 16 tables, from 94 MB of prices, in about three minutes. It has the same author, so it can find a slip in the code or in a table, but not a mistake in the idea.
 
 ## The strategy
 

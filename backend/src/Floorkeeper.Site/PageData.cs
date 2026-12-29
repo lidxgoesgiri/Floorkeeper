@@ -18,7 +18,7 @@ internal static class PageData
     public static async Task WriteAsync(string entries, string output)
     {
         object loan = await LoanAsync($"{entries}/loan");
-        object payroll = Payroll($"{entries}/payroll");
+        JsonElement payroll = Payroll($"{entries}/payroll");
         Directory.CreateDirectory(output);
         await File.WriteAllTextAsync($"{output}/loan.json", JsonSerializer.Serialize(loan) + "\n");
         await File.WriteAllTextAsync($"{output}/payroll.json", JsonSerializer.Serialize(payroll) + "\n");
@@ -72,12 +72,13 @@ internal static class PageData
         };
     }
 
-    private static object Payroll(string entry)
+    /// <summary>One treasury under three plans: the submitted run, or the run of <c>compare</c> with this name, and the two it is compared with.</summary>
+    public static JsonElement Payroll(string entry, string? name = null)
     {
-        (RunFile run, RunResult with, RunResult without) = Read(entry);
-        RunResult dollars = RunResult.Read($"{entry}/compare/{Coin(run)}-wages-in-dollars/result.json");
+        (RunFile run, RunResult with, RunResult without) = Read(entry, name);
+        RunResult dollars = RunResult.Read($"{entry}/compare/{name ?? Coin(run)}-wages-in-dollars/result.json");
         UnixNanos[] days = [.. Checks(run, Step(run))];
-        return new
+        return JsonSerializer.SerializeToElement(new
         {
             start = run.Start.ToDateTimeUtc(),
             end = run.End.ToDateTimeUtc(),
@@ -88,7 +89,7 @@ internal static class PageData
             paydays = with.ModuleCharges.Select(charge => charge.Timestamp.ToDateTimeUtc()),
             left = Round(with.Totals.EndingBalance, 2),
             leftWithout = Round(without.Totals.EndingBalance, 2),
-        };
+        });
     }
 
     /// <summary>
@@ -112,10 +113,11 @@ internal static class PageData
         return new { at = check.ToDateTimeUtc(), falls = falls.OrderBy(fall => fall.Percent).Select(fall => new object[] { fall.Coin, fall.Percent }) };
     }
 
-    private static (RunFile Run, RunResult With, RunResult Without) Read(string entry)
+    private static (RunFile Run, RunResult With, RunResult Without) Read(string entry, string? name = null)
     {
-        RunFile run = RunFile.Read($"{entry}/backtest.json");
-        return (run, RunResult.Read($"{entry}/result.json"), RunResult.Read($"{entry}/compare/{Coin(run)}-no-guard/result.json"));
+        string folder = name is null ? entry : $"{entry}/compare/{name}";
+        RunFile run = RunFile.Read($"{folder}/backtest.json");
+        return (run, RunResult.Read($"{folder}/result.json"), RunResult.Read($"{entry}/compare/{name ?? Coin(run)}-no-guard/result.json"));
     }
 
     private static string Coin(RunFile run) => run.Symbol[..^"USDT".Length].ToLowerInvariant();
