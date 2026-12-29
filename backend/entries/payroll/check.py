@@ -2,7 +2,7 @@
 """Works out the results of this entry a second time, without the Engine and without .NET.
 
     python3 check.py                 result.json and the two results in compare/
-    python3 check.py --tables        every row of every table, for all coins (81 MB of prices)
+    python3 check.py --tables        every row of every table, for all coins (94 MB of prices)
     python3 check.py --tables ETH    only the rows of these coins
 
 The prices are the files of the data command, from ./data/floorkeeper/raw or else from data.binance.vision. Each has to match its
@@ -44,6 +44,10 @@ TABLES = {
     'test-checks-hourly': ('test-coins.csv', {'checkEveryHours': '1'}),
     'test-wages-in-dollars': ('test-coins.csv', {'worstDrop': '1', 'safetyLine': '1'}),
     'test-no-wages': ('test-coins.csv', {'wage': '0.01', 'amount': '0.01'}),
+    'test-2017-payrolls-125': ('test-2017-coins.csv', {}),
+    'test-2017-checks-hourly': ('test-2017-coins.csv', {'checkEveryHours': '1'}),
+    'test-2017-wages-in-dollars': ('test-2017-coins.csv', {'worstDrop': '1', 'safetyLine': '1'}),
+    'test-2017-no-wages': ('test-2017-coins.csv', {'wage': '0.01', 'amount': '0.01'}),
 }
 
 
@@ -381,7 +385,7 @@ def main():
     with ProcessPoolExecutor() as pool:
         for title, answer in [(title, pool.submit(*check)) for title, check in checks.items()]:
             wrong, size = answer.result()
-            print(f'{title:<40} {len(wrong)} of {size} differ' if wrong else f'{title:<40} match ({size})', flush=True)
+            print(f'{title:<45} {len(wrong)} of {size} differ' if wrong else f'{title:<45} match ({size})', flush=True)
             for here, there in wrong[:1]:
                 print(f'  here: {here}\n  file: {there}', flush=True)
             all_match = all_match and not wrong
