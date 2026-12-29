@@ -20,7 +20,7 @@ public sealed class PayrollEntryTests
     {
         string[] payrolls = [.. EntryFiles.Configs().Where(json => json.Contains(typeof(PayrollGuard).FullName!, StringComparison.Ordinal))];
 
-        Assert.Equal(3, payrolls.Length);
+        Assert.Equal(6, payrolls.Length);
         Assert.All(payrolls, json =>
         {
             JsonNode run = JsonNode.Parse(json)!;

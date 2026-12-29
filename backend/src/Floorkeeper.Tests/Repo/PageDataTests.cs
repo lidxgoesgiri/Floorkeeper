@@ -94,6 +94,33 @@ public sealed class PageDataTests : IAsyncLifetime
             await File.ReadAllTextAsync($"{Output}/payroll.json"));
     }
 
+    /// <summary>The second picture shows another year. Its three runs stand next to each other in compare; here two of them have changed places.</summary>
+    [Fact]
+    public void Payroll_numbers_of_another_year_come_from_its_own_runs()
+    {
+        string entry = $"{_market.Root}/payroll", compare = $"{entry}/compare";
+        foreach ((string from, string to) in new[]
+        {
+            ($"{entry}/backtest.json", "btc-2023/backtest.json"), ($"{entry}/result.json", "btc-2023/result.json"),
+            ($"{compare}/btc-wages-in-dollars/result.json", "btc-2023-no-guard/result.json"), ($"{compare}/btc-no-guard/result.json", "btc-2023-wages-in-dollars/result.json"),
+        })
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName($"{compare}/{to}")!);
+            File.Move(from, $"{compare}/{to}");
+        }
+
+        Assert.Equal(
+            """
+            {"start":"2025-10-30T01:00:00Z","end":"2025-11-02T00:00:00Z","wage":10,
+            "money":[999,999,761,761],
+            "without":[1000,1000,876,876],
+            "dollars":[999,999,647,647],
+            "paydays":["2025-11-01T00:00:00Z"],
+            "left":761.03,"leftWithout":875.51}
+            """.ReplaceLineEndings(""),
+            PageData.Payroll(entry, "btc-2023").GetRawText());
+    }
+
     [Fact]
     public async Task A_missing_archive_is_named_and_nothing_is_written()
     {

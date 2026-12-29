@@ -14,7 +14,7 @@ dotnet test
 |---|---|
 | `src/Floorkeeper.Strategies` | the plugin the Engine loads: strategies and the `floorkeeper.monthlyCharge` venue module |
 | `src/Floorkeeper.Tool` | gets the prices a run needs from Binance's public archive, opens the run in every month, and compares results |
-| `src/Floorkeeper.Site` | writes the numbers the page in `frontend/` draws, and the picture in the README of both entries |
+| `src/Floorkeeper.Site` | writes the numbers the page in `frontend/` draws, and the pictures in the READMEs of both entries |
 | `src/Floorkeeper.Tests` | tests; those in `Repo/` start the released command line or belong to the page |
 
 ## Run a backtest
@@ -80,11 +80,11 @@ dotnet run --project src/Floorkeeper.Tool -c Release -- verify --expected entrie
 dotnet run --project src/Floorkeeper.Site -c Release -- ../frontend/data
 ```
 
-This writes `loan.json` and `payroll.json` from the committed results and tables of both entries, rounded to what the page shows, and draws the `chart.svg` of both entries from them. For the coin prices it reads the archives of the loan, so `data --config entries/loan/backtest.json` has to have run before, once as it is and once with `--table --to 2025-12`.
+This writes `loan.json` and `payroll.json` from the committed results and tables of both entries, rounded to what the page shows, and draws the `chart.svg` of both entries from them. It also draws `chart-2023.svg` of the payroll, from the three runs of that year in `compare/`. For the coin prices it reads the archives of the loan, so `data --config entries/loan/backtest.json` has to have run before, once as it is and once with `--table --to 2025-12`.
 
 ## Entries
 
-A folder in `entries/`, `loan` or `payroll`, is what one strategy contributes to `examples/community/` in the BYTEX repository: a README with its picture, longer pages next to it, the configs, the results and the tables. This puts it into a clone of that repository, together with the source and the tests, and runs there every command of these pages:
+A folder in `entries/`, `loan` or `payroll`, is what one strategy contributes to `examples/community/` in the BYTEX repository: a README with its pictures, longer pages next to it, the configs, the results and the tables. This puts it into a clone of that repository, together with the source and the tests, and runs there every command of these pages:
 
 ```sh
 scripts/export-entry.sh loan ../../bytex
