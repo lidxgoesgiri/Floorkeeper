@@ -133,10 +133,18 @@ public sealed class LoanEntryTests
             $"Without it {bitcoin.Count(loan => IsSold(loan.Without))} of the {bitcoin.Length} were, "
             + $"{bitcoin.Count(loan => string.CompareOrdinal(loan.Without[3], "2018-11-19") > 0 && string.CompareOrdinal(loan.Without[3], "2018-11-25") < 0)} of them between 19 and 24 November 2018.");
         AssertPageSays("STUDY.md", $"**When bitcoin fell, the guard left more than no guard in {fell.Count(loan => Money(loan.With) > Money(loan.Without))} of {fell.Length} loans. The rules expected that in nearly all.**");
-        Loan early = fell.Single(loan => loan.With[1] == "2018-01");
-        AssertPageSays("STUDY.md", $"The one from January 2018 was sold on 2 February without the guard, and left {Text(Growth(early.Without))}. With the guard it stayed open for the rest of the fall, and left {Text(Growth(early.With))}.");
+        Loan[] poorer = [.. fell.Where(loan => Money(loan.With) < Money(loan.Without))];
+        Assert.False(IsSold(poorer[0].Without));
+        AssertPageSays(
+            "STUDY.md",
+            $"The loan from {Month(poorer[0])} stayed open without the guard as well, and there the short only cost money. "
+            + $"The one from {Month(poorer[1])} was sold on {SoldOn(poorer[1])} without the guard, and left {Text(Growth(poorer[1].Without))}. "
+            + $"With the guard it stayed open for the rest of the fall, and left {Text(Growth(poorer[1].With))}.");
         AssertPageSays("STUDY.md", $"Next to selling coin the guard was ahead in {fell.Count(loan => Money(loan.With) > Money(loan.SellsCoin))} of the {fell.Length}.");
-        AssertPageSays("STUDY.md", $"**When bitcoin rose by half or more, the guard left less than no guard in {rose.Count(loan => Money(loan.With) < Money(loan.Without))} of {rose.Length},** as expected.");
+        Loan richer = rose.Single(loan => Money(loan.With) >= Money(loan.Without));
+        AssertPageSays(
+            "STUDY.md",
+            $"**When bitcoin rose by half or more, the guard left less than no guard in {rose.Length - 1} of {rose.Length},** as expected. The fourth, from {Month(richer)}, was liquidated without the guard on {SoldOn(richer)}.");
         Assert.Equal(["ETH 2018-06", "BNB 2018-08", "LTC 2018-06"], lost.Select(row => $"{row[0]} {row[1]}"));
         Assert.All(lost, row => Assert.Empty(row[4]));
         AssertPageSays("STUDY.md", $"None of the three ended below zero: they left {Text(Growth(lost[0]))}, {Text(Growth(lost[1]))} and {Text(Growth(lost[2]))}.");
@@ -196,6 +204,11 @@ public sealed class LoanEntryTests
     private static bool IsDown(Loan loan) => Growth(loan.NoLoan) < 1m;
 
     private static bool IsSold(string[] row) => row[3].Length > 0;
+
+    private static string Month(Loan loan) => DateOnly.ParseExact(loan.With[1], "yyyy-MM", CultureInfo.InvariantCulture).ToString("MMMM yyyy", CultureInfo.InvariantCulture);
+
+    /// <summary>The day on which the lender sold the loan without the guard.</summary>
+    private static string SoldOn(Loan loan) => DateOnly.ParseExact(loan.Without[3][..10], "yyyy-MM-dd", CultureInfo.InvariantCulture).ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
 
     private static string[][] Bitcoin(string table, string setting) => [.. Rows(table, "BTC,").Where(row => row[2] == setting)];
 
