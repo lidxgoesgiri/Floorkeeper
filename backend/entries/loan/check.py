@@ -404,12 +404,15 @@ def plain(number):
 def worked_out(run, rules):
     """What this file finds for a run, one fact a line."""
     for order in run.account.orders:
-        side, filled = 'buy' if order['amount'] > 0 else 'sell', plain(abs(order['amount']) - order['left'])
-        yield f"order {clock(order['time'])} {side} {filled} {order['market']} for {money(order['value'])}, fee {order['fee']}"
+        side, asked = 'buy' if order['amount'] > 0 else 'sell', abs(order['amount'])
+        filled = f"{plain(asked - order['left'])} for {money(order['value'])}, fee {order['fee']}"
+        yield f"order {clock(order['time'])} {side} {plain(asked)} {order['market']}, filled {filled}"
     yield from (f'funding {clock(time)} {amount}' for time, amount in run.funding)
     yield from (f'interest {clock(time)} {money(amount)}' for time, amount in run.charges)
     yield from (f'liquidation {clock(time)} {plain(held)} {market}' for time, market, held in run.account.calls)
     yield from (f'equity {clock(time)} {equity}' for time, equity in run.curve)
+    fees = sum((order['fee'] for order in run.account.orders), D(0))
+    yield f"from {money(rules['startingBalance'])} to {run.curve[-1][1]}, {len(run.account.orders)} orders, fees {money(fees)}"
     yield f"maximum drawdown {run.deepest_fall(rules['startingBalance']):.8f}%"
 
 
@@ -423,12 +426,16 @@ def submitted(result):
 
     for row in result['orders']:
         value, fee = row['executedQuoteNotional'].split()[0], row['quoteCommission'].split()[0]
-        yield f"order {when(row, 'createdTime')} {row['side']} {plain(row['filledQuantity'])} {market(row)} for {value}, fee {fee}"
+        filled = f"{plain(row['filledQuantity'])} for {value}, fee {fee}"
+        yield f"order {when(row, 'createdTime')} {row['side']} {plain(row['quantity'])} {market(row)}, filled {filled}"
     yield from (f"funding {when(row)} {money(D(row['amount']))}" for row in result['funding'])
     yield from (f"interest {when(row)} {money(D(row['amount']))}" for row in result['moduleCharges'])
     yield from (f"liquidation {when(row)} {plain(row['quantity'])} {market(row)}" for row in result['liquidations'])
     yield from (f"equity {when(row)} {money(D(row['equity']))}" for row in result['equityCurves']['USDT'])
-    yield f"maximum drawdown {result['currencies'][0]['maxDrawdownPercent']:.8f}%"
+    total = result['currencies'][0]
+    start, end, fees = (money(D(total[name])) for name in ('startingBalance', 'endingBalance', 'totalCommissions'))
+    yield f"from {start} to {end}, {result['totalOrders']} orders, fees {fees}"
+    yield f"maximum drawdown {total['maxDrawdownPercent']:.8f}%"
 
 
 def check_result(folder):

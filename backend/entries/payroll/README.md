@@ -75,7 +75,7 @@ The last command prints `match`, or names the first difference. All four take ab
 python3 examples/community/lidxgoesgiri-floorkeeper-payroll/check.py
 ```
 
-This works out the run above and the two it is compared with again, without the Engine and without .NET, and compares every order, wage and hourly balance with the `result.json` files. It is one file of plain Python, 3.9 or later. The account, the fills and the rule are written out in it a second time, and it shares no code with the Engine or the strategy. With `--tables` it does the same for all 17096 rows of the 16 tables, from 94 MB of prices, in about three minutes. It has the same author, so it can find a slip in the code or in a table, but not a mistake in the idea.
+This works out the run above and the two it is compared with again, without the Engine and without .NET, and compares every order, wage, hourly balance and total with the `result.json` files. It is one file of plain Python, 3.9 or later. The account, the fills and the rule are written out in it a second time, and it shares no code with the Engine or the strategy. With `--tables` it does the same for all 17096 rows of the 16 tables, from 94 MB of prices, in about three minutes. It has the same author, so it can find a slip in the code or in a table, but not a mistake in the idea.
 
 ## The strategy
 
