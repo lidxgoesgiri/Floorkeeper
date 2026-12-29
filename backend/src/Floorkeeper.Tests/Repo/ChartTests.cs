@@ -19,7 +19,7 @@ public sealed class ChartTests
 
     /// <summary>The distance between the two lines of the picture: how far the coin alone may fall before the lender sells it.</summary>
     [Fact]
-    public void README_says_how_far_the_coin_alone_may_fall()
+    public void STUDY_says_how_far_the_coin_alone_may_fall()
     {
         DateTime firstDay = _loan.GetProperty("start").GetDateTime().Date;
         (double Percent, DateTime At)[] room =
@@ -32,7 +32,7 @@ public sealed class ChartTests
 
         Assert.Contains(
             string.Create(CultureInfo.InvariantCulture, $"from {room[0].Percent:0}% at the opening to {least:0}% on {day:d MMMM yyyy}"),
-            EntryFiles.Read("loan/README.md"),
+            EntryFiles.Read("loan/STUDY.md"),
             StringComparison.Ordinal);
     }
 
