@@ -1,4 +1,4 @@
-# 695 treasuries, the settings, and a test on 20 other coins
+# 695 treasuries, the settings, and two tests
 
 The [README](README.md) is about a treasury in ether. Here the same treasury is opened in every month from February 2020 to December 2025, for ten coins, without the guard → with it. SOL starts in September 2020 and AVAX in October, the first whole month in which they have prices. The treasury starts with 1.25 times the wages of its year, as in `backtest.json`, and then again with 1.50 and 2.00 times. *Below zero* counts the treasuries that could not pay a wage in full. Money left is a share of the 150,000 USDT.
 
@@ -28,7 +28,7 @@ The settings were chosen on the prices they are shown on. So the strategy also r
 - **What counts** is how many treasuries cannot pay a wage in full: without the guard, with it, and with all wages in dollars on the first day. The test runs once. A run that fails is reported as well.
 - **What is expected:** with the guard a wage is missed only where the coin loses more than half of its value from one check to the next, or where its market is too thin to sell in time. If one is missed for any other reason, the rules have a fault.
 
-The years are the same as above, and so are the crashes of the whole market. This is a test on other coins, not on another time.
+The years are the same as above, and so are the crashes of the whole market. This is a test on other coins, not on another time. [That one](#a-test-on-2017-to-2019) comes next.
 
 ### The result
 
@@ -69,6 +69,48 @@ dotnet run --project $entry/Floorkeeper.Tool -- verify --expected $entry/tables/
 
 The options for the other tables are those [below](#other-settings). Before the first run, `test-coins.csv` got the price and size steps that the files of each coin show, in the way the [notes](#notes) describe.
 
+## A test on 2017 to 2019
+
+The 20 coins went through the same years as the first ten. So the strategy also runs on the years before February 2020, which no run and no model of it had used. The rules of this test were published on 29 December 2026, before the hourly prices of those years were downloaded.
+
+### The rules of this test
+
+- **The treasuries** are the same, opened in every month up to January 2019, the last month from which a year ends before 2020.
+- **The coins** are all that had a pair with USDT on Binance's spot market by then, each from its first whole month, but not the three that are dollars themselves: TUSD, PAX and USDC. That makes 21 coins and 183 treasuries, 17 of them in ether. `test-2017-coins.csv` lists them. The coins that Binance has removed since stay in, as in the test above.
+- **Nothing is changed.** The strategy and `backtest.json` are the ones of the tables above.
+- **What counts** is how many treasuries cannot pay a wage in full: without the guard, with it, and with all wages in dollars on the first day. The test runs once. A run that fails is reported as well.
+- **A check every hour,** which was tried because of the result of the first test, gets a test of its own here. The submitted setting stays one check a day, whatever comes out.
+- **What is expected:** in ether no wage is missed with the guard. In the other coins one is missed only where the coin loses more than half of its value from one check to the next, or where its market is too thin to sell in time. If one is missed for any other reason, the rules have a fault. When the coin fell over the year, dollars on day one leave more than the guard in nearly all treasuries. When it rose by half or more, the guard leaves more in most.
+
+That these coins rose steeply until January 2018 and lost most of it afterwards is known to everybody. What this strategy makes of the hours of those years was not. The price and size steps in `test-2017-coins.csv` are read from the files before the first run, in the way the [notes](#notes) describe.
+
+### The result of this test
+
+The rules above are in commit `cad2a77` of the pull request. The test ran after that, once.
+
+| Group | Setting | Runs | Below zero | Mean | Median | Worst tenth | File |
+|---|---|---|---|---|---|---|---|
+| ETH | 1.25 times the wages | 17 | 10 → 0 | -0.08 → 0.06 | -0.19 → 0.04 | -0.40 → 0.01 | `tables/test-2017-payrolls-125-summary.csv` |
+| ETH | dollars on day one | 17 | 0 | 0.11 | 0.12 | 0.03 | `tables/test-2017-wages-in-dollars-summary.csv` |
+| all 21 coins | 1.25 times the wages | 183 | 120 → 0 | -0.06 → 0.11 | -0.18 → 0.04 | -0.42 → 0.01 | `tables/test-2017-payrolls-125-summary.csv` |
+| all 21 coins | dollars on day one | 183 | 0 | 0.14 | 0.11 | 0.05 | `tables/test-2017-wages-in-dollars-summary.csv` |
+| all 21 coins | a check every hour | 183 | 120 → 0 | -0.06 → 0.11 | -0.18 → 0.04 | -0.42 → 0.01 | `tables/test-2017-checks-hourly-summary.csv` |
+
+- **With the guard no wage was missed, in ether or in any other coin.** Without it 120 of the 183 treasuries ran out of money, 10 of the 17 in ether among them. These years did not test the 50%: the deepest fall from one daily check to the next was 32%, BNB, on 16 January 2018.
+- **When the coin fell, dollars on day one left more than the guard in 144 of 145 treasuries,** as expected. 111 of the 145 ran out of money without a guard.
+- **When it rose by half or more, the guard left more than the dollars in 13 of 16,** as expected, and more than no guard in 8.
+- **A check every hour was no better.** No wage was missed with it either. It left more than one check a day in 89 treasuries and less in 94, with 94 orders in a treasury at the median, not 41. So one check a day stays, for the same money with fewer orders.
+- No run failed, and no order was refused. In 15 treasuries the coin left Binance before the year was over. None of them missed a wage with the guard, and 10 did without it. In 65 of the 183 the coin left at the end was too much for the last hour, with the guard or without it, and counts at the last price.
+
+These commands repeat the ether rows (28 files, 1 MB). Without `--symbols` they take all 21 coins (383 files, 14 MB):
+
+```sh
+entry=examples/community/lidxgoesgiri-floorkeeper-payroll
+dotnet run --project $entry/Floorkeeper.Tool -- data --config $entry/backtest.json --coins $entry/test-2017-coins.csv --table --to 2019-01 --symbols ETHUSDT
+dotnet run --project $entry/Floorkeeper.Tool -- table --config $entry/backtest.json --coins $entry/test-2017-coins.csv --to 2019-01 --symbols ETHUSDT --out ./reports/eth-2017.csv
+dotnet run --project $entry/Floorkeeper.Tool -- verify --expected $entry/tables/test-2017-payrolls-125.csv --actual ./reports/eth-2017.csv
+```
+
 ## Other settings
 
 The same 71 ether treasuries, with the guard set for other falls than 50%, with a check every hour, and with all wages in dollars on day one:
@@ -104,6 +146,12 @@ Without `--symbols` they take all ten coins (30 MB). For the other tables add on
 | `eth-wages-in-dollars`, `test-wages-in-dollars` | `--set strategy.worstDrop=1,strategy.safetyLine=1` |
 | `eth-no-wages`, `test-no-wages` | `--set strategy.wage=0.01,charge.amount=0.01`: the treasury without wages, which grows as its coin does |
 
+The tables of the second test have the options of the first: `test-2017-no-wages` that of `test-no-wages`, and so on. This works out the ether rows of all these tables a [second time](README.md#a-second-calculation), without the Engine:
+
+```sh
+python3 examples/community/lidxgoesgiri-floorkeeper-payroll/check.py --tables ETH
+```
+
 ## One treasury for every year
 
 These six were opened on 1 October. The table shows what was left after the last wage, in USDT, and in brackets the deepest fall from a peak, with the wages not counted as a loss. *Ether* is what one dollar in such a treasury became in the same year if no wages were paid.
@@ -137,7 +185,7 @@ done
 
 ## How the settings were chosen
 
-- **On these same prices.** Only the [test on 20 other coins](#a-test-on-20-other-coins) is on prices that the rules had not seen. The counts below that no table shows come from models and earlier rules, which are not in this folder.
+- **On these same prices.** Only the tests on [20 other coins](#a-test-on-20-other-coins) and on [2017 to 2019](#a-test-on-2017-to-2019) are on prices that the rules had not seen. The counts below that no table shows come from models and earlier rules, which are not in this folder.
 - **50%.** A first model on daily closes took fourteen coins. There a guard set for 50% ran out of money only in years with a day that was worse than that. Three coins had one: MATIC on 12 March 2020 (52%), LUNA in May 2022 (all of its value) and FTT on 8 November 2022 (75%). With 1.50 times the wages that was 21 of 883 treasuries, and 222 without a guard. These three coins are not in the tables here, and neither is the fourteenth, DOT, which fell by 38% at most. The other ten fell by 48% at most from one check to the next: LINK, from 3.82 USDT on 12 March 2020 to 1.99 USDT a day later. Ether fell by 45% on the same day, from 194.61 to 107.82 USDT.
 - **1.02.** The first model had no margin. The rule leaves gaps of up to 1% of the wages left alone, and with a low setting that was enough to miss a wage. 1.02 was tried next, and no other value.
 - **The first check** an hour after the purchase came in because of one treasury out of 695, XRP from February 2021. By the first midnight the price had fallen by 22%, and the treasury did not recover from that.

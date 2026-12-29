@@ -13,7 +13,7 @@ namespace Floorkeeper.Strategies.Loan;
 /// <summary>
 /// Buys a coin once with borrowed money and keeps that loan away from its liquidation price. Every few hours it sells just enough of
 /// the perpetual contract on the same coin to survive the worst fall it is set for, buys it back as the coin rises, and sells coin
-/// instead when the short costs too much or finds no margin.
+/// instead when the short costs too much, finds no margin or would not be enough.
 /// </summary>
 public sealed class LoanGuard : FloorStrategy<LoanGuardConfig>
 {
