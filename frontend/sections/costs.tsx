@@ -30,7 +30,7 @@ export function Costs() {
           <h3>A fall past your setting breaks the loan.</h3>
           <p>
             On 10 October 2025 six coins lost more than half of their price between two checks. Of the {facts.soldGuarded} loans that fell on the wall above, {facts.soldInOctober} fell
-            in that hour, and all {facts.belowZeroInOctober} ended below zero.
+            in that hour, and {facts.belowZeroInOctober} of them ended below zero.
           </p>
         </header>
         <Falls />

@@ -1,6 +1,6 @@
 # Floorkeeper backend
 
-Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Everything else comes from NuGet, including the Engine and its command line at version 1.0.1.
+Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Everything else comes from NuGet, including the Engine and its command line at version 1.0.3.
 
 ```sh
 cd backend
@@ -69,8 +69,9 @@ dotnet run --project src/Floorkeeper.Tool -c Release -- verify --expected entrie
 | `eth-checks-hourly` | `strategy.checkEveryHours` is 1 instead of 24; Ether only |
 | `eth-wages-in-dollars` | `strategy.worstDrop` and `strategy.safetyLine` are 1: every wage is held in dollars from the first day, and nothing more; Ether only |
 | `eth-no-wages` | `strategy.wage` and `charge.amount` are 0.01: the same money in ether with next to nothing to pay; Ether only |
-| `test-payrolls-125`, `test-checks-hourly`, `test-wages-in-dollars`, `test-no-wages` | the same four for the 20 coins of `test-coins.csv` |
-| `test-2017-payrolls-125`, `test-2017-checks-hourly`, `test-2017-wages-in-dollars`, `test-2017-no-wages` | the same four for the years before 2020: `--coins entries/payroll/test-2017-coins.csv --to 2019-01`, 383 files (14 MB) |
+| `eth-sold-once` | `strategy.rebalance` is false: the guard sells once at the start, and after that only for the next wage; Ether only |
+| `test-payrolls-125`, `test-checks-hourly`, `test-sold-once`, `test-wages-in-dollars`, `test-no-wages` | the same five for the 20 coins of `test-coins.csv` |
+| `test-2017-payrolls-125`, `test-2017-checks-hourly`, `test-2017-sold-once`, `test-2017-wages-in-dollars`, `test-2017-no-wages` | the same five for the years before 2020: `--coins entries/payroll/test-2017-coins.csv --to 2019-01`, 383 files (14 MB) |
 
 `python3 entries/loan/check.py` works out the results of the loan a second time, without the Engine and without .NET, and compares them with the committed ones. `--tables` does the same with every row of every table, `--tables BTC` with those of one coin. `entries/payroll/check.py` does it for the payroll.
 

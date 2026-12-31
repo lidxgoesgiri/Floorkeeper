@@ -195,7 +195,7 @@ export function Replay() {
         </div>
         <div>
           <dt>Backtest</dt>
-          <dd>Bytex Engine 1.0.1</dd>
+          <dd>Bytex Engine 1.0.3</dd>
         </div>
         <div>
           <dt>Orders</dt>

@@ -15,9 +15,9 @@ Each loan runs for a year: 10,000 USDT of your own, 10,000 USDT borrowed, Binanc
 
 | Loan opened | Without Floorkeeper | With Floorkeeper | No loan, half the coin sold |
 |---|---|---|---|
-| Bitcoin, 1 October 2025 | 2,532 (79%), sold by the lender on 3 February 2026 | 6,213 (61%) | 7,296 (54%) |
-| Solana, 1 November 2022 | 2,057 (84%), sold by the lender on 8 November 2022 | 8,190 (89%) | 11,602 (78%) |
-| Bitcoin, 1 December 2020 | 47,362 (65%) | 31,654 (70%) | 28,981 (55%) |
+| Bitcoin, 1 October 2025 | 2,532 (79%), sold by the lender on 3 February 2026 | 6,263 (61%) | 7,296 (54%) |
+| Solana, 1 November 2022 | 2,057 (84%), sold by the lender on 8 November 2022 | 8,030 (89%) | 11,602 (78%) |
+| Bitcoin, 1 December 2020 | 47,362 (65%) | 31,885 (71%) | 28,981 (55%) |
 
 The third row is what the protection costs: in a year in which the coin nearly triples, the short position loses money. The last column is the simplest other plan. It left more in two of the three years: Floorkeeper keeps a loan open, it does not make borrowing safer than not borrowing. The numbers are in the `result.json` next to the config of each run and in `tables/no-loan.csv`, in [`backend/entries/loan`](backend/entries/loan).
 
@@ -25,11 +25,11 @@ Three examples can be picked to look good, so the same loan is also opened in ev
 
 | Loans | Liquidated | Ended below zero | Average money left | Median | A tenth ends at or below |
 |---|---|---|---|---|---|
-| Bitcoin (71) | 25 → 0 | 0 → 0 | 2.38 → 2.27 | 1.67 → 1.43 | 0.23 → 0.47 |
-| Bitcoin, Ether, BNB, Solana (275) | 129 → 4 | 0 → 2 | 5.65 → 5.50 | 0.59 → 0.99 | 0.21 → 0.33 |
-| XRP, Dogecoin, Cardano, Chainlink, Litecoin, Avalanche (412) | 257 → 77 | 35 → 73 | 4.72 → 4.21 | 0.24 → 0.80 | 0.04 → -0.16 |
+| Bitcoin (71) | 25 → 0 | 0 → 0 | 2.38 → 2.29 | 1.67 → 1.37 | 0.23 → 0.47 |
+| Bitcoin, Ether, BNB, Solana (275) | 129 → 2 | 0 → 2 | 5.65 → 5.48 | 0.59 → 0.99 | 0.21 → 0.33 |
+| XRP, Dogecoin, Cardano, Chainlink, Litecoin, Avalanche (412) | 257 → 74 | 35 → 72 | 4.72 → 4.22 | 0.24 → 0.80 | 0.04 → -0.16 |
 
-- 71 of the 81 loans that were liquidated with Floorkeeper went in a single hour, on 10 October 2025, when the six coins of the last row fell by 53% to 68% from the last check. That is more than the 50% the loans were set to survive. All 71 ended below zero, and 60 of them with less than the same loan left without Floorkeeper.
+- 71 of the 76 loans that were liquidated with Floorkeeper went in a single hour, on 10 October 2025, when the six coins of the last row fell by 53% to 68% from the last check. That is more than the 50% the loans were set to survive. 70 of the 71 ended below zero, and 60 left less than the same loan without Floorkeeper.
 - The protection has a price: 58% of the Bitcoin loans end with less money than they would have without it.
 - The same 10,000 USDT in bitcoin without any loan left 1.82 on average, with a median of 1.48, and a tenth ended at or below 0.54.
 - The two groups of coins were formed after that October. By the test that chose the 50%, the deepest fall until the end of 2022, XRP, Cardano, Litecoin and Avalanche belong to the first group too.

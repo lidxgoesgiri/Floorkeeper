@@ -6,9 +6,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageVersion Include="Bytex.Backtest" Version="1.0.1" />
-    <PackageVersion Include="Bytex.Core" Version="1.0.1" />
-    <PackageVersion Include="Bytex.Data" Version="1.0.1" />
+    <PackageVersion Include="Bytex.Backtest" Version="1.0.3" />
+    <PackageVersion Include="Bytex.Core" Version="1.0.3" />
+    <PackageVersion Include="Bytex.Data" Version="1.0.3" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageVersion Include="xunit" Version="2.9.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.3" />
