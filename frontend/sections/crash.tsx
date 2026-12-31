@@ -116,8 +116,8 @@ export function Crash() {
           <Verdict loan="bare" name="Without" />
         </dl>
         <p className="fine">
-          Made-up prices, the real rule. Fees, funding and interest are left out, and the coin and the short move together. In the Engine they can move one after the other, which is
-          how <a href="#costs">loans broke on 10 October 2025</a>.
+          Made-up prices, the real rule. Fees, funding and interest are left out, and so are the coins it sells when there is too little margin for a larger short. The coin and the
+          short move together here. In the Engine they can move one after the other, which is how <a href="#costs">loans broke on 10 October 2025</a>.
         </p>
       </div>
       <p className="sr" role="status" />
