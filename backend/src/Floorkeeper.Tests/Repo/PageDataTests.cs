@@ -166,7 +166,7 @@ public sealed class PageDataTests : IAsyncLifetime
         using EngineRun engine = new();
         await WriteAsync($"{entry}/instruments.csv", """
             symbol,market,from,priceStep,sizeStep,marginInit,marginMaint,makerFee,takerFee
-            BTCUSDT,spot,2025-09,0.01,0.00001,0.01,0.20,0.001,0.001
+            BTCUSDT,spot,2025-09,0.01,0.00001,0.20,0.20,0.001,0.001
             BTCUSDT,perp,2025-09,0.01,0.001,0.01,0.01,0.0002,0.0005
 
             """);

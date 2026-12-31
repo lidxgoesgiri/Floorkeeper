@@ -1,6 +1,6 @@
 # Floorkeeper backend
 
-Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Everything else comes from NuGet, including the Engine and its command line at version 1.0.1.
+Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Everything else comes from NuGet, including the Engine and its command line at version 1.0.3.
 
 ```sh
 cd backend

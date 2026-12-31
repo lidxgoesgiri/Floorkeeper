@@ -60,10 +60,10 @@ test('the sentences of the page say what the tables say', () => {
   expect(facts).toEqual({
     loans: 687,
     sold: 386,
-    soldGuarded: 81,
-    saved: 308,
+    soldGuarded: 76,
+    saved: 313,
     soldInOctober: 71,
-    belowZeroInOctober: 71,
+    belowZeroInOctober: 70,
     coinsPastTheSetting: 6,
     bitcoin: 71,
     less: 41,
@@ -72,8 +72,8 @@ test('the sentences of the page say what the tables say', () => {
     worth: {
       sold: [0, 25],
       tenth: [4700, 2300, 5400],
-      half: [14300, 16700, 14800],
-      average: [22700, 23800, 18200],
+      half: [13700, 16700, 14800],
+      average: [22900, 23800, 18200],
     },
   });
 });

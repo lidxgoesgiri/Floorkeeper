@@ -314,7 +314,7 @@ public sealed class PayrollGuardTests
         await market.WriteAsync("2025-10-01T01:00:00Z", prices ?? Hours(61 * 24, 100_000m));
         await File.WriteAllTextAsync($"{market.Root}/instruments.csv", $"""
             symbol,market,from,priceStep,sizeStep,marginInit,marginMaint,makerFee,takerFee{(lastMonth is null ? "" : ",to")}
-            BTCUSDT,spot,2025-10,0.01,0.00001,0.01,0.20,0.001,0.001{(lastMonth is null ? "" : $",{lastMonth}")}
+            BTCUSDT,spot,2025-10,0.01,0.00001,0.20,0.20,0.001,0.001{(lastMonth is null ? "" : $",{lastMonth}")}
             """);
         await File.WriteAllTextAsync($"{market.Root}/backtest.json", Config(market).Replace(
             "\"closePositionsAtEnd\"",

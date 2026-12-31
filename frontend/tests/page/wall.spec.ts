@@ -55,7 +55,7 @@ test('the switch takes the page to the end of the years or of the guard, and say
   await expect(radio(page, 'Without Floorkeeper')).toBeChecked(); // and still it takes the page to its end
   await page.waitForTimeout(600);
   await expect(told(page)).toBeEmpty(); // nobody has asked yet
-  for (const [name, sold, place] of [['Without Floorkeeper', '386', 0.6], ['With Floorkeeper', '81', 0.96], ['Without Floorkeeper', '386', 0.6]] as const) {
+  for (const [name, sold, place] of [['Without Floorkeeper', '386', 0.6], ['With Floorkeeper', '76', 0.96], ['Without Floorkeeper', '386', 0.6]] as const) {
     await choice(page, name).click();
     const seen = await page.evaluate(async (name) => {
       const input = Array.from(document.querySelectorAll<HTMLInputElement>('.switch input')).find((one) => one.parentElement!.textContent === name)!;
@@ -176,7 +176,7 @@ test.describe('when less motion is asked for', () => {
     await expect(count(page)).toHaveText('386');
     await expect(radio(page, 'Without Floorkeeper')).toBeChecked();
     await choice(page, 'With Floorkeeper').click();
-    await expect(count(page)).toHaveText('81');
+    await expect(count(page)).toHaveText('76');
   });
 });
 

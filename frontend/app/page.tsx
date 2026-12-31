@@ -43,7 +43,7 @@ export default function Page() {
       </main>
       <footer className="foot">
         <p>
-          The results on this page come from backtests in Bytex Engine 1.0.1 on public Binance prices. No real money was traded, and nothing here is investment advice.
+          The results on this page come from backtests in Bytex Engine 1.0.3 on public Binance prices. No real money was traded, and nothing here is investment advice.
         </p>
         <ul>
           <li>
